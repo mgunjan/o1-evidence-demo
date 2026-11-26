@@ -1,0 +1,466 @@
+[
+  {
+    "test": "T0",
+    "title": "Control: acknowledged success",
+    "start": "2026-11-26T15:02:57.209Z",
+    "persist_id": "002d88e1434b422cad2c4a138bb15318",
+    "smo_session": "354",
+    "competitor_session": null,
+    "truth_state": "UNLOCKED",
+    "truth": "MINE",
+    "smo_reconnect_session": "355",
+    "timing_ms": {
+      "readback": 110.9,
+      "persist_probe": 0.0,
+      "replay_total": 327.5
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "smo",
+        "session_id": "354",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "start",
+        "username": "smo"
+      }
+    ],
+    "replay_error": "",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "MINE",
+      "M4a RFC6470 replay (username)": "MINE",
+      "M4b RFC6470 replay (session-id)": "MINE",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "D",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T1",
+    "title": "Lost reply after commit (H1)",
+    "start": "2026-11-26T15:03:00.351Z",
+    "persist_id": "5ea98a2f7f2f4a04820d948fa0893daf",
+    "smo_session": "358",
+    "competitor_session": null,
+    "truth_state": "UNLOCKED",
+    "truth": "MINE",
+    "smo_reconnect_session": "359",
+    "timing_ms": {
+      "readback": 105.8,
+      "persist_probe": 204.0,
+      "replay_total": 218.6
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "smo",
+        "session_id": "358",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "start",
+        "username": "smo"
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "complete",
+        "username": "smo"
+      }
+    ],
+    "replay_error": "",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "MINE",
+      "M4b RFC6470 replay (session-id)": "MINE",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T2",
+    "title": "Request never applied + competing writer ops2 (H2)",
+    "start": "2026-11-26T15:03:04.632Z",
+    "persist_id": "83d76da6c6214b09b0cc00e7df0f4096",
+    "smo_session": "362",
+    "competitor_session": "363",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "364",
+    "timing_ms": {
+      "readback": 102.5,
+      "persist_probe": 202.9,
+      "replay_total": 219.7
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "error",
+    "persist_probe_err": "Commit does not match pending confirmed commit.",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "ops2",
+        "session_id": "363",
+        "source_host": null
+      }
+    ],
+    "replay_error": "",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "NOT_MINE",
+      "M4b RFC6470 replay (session-id)": "NOT_MINE",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5b persist-id probe + read-back": "NOT_MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T3a",
+    "title": "H1, then managed-node restart before evidence retrieval",
+    "start": "2026-11-26T15:03:07.597Z",
+    "persist_id": "a4879f7f43934b9f982323247500162a",
+    "smo_session": "367",
+    "competitor_session": null,
+    "truth_state": "LOCKED",
+    "truth": "ABSENT",
+    "smo_reconnect_session": "368",
+    "timing_ms": {
+      "readback": 102.4,
+      "persist_probe": 203.4,
+      "replay_total": 225.3
+    },
+    "readback": "LOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "smo",
+        "session_id": "367",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "start",
+        "username": "smo"
+      },
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "root",
+        "session_id": "0",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "timeout",
+        "username": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "complete",
+        "username": "smo"
+      }
+    ],
+    "replay_error": "",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "ABSENT",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "ABSENT",
+      "M4b RFC6470 replay (session-id)": "ABSENT",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "ABSENT"
+    },
+    "scores": {
+      "M1 read-back": "D",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T3b",
+    "title": "H2, then managed-node restart before evidence retrieval",
+    "start": "2026-11-26T15:03:14.417Z",
+    "persist_id": "3b5c8902832d4be9af61f9046c23ed0d",
+    "smo_session": "371",
+    "competitor_session": "372",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "373",
+    "timing_ms": {
+      "readback": 110.7,
+      "persist_probe": 217.4,
+      "replay_total": 223.9
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "error",
+    "persist_probe_err": "Commit does not match pending confirmed commit.",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "ops2",
+        "session_id": "372",
+        "source_host": null
+      }
+    ],
+    "replay_error": "",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "NOT_MINE",
+      "M4b RFC6470 replay (session-id)": "NOT_MINE",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5b persist-id probe + read-back": "NOT_MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T3c",
+    "title": "H1, restart rolls it back, then ops2 re-applies the same change",
+    "start": "2026-11-26T15:03:19.952Z",
+    "persist_id": "efc2999e753d4e7d80ae89757567eba7",
+    "smo_session": "376",
+    "competitor_session": "377",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "378",
+    "timing_ms": {
+      "readback": 104.8,
+      "persist_probe": 203.7,
+      "replay_total": 337.3
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "smo",
+        "session_id": "376",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "start",
+        "username": "smo"
+      },
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "root",
+        "session_id": "0",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "timeout",
+        "username": null
+      },
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "ops2",
+        "session_id": "377",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "complete",
+        "username": "smo"
+      }
+    ],
+    "replay_error": "",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "NOT_MINE",
+      "M4b RFC6470 replay (session-id)": "NOT_MINE",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "X"
+    }
+  },
+  {
+    "test": "T5",
+    "title": "H2 with shared credentials (competitor also logs in as smo)",
+    "start": "2026-11-26T15:03:27.166Z",
+    "persist_id": "ef6540a222ca4a428d39ac7d22d33cae",
+    "smo_session": "381",
+    "competitor_session": "382",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "383",
+    "timing_ms": {
+      "readback": 104.1,
+      "persist_probe": 202.6,
+      "replay_total": 222.2
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "error",
+    "persist_probe_err": "Commit does not match pending confirmed commit.",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "smo",
+        "session_id": "382",
+        "source_host": null
+      }
+    ],
+    "replay_error": "",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "MINE",
+      "M4b RFC6470 replay (session-id)": "NOT_MINE",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5b persist-id probe + read-back": "NOT_MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "X",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T6",
+    "title": "H1, then another principal (ops2) cancels using SMO's persist-id",
+    "start": "2026-11-26T15:03:30.130Z",
+    "persist_id": "837e509d1fce458fa0ad0de7789a67b2",
+    "smo_session": "386",
+    "competitor_session": null,
+    "truth_state": "LOCKED",
+    "truth": "ABSENT",
+    "smo_reconnect_session": "388",
+    "timing_ms": {
+      "readback": 102.2,
+      "persist_probe": 203.5,
+      "replay_total": 327.5
+    },
+    "readback": "LOCKED",
+    "persist_probe": "error",
+    "persist_probe_err": "Commit does not match pending confirmed commit.",
+    "replay_events": [
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "smo",
+        "session_id": "386",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "start",
+        "username": "smo"
+      },
+      {
+        "type": "config-change",
+        "datastore": "running",
+        "by": "session",
+        "username": "ops2",
+        "session_id": "387",
+        "source_host": null
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "cancel",
+        "username": "ops2"
+      }
+    ],
+    "replay_error": "",
+    "T6_cancel_by_other_principal": "ACCEPTED",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "ABSENT",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "ABSENT",
+      "M4b RFC6470 replay (session-id)": "ABSENT",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5b persist-id probe + read-back": "ABSENT"
+    },
+    "scores": {
+      "M1 read-back": "D",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  }
+]

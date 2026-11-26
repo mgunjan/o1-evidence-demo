@@ -1,0 +1,27 @@
+module demo-nrcelldu {
+  yang-version 1.1;
+  namespace "urn:demo:o1:nrcelldu";
+  prefix dnc;
+
+  description
+    "STAND-IN model for the demo. Mirrors the administrativeState attribute
+     of the 3GPP NRCellDU IOC (TS 28.541, _3gpp-nr-nrm-nrcelldu) so the test
+     pack can exercise a cell lock/unlock. It is NOT the 3GPP YANG module.";
+
+  revision 2026-11-25 { description "Demo stand-in."; }
+
+  typedef administrative-state {
+    type enumeration { enum LOCKED; enum UNLOCKED; enum SHUTTINGDOWN; }
+  }
+
+  container managed-element {
+    list NRCellDU {
+      key id;
+      leaf id { type string; }
+      container attributes {
+        leaf administrativeState { type administrative-state; default LOCKED; }
+        leaf cellLocalId { type uint32; }
+      }
+    }
+  }
+}

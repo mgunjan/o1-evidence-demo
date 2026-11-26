@@ -2,13 +2,13 @@
 
 ## Title
 
-**Identifying the Source of O1 Configuration Changes in Agent-Based 6G Management**
+**Can an AI Agent Tell Its Own Change? Action Verification over O1 on the Path to AI-RAN**
 
 Speaker line: **Milind Gunjan, Independent Researcher**. The agenda currently says "Amazon"; ask for it to be changed.
 
 ## Abstract (about 190 words)
 
-In O-RAN, the SMO manages network functions over O1 using the 3GPP Provisioning MnS. As management becomes agent-based, several MnS consumers (SMO applications, agents and other authorized managers) may modify the same managed objects. A consumer that loses a response must then determine whether an observed configuration change resulted from its own operation. O1 (ETSI TS 104 043 V11.0.0, clause 6.1.1) makes NETCONF notifications and confirmed commit optional, and the CM change notification notifyMOIChanges (3GPP TS 28.532) identifies the source of a change only through an optional, coarse sourceIndicator. This contribution examines whether existing IETF mechanisms can identify the source: RFC 6470 netconf-config-change with RFC 5277 replay, and RFC 6241 confirmed commit. In tests on an open-source NETCONF server (netopeer2), session-based RFC 6470 notifications identified the source in every case; username-based identification failed with shared credentials; and confirmed commit failed after a server restart. A rule-based consumer relying on read-back alone made the wrong decision in four of seven cases. Because management data analytics and AI/ML management (3GPP TS 28.104, TS 28.105) consume this change history without identifying the writer, we argue that source identification is a precondition for trustworthy AI-RAN automation. These results come from a single implementation. We propose RRSA test cases for source identification, to be validated on two independent O1 implementations, with input to O-RAN WG10 and 3GPP SA5.
+As the RAN moves from O-RAN toward AI-RAN, AI agents in the SMO will change configuration over O1, using the 3GPP Provisioning MnS, alongside other authorized managers. After a lost response, an agent must determine whether an observed change resulted from its own operation. O1 (ETSI TS 104 043 V11.0.0, clause 6.1.1) makes NETCONF notifications and confirmed commit optional, and the CM change notification notifyMOIChanges (3GPP TS 28.532) identifies the source of a change only through an optional, coarse sourceIndicator. This contribution examines whether existing IETF mechanisms can identify the source: RFC 6470 netconf-config-change with RFC 5277 replay, and RFC 6241 confirmed commit. In tests on an open-source NETCONF server (netopeer2), session-based RFC 6470 notifications identified the source in every case; username-based identification failed with shared credentials; and confirmed commit failed after a server restart. A rule-based consumer relying on read-back alone made the wrong decision in four of seven cases. Because management data analytics and AI/ML management (3GPP TS 28.104, TS 28.105) consume this change history without identifying the writer, we argue that source identification is a precondition for trustworthy AI-RAN automation. These results come from a single implementation. We propose RRSA test cases for source identification, to be validated on two independent O1 implementations, with input to O-RAN WG10 and 3GPP SA5.
 
 ## Follow-on (after RRSA; not for this submission)
 
@@ -27,7 +27,7 @@ After a lost NETCONF reply, can an SMO agent tell its own O1 change from another
 >
 > Thank you for the Day 2 slot. Here are my title and abstract, to replace the TBD entry:
 >
-> **Title:** Identifying the Source of O1 Configuration Changes in Agent-Based 6G Management
+> **Title:** Can an AI Agent Tell Its Own Change? Action Verification over O1 on the Path to AI-RAN
 >
 > **Abstract:** [paste the abstract above]
 >

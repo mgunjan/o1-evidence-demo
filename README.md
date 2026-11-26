@@ -1,4 +1,4 @@
-# Identifying the Source of O1 Configuration Changes in Agent-Based 6G Management
+# Can an AI Agent Tell Its Own Change? Action Verification over O1 on the Path to AI-RAN
 
 Demo and test cases for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026).
 

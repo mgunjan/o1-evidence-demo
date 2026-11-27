@@ -21,21 +21,19 @@ O-RAN O1 and 3GPP MnS are state-centric, whereas AI-RAN agents and analytics nee
 ## Email to the organizer (draft; review before sending)
 
 **To:** Ashutosh Dutta
-**Subject:** RRSA Day 2 (2 Dec): title and abstract for the "TBD – Milind Gunjan" slot
+**Subject:** RRSA Day 2 (2 Dec, 5:00 PM): title, abstract, and affiliation update for "TBD – Milind Gunjan"
 
 > Hi Ashutosh,
 >
-> Thank you for the Day 2 slot. Here are my title and abstract, to replace the TBD entry:
+> Thank you for the Day 2 slot at 5:00 PM. Here are my title and abstract to replace the TBD entry:
 >
 > **Title:** From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN
 >
 > **Abstract:** [paste the abstract above]
 >
-> Two requests:
-> 1. Please list my affiliation as **Independent Researcher**. This is independent work and doesn't represent my employer.
-> 2. The agenda shows my talk and Venkata Ramanaiah Chinta's both at 4:40–5:00 PM. Could you confirm whether I have a full 20 minutes or a shared slot? I'll show a short live demo and plan its length around this.
->
-> I'll bring a recorded backup of the demo in case of network issues.
+> Two quick requests:
+> 1. Please update my affiliation from "Amazon" to **Independent Researcher** (this is independent research and does not represent my employer).
+> 2. The schedule lists my slot as **5:00 PM – 5:30 PM** followed by an entry at **5:20 PM**—could you confirm whether my slot is 20 minutes (5:00–5:20 PM) or 30 minutes (5:00–5:30 PM)? I'll pace the live demo accordingly.
 >
 > Best regards,
 > Milind Gunjan

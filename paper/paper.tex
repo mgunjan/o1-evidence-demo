@@ -3,12 +3,12 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 
-\newcommand{\cmark}{D}
 \begin{document}
 
 \title{Write Provenance Over O1: Testing NETCONF Change Attribution\\Across Implementations for Autonomous AI-RAN}
@@ -79,6 +79,11 @@ For a mechanism $M$, the SMO derives a verdict $v_M \in \{\textsc{Mine}, \textsc
 \end{equation}
 D (discriminated) is the desired outcome; X (misattributed) is worse than I (indeterminate), because it leads the SMO to act on a wrong belief.
 
+\noindent\textbf{Proposition 1 (Impossibility of State Read-Back).}
+Let $\mathcal{H}$ be the set of finite datastore write histories over $S$, where each step is a tuple $(w, o, s \to s')$, and let $\mathcal{O}_{\mathrm{rb}}(h) = S_{\mathrm{final}}(h)$ be the state returned by \texttt{get-config}. For any transition $s_0 \to s_1$ executable by both $w_s$ and $w_o \neq w_s$, there exist histories $h_1, h_2 \in \mathcal{H}$ with $g(h_1)=\textsc{Mine}$ and $g(h_2)=\textsc{NotMine}$ such that $\mathcal{O}_{\mathrm{rb}}(h_1) = \mathcal{O}_{\mathrm{rb}}(h_2) = s_1$. Hence no deterministic verdict function $v(\mathcal{O}_{\mathrm{rb}}(h))$ can score D on both $h_1$ and $h_2$: it must output I on at least one or X on one.
+
+To decide Q2 under lost replies, restarts, and shared credentials, server-side evidence must persistently bind a \emph{minimal attribution tuple} $\tau = (\texttt{principal},\, \texttt{session\_id},\, \texttt{op\_ref},\, \texttt{target})$ that is retrievable after reconnect. Omitting \texttt{session\_id} collapses under shared credentials (T5); non-persistent or unauthenticated \texttt{op\_ref} fails across restarts (T3a, T3c) or token misuse (T6); and omitting \texttt{principal} and \texttt{session\_id} leaves only category-level reporting (\texttt{notifyMOIChanges}).
+
 We also characterize each mechanism by three properties that are often conflated. \emph{Persistence}: whether the evidence survives session loss and restart. \emph{Retrievability}: whether the SMO can obtain it after reconnecting. \emph{Attribution granularity}: whether it identifies no writer, a principal, a session, or a specific operation. Table~\ref{tab:mech} summarizes the mechanisms considered.
 
 \begin{table}[t]
@@ -86,15 +91,16 @@ We also characterize each mechanism by three properties that are often conflated
 \label{tab:mech}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{2.3cm}p{1.5cm}p{1.6cm}p{1.6cm}@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.05cm}@{}}
 \toprule
 Mechanism & Required by O1 V11 & Retrievable after loss & Attribution \\
 \midrule
 Read-back (\texttt{get-config}) & Yes & Yes & None \\
 Reply / \texttt{message-id} & Yes & No & Operation (in flight only) \\
-notifyMOIChanges & Yes (notif.) & Push only & Category \\
-RFC 6470 + RFC 5277 replay & No & If replay supported & Session, principal \\
-Confirmed commit with \texttt{persist} & No & By token, until timeout or reboot & Operation (token holder) \\
+\texttt{notifyMOIChanges} & Yes (notif.) & Push only & Category \\
+RFC~6470 + RFC~5277 replay & No & If replay supported & Session, principal \\
+Confirmed commit (\texttt{persist}) & No & By token, until timeout/reboot & Operation (token holder) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -120,8 +126,8 @@ In our implementation the rule is a file whose SHA-256 digest is printed before 
 \section{Testbed}
 \label{sec:testbed}
 
-\subsection{Implementation under test}
-The managed node is netopeer2 with sysrepo, libnetconf2 and libyang~\cite{netopeer2,sysrepo}, built from the development branches at commits \texttt{f196f34}, \texttt{64d9a3a}, \texttt{33056f7} and \texttt{bb0d55f} respectively. The server advertises \texttt{:candidate}, \texttt{:confirmed-commit:1.1} and notification support. Replay is enabled for \texttt{ietf-netconf-notifications}. Access control uses NACM~\cite{rfc8341} with a permit-all rule for two accounts.
+\subsection{Implementations under test}
+We evaluate two separately developed open-source NETCONF servers. The primary managed node is netopeer2 with sysrepo, libnetconf2 and libyang~\cite{netopeer2,sysrepo}, built from the development branches at commits \texttt{f196f34}, \texttt{64d9a3a}, \texttt{33056f7} and \texttt{bb0d55f} respectively; it advertises \texttt{:candidate}, \texttt{:confirmed-commit:1.1} and notification support with replay enabled for \texttt{ietf-netconf-notifications}, using NACM~\cite{rfc8341} with a permit-all rule for two accounts. The second server is Clixon~\cite{clixon} (commit \texttt{3dba587}), exposed over SSH; it advertises \texttt{:candidate} and \texttt{:confirmed-commit:1.1} but does not implement RFC~6470 notifications.
 
 \begin{figure}[t]
 \centering
@@ -130,7 +136,7 @@ The managed node is netopeer2 with sysrepo, libnetconf2 and libyang~\cite{netope
   lab/.style={font=\scriptsize, align=center},
   >={Stealth[length=2mm]}]
 \node[box] (smo) {SMO client \texttt{smo}};
-\node[box, right=2.0cm of smo] (srv) {NETCONF server\\netopeer2 + sysrepo};
+\node[box, right=2.0cm of smo] (srv) {NETCONF server\\(netopeer2 or Clixon)};
 \node[box, below=1.3cm of srv] (ops) {Competing writer \texttt{ops2}};
 \node[box, below=1.3cm of smo] (ev) {Evidence M1, M4, M5};
 \draw[->] ([yshift=2.5mm]smo.east) -- node[lab, above] {edit, commit} ([yshift=2.5mm]srv.west);
@@ -150,7 +156,7 @@ A stand-in YANG module mirrors the \texttt{administrativeState} attribute of the
 The SMO is a Python client using ncclient, logged in as \texttt{smo}. The competing writer logs in as \texttt{ops2}. Faults are emulated at the client: for a lost reply, the SMO sends the request, the server applies it and replies, and the SMO discards the reply and drops the session without \texttt{close-session}; for a request that never arrives, the SMO opens a session and drops it without sending. A restart is a restart of the server process.
 
 \subsection{Evidence collection}
-After the fault, the SMO reconnects and collects: (M1) read-back of the cell; (M2) whether a reply was received; (M4) RFC~6470 \texttt{netconf-config-change} notifications replayed from the test start time, evaluated by username (M4a) and by session identifier (M4b); and (M5) a confirming commit with the SMO's own \texttt{persist-id}, evaluated alone (M5a) and combined with read-back (M5b). Ground truth comes from the injected history and a read of the running datastore on the server, outside NETCONF. notifyMOIChanges is not exercised because netopeer2 does not implement it.
+After the fault, the SMO reconnects and collects: (M1) read-back of the cell; (M2) whether a reply was received; (M4) RFC~6470 \texttt{netconf-config-change} notifications replayed from the test start time, evaluated by username (M4a) and by session identifier (M4b); and (M5) a confirming commit with the SMO's own \texttt{persist-id}, evaluated alone (M5a) and combined with read-back (M5b). Ground truth comes from the injected history and a read of the running datastore on the server, outside NETCONF. \texttt{notifyMOIChanges} (M3) is not exercised because neither server implements it.
 
 \subsection{Test cases}
 Table~\ref{tab:tests} lists the cases. T4, an applied change with an unmet service objective, requires a radio access network and performance data and is not part of this testbed.
@@ -182,11 +188,11 @@ To show the consequence of evidence choice for an autonomous manager, a determin
 \section{Results}
 \label{sec:results}
 
-\subsection{Source identification}
-Table~\ref{tab:scores} shows the scores. Every score was identical across ten consecutive full runs on the host (70 lost-reply cases per mechanism) and in a separate run in a clean container.
+\subsection{Source identification (netopeer2/sysrepo)}
+Table~\ref{tab:scores} shows the scores on netopeer2/sysrepo across the seven lost-reply cases (control case T0 scored D on M2, M4 and M5). Every score was identical across ten consecutive full runs on the host (70 lost-reply cases per mechanism) and in a separate run in a clean container.
 
 \begin{table}[t]
-\caption{Scores per mechanism and test (D discriminated, I indeterminate, X misattributed)}
+\caption{Scores per mechanism and lost-reply test on netopeer2/sysrepo (D discriminated, I indeterminate, X misattributed)}
 \label{tab:scores}
 \centering
 \footnotesize
@@ -205,7 +211,7 @@ M5b Persist-id + read-back & D & D & D & D & \textbf{X} & D & D \\
 \end{tabular}
 \end{table}
 
-Read-back never identified the writer when the change was in effect; it scored D only when the change was absent (T3a, T6). Session-keyed RFC~6470 replay identified the source in all cases. In this build, \texttt{changed-by} carried the NETCONF username and session identifier; \texttt{source-host} was empty in every notification. Keyed on username, the same evidence misattributed the change when both writers shared an account (T5).
+Read-back never identified the writer when the change was in effect; it scored D only when the change was absent (T3a, T6). On netopeer2, session-keyed RFC~6470 replay identified the source in all cases. In this build, \texttt{changed-by} carried the NETCONF username and session identifier; \texttt{source-host} was empty in every notification. Keyed on username, the same evidence misattributed the change when both writers shared an account (T5).
 
 \subsection{Restart behaviour}
 On restart, netopeer2 rolled back the pending persistent confirmed commit, which the erratum to RFC~6241 permits~\cite{errata5790}. A subsequent confirming commit with the stale \texttt{persist-id} was nevertheless accepted (T3a, T3c). In T2, with no commit pending, the same probe was correctly rejected. In T3c, where \texttt{ops2} re-applied the change after the rollback, the SMO would conclude that the change was its own, even when the probe was combined with read-back. The rollback itself was reported in \texttt{changed-by} as username \texttt{root} with session identifier 0, that is, as a non-NETCONF session rather than with the \texttt{server} choice. Session identifiers continued across the server process restart, and no identifier collision was observed in replayed notifications.
@@ -217,7 +223,7 @@ In T6, \texttt{ops2} cancelled the SMO's pending commit by presenting the SMO's 
 Table~\ref{tab:agent} shows the agent's decisions over the seven lost-reply cases. With read-back alone the agent took credit for another writer's change in every case where another writer made it. Requiring session-keyed notifications and the persist-id probe to agree converted the single misattribution (T3c) into an escalation.
 
 \begin{table}[t]
-\caption{Rule-based agent decisions over seven lost-reply cases}
+\caption{Rule-based agent decisions over seven lost-reply cases on netopeer2/sysrepo}
 \label{tab:agent}
 \centering
 \footnotesize
@@ -237,7 +243,7 @@ S4 S2 and S3 must agree & 6/7 & 0 & 1 \\
 Table~\ref{tab:latency} reports the time to collect each kind of evidence after reconnecting, pooled over the lost-reply cases of all runs on a local loopback. The replay figure includes opening a separate session and waiting for the replay-complete notification. These figures are indicative of relative cost only.
 
 \begin{table}[t]
-\caption{Evidence-retrieval latency after reconnect (ms), 70 samples per mechanism}
+\caption{Evidence-retrieval latency after reconnect on netopeer2/sysrepo (ms, local loopback, 70 samples per mechanism)}
 \label{tab:latency}
 \centering
 \footnotesize
@@ -251,11 +257,40 @@ RFC 5277 replay session & 317.1 & 334.7 & 213.1 & 353.1 \\
 \bottomrule
 \end{tabular}
 \end{table}
-Session-keyed replay, the only mechanism that scored D in every case, cost roughly three times a read-back in this setup, dominated by session setup and waiting for replay completion. For an agent deciding whether to retry, a few hundred milliseconds is small relative to the cost of acting on a wrong attribution.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_latency.pdf}
+\caption{Reconnect-to-verdict latency distribution across 70 lost-reply samples per mechanism on netopeer2/sysrepo (local loopback).}
+\label{fig:latency}
+\end{figure}
+
+On netopeer2, session-keyed replay---the only mechanism that scored D in every case---cost roughly three times a read-back in this setup (Fig.~\ref{fig:latency}), dominated by session setup and waiting for replay completion. For an agent deciding whether to retry, a few hundred milliseconds is small relative to the cost of acting on a wrong attribution.
 
 
 \subsection{Second independent implementation}
-We ran the same pack against Clixon~\cite{clixon} (commit \texttt{3dba587}), a separately developed open-source NETCONF server, exposed over SSH. Clixon advertises \texttt{:candidate} and \texttt{:confirmed-commit:1.1} but not RFC~6470 notifications, so session-keyed replay scored I in every lost-reply case where the change was in effect. Clixon accepted a confirming \texttt{commit} carrying a persist identifier that had never been issued; netopeer2 rejected the same request with \texttt{invalid-value}. RFC~6241 specifies \texttt{invalid-value} on mismatch for \texttt{cancel-commit} (\S8.4.4.1) but states no such rule for \texttt{commit} (\S8.4.5.1). As a result the persist-id probe scored X in T2, T3b, T3c and T5 on Clixon, and the agent requiring agreement escalated in five of seven cases while the read-back agent again took wrong credit in four. Under the decision rule, the divergence is a clarification candidate (rule 2), and because no standardized mechanism scored D with zero X on both servers, the first condition of rule 3 is met; NGMN~\cite{ngmn3} and the UK Code of Practice~\cite{ukcop} document the operational need.
+We ran the same pack against Clixon~\cite{clixon} (commit \texttt{3dba587}), exposed over SSH. Because Clixon does not implement RFC~6470 notifications, session-keyed replay scored I in every lost-reply case where the change was in effect (T1, T2, T3b, T3c, T5) and D only when the change was absent (T3a, T6). Clixon accepted a confirming \texttt{commit} carrying a persist identifier that had never been issued; netopeer2 rejected the same request with \texttt{invalid-value}. RFC~6241 specifies \texttt{invalid-value} on mismatch for \texttt{cancel-commit} (\S8.4.4.1) but states no such rule for \texttt{commit} (\S8.4.5.1). As a result, on Clixon the persist-id probe alone (M5a) scored X in six of seven lost-reply cases (T2, T3a, T3b, T3c, T5, T6), and combined with read-back (M5b) scored X in four (T2, T3b, T3c, T5). Agent strategies S1, S2 and S3 each achieved 3/7 correct with four wrong credits on Clixon, while S4 eliminated wrong credit at the cost of five escalations (2/7 correct). Table~\ref{tab:twoserver} compares both implementations side by side. Under the decision rule, the divergence is a clarification candidate (rule~2), and because no standardized mechanism scored D with zero X on both servers, the first condition of rule~3 is met; NGMN~\cite{ngmn3} and the UK Code of Practice~\cite{ukcop} document the operational need.
+
+\begin{table}[t]
+\caption{Two-server comparison over seven lost-reply cases}
+\label{tab:twoserver}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.85cm}@{}}
+\toprule
+Criterion & netopeer2/sysrepo & Clixon (\texttt{3dba587}) \\
+\midrule
+M1 Read-back & 2\,D (T3a, T6), 5\,I, 0\,X & 2\,D (T3a, T6), 5\,I, 0\,X \\
+M4a RFC~6470 (user) & 6\,D, 0\,I, 1\,X (T5) & Unsupported (2\,D, 5\,I) \\
+M4b RFC~6470 (sess.) & \textbf{7\,D, 0\,I, 0\,X} & Unsupported (2\,D, 5\,I) \\
+M5a Persist-id alone & Rejects unknown ID; 2\,X post-restart (T3a, T3c) & Accepts unissued ID; \textbf{6\,X} (all except T1) \\
+M5b Persist + read & 6\,D, 1\,X (T3c) & 3\,D, \textbf{4\,X} (T2, T3b, T3c, T5) \\
+Agent S1 (read-back) & 3/7 correct, 4 wrong & 3/7 correct, 4 wrong \\
+Agent S4 (agree) & 6/7 correct, 0 wrong, 1\,esc. & 2/7 correct, 0 wrong, 5\,esc. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Discussion}
 \label{sec:discussion}
@@ -263,7 +298,7 @@ We ran the same pack against Clixon~\cite{clixon} (commit \texttt{3dba587}), a s
 \subsection{What the results support under the rule}
 With two independent open-source servers, the rule yields a clarification candidate for RFC~6241 persist-id handling and meets the first condition for considering an O1 requirement. Per finding:
 \begin{itemize}
-\item Session-keyed RFC~6470 replay is a candidate for reuse guidance in an O1 profile, if a second independent implementation also scores D with zero X.
+\item Session-keyed RFC~6470 replay is a candidate for reuse guidance in an O1 profile, if a second independent implementation supporting RFC~6470 also scores D with zero X.
 \item Username-keyed attribution fails with shared accounts. Guidance should require one identity per writer, consistent with the ZSM recommendation for purpose-bound agent identities~\cite{zsm020}.
 \item Confirmed commit behaviour across a restart is implementation-optional by the erratum. This makes it a clarification candidate and makes a restart case necessary in any test specification.
 \item Reporting a server-caused rollback as session 0 rather than with the \texttt{server} choice should be compared across implementations; consistent divergence would justify a clarification of \texttt{changed-by} for server actions.
@@ -271,20 +306,24 @@ With two independent open-source servers, the rule yields a clarification candid
 \end{itemize}
 
 \subsection{The stale persist-id}
-Accepting a confirming commit for a commit that was already rolled back is not behaviour that RFC~6241 permits, and the same probe was rejected correctly when nothing was pending. We report it as an observation in one implementation, not yet confirmed by its maintainers, rather than a standards finding. Its significance for standards is indirect but practical: operation-level evidence that does not survive restart correctly can mislead more than no evidence, which is why restart cases belong in conformance tests.
+On netopeer2, accepting a confirming commit for a commit that was already rolled back is not behaviour that RFC~6241 permits, and the same probe was rejected correctly when nothing was pending. We report it as an observation in one implementation, not yet confirmed by its maintainers, rather than a standards finding. Its significance for standards is indirect but practical: operation-level evidence that does not survive restart correctly can mislead more than no evidence, which is why restart cases belong in conformance tests.
 
 \subsection{Security considerations}
 Two results bear on security. First, attribution by principal is only as strong as the identity model; shared management accounts erase it. Second, the \texttt{persist-id} acts as a bearer token for confirming or cancelling a pending change. Deployments using confirmed commit for autonomous writers should generate unguessable per-operation tokens, protect them as credentials, and consider whether NACM rules can restrict \texttt{cancel-commit} and confirming commits to the originating principal; this last point was not tested here.
 
 \subsection{Implications for agent design}
-For agents, the results suggest a simple pattern: never infer the source of a change from state alone, and when two independent mechanisms are available, act only when they agree and escalate otherwise. In our runs this eliminated wrong credit at the cost of one escalation.
+For agents, the results suggest a simple pattern: never infer the source of a change from state alone, and when two independent mechanisms are available, act only when they agree and escalate otherwise. In our runs this eliminated wrong credit at the cost of one escalation on netopeer2 and five on Clixon.
 
 \subsection{Threats to validity}
 The results come from two open-source NETCONF implementations; commercial O1 implementations may behave differently. The cell model is a stand-in. Faults are emulated at the client rather than in the network, and a restart is a process restart rather than a host reboot. NACM was permissive. O1 clause text was verified only for V11.0.0; later versions, and TS~28.532 Release~19, were not reviewed. The agent is rule-based, not learned. Latency was measured on loopback. Each limitation narrows what the results show; none changes the method.
 
 \section{Related work}
 \label{sec:related}
-The IETF configuration-tracing work~\cite{cfgtrace} aims to trace the source of configuration changes, explicitly motivated by autonomous networks, using trace context. The NETCONF transaction-identifier work~\cite{txid} lets a client recognize the echo of its own changes, including through YANG-Push~\cite{rfc8641}. Both are candidates for future reuse and both remain work in progress; our test cases apply equally to them. Interoperability events and implementation reports~\cite{rfc7942} bring running code into standards, but typically test conformance to agreed text rather than decide, by a published rule, between reuse, clarification and new requirements. ETSI ZSM's agent study~\cite{zsm020} motivates identity and audit requirements for agents without specifying O1 mechanisms. Management analytics and AI functions are specified to consume configuration-change history. TS~28.104~\cite{ts28104} lists current and historical CM information and notifications as input to management data analytics, and TS~28.105~\cite{ts28105} lists CM information and configuration-parameter updates among ML training data; neither defines an attribute identifying which authorized writer produced a change. NWDAF federated learning~\cite{ts23288} and TS~28.105 federated-learning management report per-client data statistics and contribution, not the provenance of the underlying network actions. Recent agentic-network work shows that action records alone are insufficient evidence of outcomes: EvidenceNet~\cite{evidencenet} accepts completion only with source-bound, fresh observations, but explicitly does not detect configuration changes that bypass its mediated interfaces. Our results address that residual case at the NETCONF server. We argue, but have not measured, that misattributed changes propagate as label noise into analytics, federated models and action-conditioned world models~\cite{twm}, which would make device-side, session-keyed change provenance a precondition for trustworthy closed-loop AI-RAN management.
+The IETF configuration-tracing work~\cite{cfgtrace} aims to trace the source of configuration changes, explicitly motivated by autonomous networks, using trace context. The NETCONF transaction-identifier work~\cite{txid} lets a client recognize the echo of its own changes, including through YANG-Push~\cite{rfc8641}. Within IETF NMOP, Ma and Wu~\cite{yangai} likewise argue that YANG-based management requires rethinking for agentic AI observability and control, but do not test protocol-level write attribution across implementations. Interoperability events and implementation reports~\cite{rfc7942} bring running code into standards, but typically test conformance to agreed text rather than decide, by a published rule, between reuse, clarification and new requirements.
+
+ETSI ZSM's agent study~\cite{zsm020} motivates identity and audit requirements for agents without specifying O1 mechanisms. Management analytics and AI functions in 3GPP are specified to consume configuration-change history: TS~28.104~\cite{ts28104} lists current and historical CM information and notifications as input to management data analytics, and TS~28.105~\cite{ts28105} lists CM information and configuration-parameter updates among ML training data; neither defines an attribute identifying which authorized writer produced a change. NWDAF federated learning~\cite{ts23288} and TS~28.105 federated-learning management report per-client data statistics and contribution, not the provenance of the underlying network actions.
+
+Recent agentic-network work shows that action records alone are insufficient evidence of outcomes: EvidenceNet~\cite{evidencenet} accepts completion only with source-bound, fresh observations, but explicitly does not detect configuration changes that bypass its mediated interfaces. Our results address that residual case at the NETCONF server. We argue, but have not measured, that misattributed changes propagate as label noise into analytics, federated models and action-conditioned world models~\cite{twm}, which would make device-side, session-keyed change provenance a precondition for trustworthy closed-loop AI-RAN management.
 
 To our knowledge, no published test specification evaluates change-source identification over O1 under lost-reply, restart and shared-credential faults.
 
@@ -331,6 +370,7 @@ This is independent research. The views expressed are the author's own and do no
 \bibitem{ukcop} UK Department for Science, Innovation and Technology, ``Telecommunications Security Code of Practice,'' v1.1, Jul. 2026.
 \bibitem{fccatt} Federal Communications Commission, Public Safety and Homeland Security Bureau, ``February 22, 2024 AT\&T Mobility Network Outage: Report and Findings,'' DOC-404150A1, Jul. 2024.
 \bibitem{clixon} ``Clixon: YANG-based configuration manager.'' [Online]. Available: \url{https://github.com/clicon/clixon}
+\bibitem{yangai} Q. Ma and Q. Wu, ``Rethinking YANG-based Service and Network Management in the Era of Agentic AI,'' draft-mw-nmop-yang-ai-challenges-00, IETF NMOP, Jul. 2026, work in progress.
 \end{thebibliography}
 
 \end{document}

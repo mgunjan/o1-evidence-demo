@@ -118,6 +118,26 @@ An agent relying on read-back credits itself with another writer's change in eve
 
 As the RAN moves toward AI-RAN, more software acts on the same managed objects: SMO applications, AI agents that tune the RAN, and platforms that schedule RAN and AI workloads on shared infrastructure. An agent that learns from outcomes needs operation-level evidence to know whether *its* action produced the effect. Observation 4 shows how an agent would credit itself with another writer's change after a routine restart. In cloud-native RAN, pod and process restarts are ordinary events, not edge cases.
 
+
+## Second independent implementation: Clixon
+
+The same pack was run against **Clixon** (`clicon/clixon` 3dba587, `cligen` d0f96b3), a separate open-source NETCONF server with its own codebase. It was exposed over SSH on port 8830 (`TARGET=clixon NC_PORT=8830 python3 o1demo.py`). Results are in `results/clixon/`.
+
+| Mechanism | netopeer2 | Clixon |
+|---|---|---|
+| Read-back | Never identifies the writer | Never identifies the writer |
+| RFC 6470 replay by session-id | D in all cases | **Not implemented** (no `ietf-netconf-notifications`), so I |
+| Persist-id probe | D, except X after restart (T3a, T3c) | **Accepts a persist-id that was never issued**: X in T2, T3b, T3c, T5 (also X in T3a and T6 when used alone) |
+| Agent, read-back only | 3/7, 4 wrong credits | 3/7, 4 wrong credits |
+| Agent, both mechanisms must agree | 6/7, 0 wrong, 1 escalation | 2/7, 0 wrong, 5 escalations |
+
+What happens on a direct probe with a persist-id that was never issued: netopeer2 returns `invalid-value` ("Commit does not match pending confirmed commit"); Clixon returns `<ok/>`. RFC 6241 states the `invalid-value` rule for `<cancel-commit>` (§8.4.4.1) but not for `<commit>` (§8.4.5.1), so both behaviours can be read as conformant.
+
+Decision rule applied to two implementations:
+- **Clarification candidate (rule 2):** confirmed commit with a persist-id. Two implementations differ on the same test, and the text permits both readings.
+- **No mechanism scored D with zero X in both implementations.** Session-keyed RFC 6470 worked on one server and is absent from the other because it is optional. This meets the first condition of rule 3 (consider a new requirement). The second condition, a documented operator need, is supported by NGMN Phase III and the UK Telecommunications Security Code of Practice. The candidate requirement is that O1 mandate a writer-identifying change notification, such as session-bound RFC 6470 `changed-by` or an authenticated requester in notifyMOIChanges.
+- These are still **two open-source NETCONF servers, not O-RAN O1 products**.
+
 ## Lab evidence and paper
 
 - `repeat.py N` runs the full pack N times and writes `results/repeat_summary.md`: whether scores are stable, evidence-retrieval latency, and session-ID collisions. Over 10 runs: every score was identical; median latency was 104 ms for read-back, 204 ms for the persist-id probe and 317 ms for the replay session (loopback, indicative only); 0 collisions.

@@ -25,9 +25,15 @@ NS = "urn:demo:o1:nrcelldu"
 NOTIF_NS = "urn:ietf:params:xml:ns:yang:ietf-netconf-notifications"
 CELL = "cell-1"
 CONFIRM_TIMEOUT = "300"
-RESTART_CMD = os.environ.get("RESTART_CMD", "pkill -x netopeer2-server; sleep 1; netopeer2-server -v1")
+TARGET = os.environ.get("TARGET", "netopeer2")   # netopeer2 | clixon
+CLIXON_CFG = "/usr/local/etc/clixon/o1demo.xml"
+_DEFAULT_RESTART = {
+    "netopeer2": "pkill -x netopeer2-server; sleep 1; netopeer2-server -v1",
+    "clixon": f"pkill -x clixon_backend; sleep 1; clixon_backend -f {CLIXON_CFG} -s running -l s",
+}
+RESTART_CMD = os.environ.get("RESTART_CMD", _DEFAULT_RESTART[TARGET])
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "results")
+OUT = os.path.join(HERE, "results") if TARGET == "netopeer2" else os.path.join(HERE, "results", TARGET)
 
 
 def cell_xml(state):
@@ -62,8 +68,11 @@ def sh(cmd):
 
 
 def oracle_state():
-    """Ground truth read on the server, outside NETCONF (root, sysrepocfg)."""
-    r = sh("sysrepocfg -X -d running -m demo-nrcelldu -f xml")
+    """Ground truth read on the server, outside NETCONF (root, datastore file or sysrepocfg)."""
+    if TARGET == "clixon":
+        r = sh("cat /usr/local/var/o1demo/running_db")
+    else:
+        r = sh("sysrepocfg -X -d running -m demo-nrcelldu -f xml")
     if "UNLOCKED" in r.stdout:
         return "UNLOCKED"
     return "LOCKED"
@@ -101,10 +110,19 @@ def reset(persist_ids=()):
         m.close_session()
     except Exception:
         pass
-    with open("/tmp/locked.xml", "w") as f:
-        f.write(cell_xml("LOCKED").split(">",1)[1].replace("</config>", ""))
-    sh("sysrepocfg --edit=/tmp/locked.xml -d running -m demo-nrcelldu")
-    sh("sysrepocfg --copy-from=running -d candidate -m demo-nrcelldu")
+    if TARGET == "clixon":
+        body = cell_xml("LOCKED").split(">", 1)[1].replace("</config>", "")
+        script = ('<hello xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><capabilities><capability>urn:ietf:params:netconf:base:1.0</capability></capabilities></hello>]]>]]>'
+                  '<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="1"><discard-changes/></rpc>]]>]]>'
+                  f'<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="2"><edit-config><target><candidate/></target><config>{body}</config></edit-config></rpc>]]>]]>'
+                  '<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="3"><commit/></rpc>]]>]]>')
+        open("/tmp/clixon_reset.xml", "w").write(script)
+        sh(f"clixon_netconf -f {CLIXON_CFG} -q < /tmp/clixon_reset.xml")
+    else:
+        with open("/tmp/locked.xml", "w") as f:
+            f.write(cell_xml("LOCKED").split(">",1)[1].replace("</config>", ""))
+        sh("sysrepocfg --edit=/tmp/locked.xml -d running -m demo-nrcelldu")
+        sh("sysrepocfg --copy-from=running -d candidate -m demo-nrcelldu")
     time.sleep(1.2)
 
 
@@ -135,8 +153,12 @@ def history_request_never_sent(competitor):
     log(f"SMO session {sid}: request lost before reaching node (never sent)")
     drop(m)
     c = connect(competitor)
-    log(f"competing writer '{competitor}' session {c.session_id}: edit-config running -> UNLOCKED")
-    c.edit_config(target="running", config=cell_xml("UNLOCKED"))
+    if TARGET == "clixon":   # no :writable-running advertised; use candidate + commit
+        log(f"competing writer '{competitor}' session {c.session_id}: edit candidate + commit -> UNLOCKED")
+        c.edit_config(target="candidate", config=cell_xml("UNLOCKED")); c.commit()
+    else:
+        log(f"competing writer '{competitor}' session {c.session_id}: edit-config running -> UNLOCKED")
+        c.edit_config(target="running", config=cell_xml("UNLOCKED"))
     csid = c.session_id
     c.close_session()
     return sid, csid
@@ -277,7 +299,11 @@ def run_test(tid, title):
         restart_server()
         c = connect("ops2"); comp_sid = c.session_id
         log(f"ops2 session {comp_sid}: re-applies UNLOCKED after restart")
-        c.edit_config(target="running", config=cell_xml("UNLOCKED")); c.close_session()
+        if TARGET == "clixon":
+            c.edit_config(target="candidate", config=cell_xml("UNLOCKED")); c.commit()
+        else:
+            c.edit_config(target="running", config=cell_xml("UNLOCKED"))
+        c.close_session()
     elif tid == "T3b":
         smo_sid, comp_sid = history_request_never_sent("ops2")
         restart_server()
@@ -385,7 +411,7 @@ def main():
     want = a.tests.split(",")
     rule = open(os.path.join(HERE, "DECISION_RULE.md"), "rb").read()
     print("Decision rule frozen before run, sha256 =", hashlib.sha256(rule).hexdigest())
-    print("Implementation under test: netopeer2/sysrepo (single implementation -> rule 4: no standards claim)")
+    print(f"Implementation under test: {TARGET}")
     os.makedirs(OUT, exist_ok=True)
     if not wait_port():
         sys.exit("NETCONF server not reachable")

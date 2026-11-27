@@ -1,0 +1,307 @@
+[
+  {
+    "test": "T0",
+    "title": "Control: acknowledged success",
+    "start": "2026-11-27T15:14:31.664Z",
+    "persist_id": "dbaf5ba9df0546378467c0a412c4f8b1",
+    "smo_session": "6",
+    "competitor_session": null,
+    "truth_state": "UNLOCKED",
+    "truth": "MINE",
+    "smo_reconnect_session": "7",
+    "timing_ms": {
+      "readback": 102.8,
+      "persist_probe": 0.0,
+      "replay_total": 434.2
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "MINE",
+      "M4a RFC6470 replay (username)": "UNKNOWN",
+      "M4b RFC6470 replay (session-id)": "UNKNOWN",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "D",
+      "M4a RFC6470 replay (username)": "I",
+      "M4b RFC6470 replay (session-id)": "I",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T1",
+    "title": "Lost reply after commit (H1)",
+    "start": "2026-11-27T15:14:35.303Z",
+    "persist_id": "e76a23515c13421a8393f7bb0ead7644",
+    "smo_session": "11",
+    "competitor_session": null,
+    "truth_state": "UNLOCKED",
+    "truth": "MINE",
+    "smo_reconnect_session": "12",
+    "timing_ms": {
+      "readback": 103.0,
+      "persist_probe": 204.2,
+      "replay_total": 469.7
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "UNKNOWN",
+      "M4b RFC6470 replay (session-id)": "UNKNOWN",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "I",
+      "M4b RFC6470 replay (session-id)": "I",
+      "M5a persist-id probe alone": "D",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T2",
+    "title": "Request never applied + competing writer ops2 (H2)",
+    "start": "2026-11-27T15:14:40.331Z",
+    "persist_id": "8b65359ae3904411ba9799d95b9f0de7",
+    "smo_session": "16",
+    "competitor_session": "17",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "18",
+    "timing_ms": {
+      "readback": 101.9,
+      "persist_probe": 205.9,
+      "replay_total": 474.7
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "UNKNOWN",
+      "M4b RFC6470 replay (session-id)": "UNKNOWN",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "I",
+      "M4b RFC6470 replay (session-id)": "I",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "X"
+    }
+  },
+  {
+    "test": "T3a",
+    "title": "H1, then managed-node restart before evidence retrieval",
+    "start": "2026-11-27T15:14:44.182Z",
+    "persist_id": "1fb93fd1ae2149358e49a9b3a1acde95",
+    "smo_session": "22",
+    "competitor_session": null,
+    "truth_state": "LOCKED",
+    "truth": "ABSENT",
+    "smo_reconnect_session": "1",
+    "timing_ms": {
+      "readback": 102.0,
+      "persist_probe": 205.8,
+      "replay_total": 469.0
+    },
+    "readback": "LOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "ABSENT",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "ABSENT",
+      "M4b RFC6470 replay (session-id)": "ABSENT",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "ABSENT"
+    },
+    "scores": {
+      "M1 read-back": "D",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "D"
+    }
+  },
+  {
+    "test": "T3b",
+    "title": "H2, then managed-node restart before evidence retrieval",
+    "start": "2026-11-27T15:14:51.665Z",
+    "persist_id": "d8970ae309c242acbd8e8db5ae5c0b4c",
+    "smo_session": "5",
+    "competitor_session": "6",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "1",
+    "timing_ms": {
+      "readback": 102.0,
+      "persist_probe": 205.1,
+      "replay_total": 481.4
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "UNKNOWN",
+      "M4b RFC6470 replay (session-id)": "UNKNOWN",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "I",
+      "M4b RFC6470 replay (session-id)": "I",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "X"
+    }
+  },
+  {
+    "test": "T3c",
+    "title": "H1, restart rolls it back, then ops2 re-applies the same change",
+    "start": "2026-11-27T15:14:58.152Z",
+    "persist_id": "78ef498d7a8448cc9b42dbfb0e39a722",
+    "smo_session": "5",
+    "competitor_session": "1",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "2",
+    "timing_ms": {
+      "readback": 101.9,
+      "persist_probe": 204.9,
+      "replay_total": 417.1
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "UNKNOWN",
+      "M4b RFC6470 replay (session-id)": "UNKNOWN",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "I",
+      "M4b RFC6470 replay (session-id)": "I",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "X"
+    }
+  },
+  {
+    "test": "T5",
+    "title": "H2 with shared credentials (competitor also logs in as smo)",
+    "start": "2026-11-27T15:15:06.201Z",
+    "persist_id": "490ddfc649da408197952d2c6a527e3f",
+    "smo_session": "6",
+    "competitor_session": "7",
+    "truth_state": "UNLOCKED",
+    "truth": "NOT_MINE",
+    "smo_reconnect_session": "8",
+    "timing_ms": {
+      "readback": 102.0,
+      "persist_probe": 206.4,
+      "replay_total": 436.0
+    },
+    "readback": "UNLOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "UNKNOWN",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "UNKNOWN",
+      "M4b RFC6470 replay (session-id)": "UNKNOWN",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "MINE"
+    },
+    "scores": {
+      "M1 read-back": "I",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "I",
+      "M4b RFC6470 replay (session-id)": "I",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "X"
+    }
+  },
+  {
+    "test": "T6",
+    "title": "H1, then another principal (ops2) cancels using SMO's persist-id",
+    "start": "2026-11-27T15:15:10.148Z",
+    "persist_id": "71b10d4548db4140a0ffcdf8174f3da0",
+    "smo_session": "12",
+    "competitor_session": null,
+    "truth_state": "LOCKED",
+    "truth": "ABSENT",
+    "smo_reconnect_session": "14",
+    "timing_ms": {
+      "readback": 102.4,
+      "persist_probe": 205.6,
+      "replay_total": 418.0
+    },
+    "readback": "LOCKED",
+    "persist_probe": "ok",
+    "persist_probe_err": "",
+    "replay_events": [],
+    "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
+    "T6_cancel_by_other_principal": "ACCEPTED",
+    "session_id_collision_in_replay": false,
+    "verdicts": {
+      "M1 read-back": "ABSENT",
+      "M2 message-id/reply": "UNKNOWN",
+      "M4a RFC6470 replay (username)": "ABSENT",
+      "M4b RFC6470 replay (session-id)": "ABSENT",
+      "M5a persist-id probe alone": "MINE",
+      "M5b persist-id probe + read-back": "ABSENT"
+    },
+    "scores": {
+      "M1 read-back": "D",
+      "M2 message-id/reply": "I",
+      "M4a RFC6470 replay (username)": "D",
+      "M4b RFC6470 replay (session-id)": "D",
+      "M5a persist-id probe alone": "X",
+      "M5b persist-id probe + read-back": "D"
+    }
+  }
+]

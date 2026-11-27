@@ -1,0 +1,9 @@
+{
+  "name": "o1-evidence-demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "postCreateCommand": "echo 'Run ./run_demo.sh (add --narrate 4 for the live-demo mode)'"
+}

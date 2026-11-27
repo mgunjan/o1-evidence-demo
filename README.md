@@ -28,6 +28,10 @@ You need Docker; Docker Desktop on macOS works. Results are written to `results/
 - `scores.md` and `scores.csv`: the scored results tables
 - `evidence.json`: the raw evidence per test, including every replayed notification
 
+## Run it in GitHub Codespaces
+
+Open the repo on GitHub, then go to **Code › Codespaces › Create codespace on main**. The included `.devcontainer` provides Docker. Then run `./run_demo.sh`. A 2-core codespace is enough.
+
 ## Implementation under test (pinned)
 
 | Component | Commit (devel) |

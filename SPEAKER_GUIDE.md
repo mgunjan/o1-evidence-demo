@@ -1,0 +1,108 @@
+# Presenter Playbook & Stage Cue Sheet — IEEE RRSA Summit (Day 2 Closing Anchor)
+
+- **Title:** *From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN*
+- **Speaker:** Milind Gunjan, Independent Researcher *(Verify podium/agenda reads **Independent Researcher**, not Amazon)*
+- **Slot:** Day 2 — Wednesday, December 2, 2026 · **5:00 PM Closing-Anchor Slot** (`5:00–5:20 PM` 20-min track **or** `5:00–5:30 PM` 30-min track)
+- **Immediately Preceding Talk (`4:40–5:00 PM`):** Venkata Ramanaiah Chinta — *Testable Guardrails for AI Agents That Change Live Open RAN Configuration*
+- **Role in the Room:** Closing technical anchor of Day 2. Bridge the day's AI-agent safety/guardrail themes down to wire-level NETCONF/O1 packets, run live crash-recovery code on stage, and hand the room a concrete Release-20 → Release-21 standardization action plan before wrap-up.
+
+---
+
+## Pre-Stage Checklist (`T-15 min` — Complete Before `4:40 PM` Guardrails Talk Starts)
+
+1. **Confirm Pacing Track with Session Chair (Ashutosh Dutta / Moderator):**
+   - Ask one question before `4:40 PM`: *"Am I running to `5:20 PM` or `5:30 PM` including Q&A?"* Lock **Track A (20 min)** or **Track B (30 min)** below.
+2. **Pre-Warm the Rust Binary & Verify Clean Local Loopback (Zero Wi-Fi Dependency):**
+   - Everything runs on `127.0.0.1:8831` (no conference Wi-Fi or Docker daemon required for the live Rust demo).
+   - Pre-build once backstage so `cargo build --release` finishes in `0.1s` on stage:
+     ```bash
+     ./run_rust_demo.sh
+     ```
+   - Turn on **Do Not Disturb / Focus Mode**, plug into AC power, set Terminal font to **22–24 pt** (high-contrast theme, window width ≥ 110 columns so Markdown score tables do not wrap).
+3. **Stage Three Tabs in Your Terminal / Browser:**
+   - **Tab 1 (Live Stage Run):** `o1-evidence-demo` root directory with command pre-typed in history.
+   - **Tab 2 (3-Server Reference Results):** Ready to display `results/scores.md` (`netopeer2`), `results/clixon/scores.md` (`Clixon`), and `results/rust/scores.md` (`o1-netconfd-rs`) if asked during Q&A.
+   - **Tab 3 (Zero-Panic Backup):** Recorded `.mp4` run + `RRSA-Demo.html` (from `autonomous-ran-assurance/cqr-cross-layer-demo/`) for `Q3` Q&A.
+
+---
+
+## 1. Dual Pacing Tracks (Minute-by-Minute Run-of-Show)
+
+### Track A: 20-Minute Slot (`5:00–5:20 PM` · `15:30` Talk + Demo / `4:30` Q&A)
+
+| Clock Time | Elapsed | Segment | Key Beat & Stage Action |
+| :--- | :--- | :--- | :--- |
+| **`5:00:00–5:01:30`** | `0:00–1:30` | **1. Cold Open & Guardrails Bridge** | Deliver 90-second opening (Section 2): Chinta guardrails handoff → `O2 managedFields` vs. `O1 YANG` chasm → 3-server punchline + independent disclosure. |
+| **`5:01:30–5:04:00`** | `1:30–4:00` | **2. Formal Problem (`Q1 ≠ Q2 ≠ Q3`)** | Contrast `H1` (commit applied, reply lost) vs. `H2` (request dropped, `ops2` wrote same `UNLOCKED` state). State **Proposition 1** and minimal tuple $\tau = (\texttt{principal}, \texttt{session\_id}, \texttt{op\_ref}, \texttt{target})$. Why `O1 V11.0.0` optionality + 3GPP `notifyMOIChanges` + `TS 28.104/28.105/23.288` leave `Q2` open. |
+| **`5:04:00–5:05:30`** | `4:00–5:30` | **3. Pre-Registered Method** | Paired-history fault injection (`T0–T6`) + `D / I / X` scoring (`X` worse than `I`) + SHA-256 frozen `DECISION_RULE.md` (Rules 1–4). |
+| **`5:05:30–5:08:30`** | **Hard Gate** | **4. C Baselines (`netopeer2` & `Clixon`)** | Read-back gets `4/7` wrong credits on both. `netopeer2` passes `M4b` (`7/7 D`, `317 ms` median replay vs `104 ms` read-back) but accepts **stale rolled-back `persist-id`** in `T3a/T3c` (`X`) and logs rollback as `root / session 0`. `Clixon` lacks RFC 6470 and **accepts never-issued `persist-id` with `<ok/>` (`6/7 X` on `M5a`, `4/7 X` on `M5b`)** due to `RFC 6241 §8.4.4.1` vs `§8.4.5.1` asymmetry. **Zero mechanisms pass both.** |
+| **`5:08:30–5:10:00`** | `8:30–10:00` | **5. Rust Architecture (`o1-netconfd-rs`)** | Show how `PendingCommitState` (`Idle \| PendingConfirmed`) + atomic `fsync` + `rename` WAL + `<changed-by><server/></changed-by>` + monotonic session-ids eliminate both failure classes in pure Rust. |
+| **`5:10:00–5:13:00`** | **Hard Gate** | **6. Live Mac Terminal Demo** | Switch to Terminal. Run surgical 4-test cut: `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3` (~30s). Point at `scores.md` and `agent_ledger.md`. |
+| **`5:13:00–5:15:30`** | `13:00–15:30` | **7. Rel-20 → Rel-21 RRSA Ask** | Present the 4-SDO roadmap (O-RAN WG10/WG11, 3GPP SA5/SA2/SA3 Rel-20 studies, ETSI ZSM, IETF NETCONF/NMOP) and closing call-to-action. |
+| **`5:15:30–5:20:00`** | `15:30–20:00` | **8. Anchor Q&A** | Take 3–4 questions using crisp 2-sentence answers (Section 5). Yield floor cleanly at `5:20:00 PM`. |
+
+---
+
+### Track B: 30-Minute Slot (`5:00–5:30 PM` · `22:00` Talk + Full Demo / `8:00` Q&A)
+
+| Clock Time | Elapsed | Segment | Key Beat & Stage Action |
+| :--- | :--- | :--- | :--- |
+| **`5:00:00–5:01:30`** | `0:00–1:30` | **1. Cold Open & Guardrails Bridge** | Deliver 90-second opening (Section 2). |
+| **`5:01:30–5:05:30`** | `1:30–5:30` | **2. Why State Is Not Provenance (`Q1/Q2/Q3`)** | Multi-writer RAN reality (SMO rApps, SON `TS 28.627`, EMS, AI agents `TR 32.801-01`; UK Telecom Security Code of Practice; FCC Feb 2024 AT&T outage). Walk `H1` vs. `H2`, **Proposition 1**, minimal tuple $\tau$, and *actor* vs. *temporal* credit assignment in AI-RAN RL / World Models. |
+| **`5:05:30–5:08:00`** | `5:30–8:00` | **3. Pre-Registered Method & Agent Policy** | Observational-equivalence design (`T0–T6`), `D / I / X` asymmetric loss, SHA-256 `DECISION_RULE.md`, and agent strategies `S1–S4`. |
+| **`5:08:00–5:12:30`** | `8:00–12:30` | **4. Empirical Findings (`netopeer2` vs `Clixon`)** | Unpack `netopeer2` post-restart defect, `Clixon` `RFC 6241 §8.4.5.1` loophole, and 10-run latency (`104 ms` vs `204 ms` vs `317 ms`). |
+| **`5:12:30–5:14:30`** | `12:30–14:30` | **5. Crash-Safe Rust Server (`o1-netconfd-rs`)** | Algebraic `PendingCommitState`, atomic WAL crash recovery, `--strict-persist-owner` for `T6`, and cross-platform static binary portability. |
+| **`5:14:30–5:19:00`** | **Hard Gate** | **6. Full 8-Test Live Mac Terminal Demo** | Run **full 8-test suite**: `./run_rust_demo.sh --narrate 3` (~62s). Narrate `T0`–`T6` including live `SIGKILL` crash recoveries and full `7/7` (`0` wrong credit, `0` escalation) ledger. |
+| **`5:19:00–5:22:00`** | `19:00–22:00` | **7. Cross-Layer Tie-In (`Q3`) & RRSA Proposal** | Connect `Q2` provenance to `Q3` service assurance (`autonomous-ran-assurance` IEEE CQR gate) and Rel-20 → Rel-21 multi-SDO liaison plan. |
+| **`5:22:00–5:30:00`** | `22:00–30:00` | **8. Extended Closing Anchor Q&A** | Engage operators, vendors, and SDO chairs across all 6 Q&A vectors (Section 5). |
+
+---
+
+## 2. Word-for-Word Opening (First 90 Seconds · `5:00:00–5:01:30 PM`)
+
+> "Good evening everyone—I know I am standing between you and the end of Day 2, and Venkata just gave us the exact right setup over the last twenty minutes.
+>
+> Guardrails govern what an AI agent is **allowed to intend and emit** *above* the management interface. My question for these closing minutes is what happens one millisecond later, **below** the guardrail, when an authorized action actually hits the O-RAN O1 wire—and the reply is lost, a pod restarts, or a SON loop touches the same cell at the same time.
+>
+> Notice an architectural chasm in our stack today. On the cloud-native **O2** layer, Kubernetes Server-Side Apply and Nephio track per-field controller ownership right inside every object via `managedFields`, so one controller cannot silently claim another controller's write. Yet the instant management crosses the **O1** boundary into NETCONF, YANG, and 3GPP MnS, that writer provenance vanishes: YANG NMDA `origin` only says `intended` or `system`, and `notifyMOIChanges` only says `Management_operation`.
+>
+> As an independent researcher—and for the record, everything today is independent work and solely my own view—this contribution evaluates eight paired-history fault scenarios across two independent C NETCONF stacks, **`netopeer2`** and **`Clixon`**. **Zero** standardized mechanisms passed both, state read-back misattributed **four out of seven** recovery episodes, and the tests exposed an unstated token-validation gap in `RFC 6241`. To prove the fix constructively, I also built **`o1-netconfd-rs`**, a crash-safe pure-Rust O1 server sitting on this Mac right now that scores **eight out of eight** across `SIGKILL` restarts—and in a few minutes, we are going to kill it live on stage."
+
+---
+
+## 3. Live Mac Terminal Demo Cue Sheet
+
+- **Track B (30-Min Slot — Full 8-Test Run, ~62s):** `./run_rust_demo.sh --narrate 3`
+- **Track A (20-Min Slot — 4-Test Cut, ~30s):** `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3` *(re-run `./run_rust_demo.sh` afterward to restore full 8-row `results/rust/` files).*
+
+| Screen Moment | Point At | Spoken Cue |
+| :--- | :--- | :--- |
+| **Startup Banner** | `sha256 = ...` & `Implementation under test: rust` | *"Before a single NETCONF packet moves, the harness hashes the pre-registered decision rule and connects to `o1-netconfd-rs` over SSH on loopback—zero Docker, zero C libraries."* |
+| **`T1` (`H1`: Lost reply)** | `read-back=UNLOCKED` & `M4b/M5b score=D` | *"In `T1`, SMO unlocked `cell-1` and lost the reply; on reconnect, both session-keyed replay and the `persist-id` probe confirm `MINE`."* |
+| **`T2` (`H2`: `ops2` wrote)** | `read-back=UNLOCKED` & `persist-probe=error` | *"Look at `read-back=UNLOCKED`—identical to `T1` even though `ops2` made the edit; **Clixon returned `<ok/>` here (`X`) because `RFC 6241 §8.4.5.1` omits the mismatch error**, whereas Rust rejects the unissued token."* |
+| **`T3c` (`SIGKILL` + `ops2`)** | `by: 'server'` & `M5b score=D` | *"Here is `T3c`: SMO's commit rolled back on `SIGKILL` (`by: 'server'`) and `ops2` re-unlocked the cell—**`netopeer2` accepted the stale `persist-id` (`X`)**, while Rust's atomic reset to `Idle` catches it (`D`)."* |
+| **`T5` (Shared `smo` login)** | `M4a score=X` vs `M4b score=D` | *"Under shared credentials in `T5`, username attribution (`M4a`) fails (`X`), proving why session-bound provenance and unique per-agent identities are mandatory."* |
+| **Bottom Agent Ledger** | `S1` (`4` wrong credits) vs `S2/S3/S4` (`0` wrong, `0` esc.) | *"An agent relying on state read-back (`S1`) poisons its own credit history every time another writer acts, whereas `o1-netconfd-rs` achieves 100% accuracy with zero wrong credits and zero escalations."* |
+
+---
+
+## 4. Closing Call-to-Action (Final 30 Seconds)
+
+> "3GPP Release 20 is in its 6G study window *right now*—across SA5 `TR 32.801-01`, SA2 `TR 23.801-01`, and SA3 `TR 33.801-01`—before Release 21 normative schemas harden in 2027. The proposal to IEEE RRSA is concrete: run this eight-case observational-equivalence suite and pre-registered decision rule across at least two commercial O-RAN O1 stacks with operator participation, add live-RAN `T4` PM verification, and send multi-vendor evidence to O-RAN WG10, 3GPP SA5, and IETF NMOP. All three repositories—`autonomous-ran-assurance`, `o1-evidence-demo`, and `o1-netconfd-rs`—are open source today; let's test before we standardize. Thank you."
+
+---
+
+## 5. Hardest 6 Q&A Questions & Crisp 2-Sentence Defenses
+
+1. **Nokia Bell Labs (*EvidenceNet*, `arXiv:2609.10181`):**
+   *EvidenceNet* verifies inter-domain outcomes across mediated interfaces using epoch-fresh state checks, but explicitly scopes out configuration changes that bypass its mediation layer onto network elements. This work closes that exact device-side residual inside the O1/NETCONF server (`Q2`), complementing both *EvidenceNet* and IEEE CQR cross-layer service gating (`Q3`).
+2. **NVIDIA / AI-RAN (RL & Telecom World Models):**
+   AI-RAN DRL and action-conditioned Telecom World Models handle *temporal* credit assignment across delayed KPIs, yet implicitly assume `(s_t, a_t, r_{t+k})` was caused by the agent's action `a_t` rather than a competing SON or EMS writer (`4/7` false credits under read-back). Because `3GPP TS 28.104`, `TS 28.105`, and `TS 23.288` ingest CM updates without writer identity, multi-writer O1 ambiguity injects silent *actor* credit-assignment corruption into policy and world-model training.
+3. **Tier-1 Operators (`ConfD` / `YumaPro` / `ONAP SDN-R` in production):**
+   Commercial ConfD or YumaPro O1 nodes may implement RFC 6470 replay and stricter `persist-id` tracking—which is why Rule 4 of the pre-registered decision rule makes no commercial product claim from open-source baselines, even though O1 `V11.0.0` leaves those capabilities optional. With a thin 3GPP `NRCellDU` target adapter, the exact RRSA proposal is to run these 8 cases against commercial ConfD/YumaPro O1 targets in an operator lab so WG10 and SA5 know empirically whether Rule 1 (profile mandate) or Rules 2–3 apply.
+4. **3GPP SA5 / O-RAN WG10 Chairs (Exact Normative Delta):**
+   In Release 20 (`SA5 TR 32.801-01` and `SA2 TR 23.801-01` KI#18/KI#21), RRSA should contribute multi-vendor `T0–T6` + `T4` test evidence before Release 21 freezes normative schemas in 2027. Normatively, WG10 should profile session-bound RFC 6470 + RFC 5277 replay as mandatory for agent-managed O1 nodes, and 3GPP SA5 should extend `notifyMOIChanges` (`TS 28.532`) and MDA/AIML inputs (`TS 28.104`/`28.105`) to carry authenticated principal, session, and operation correlation.
+5. **IETF NETCONF / NMOP Veterans (`RFC 6241 §8.4.5.1` + `txid`):**
+   While `txid` and `configuration-tracing` are valuable work-in-progress extensions, deployed O1 stacks rely on base `RFC 6241`, where `§8.4.4.1` mandates `invalid-value` on unmatched `persist-id` for `<cancel-commit>` while `§8.4.5.1` omits it for `<commit>`—allowing Clixon to return `<ok/>` on never-issued tokens. An immediate `RFC 6241 §8.4.5.1` erratum/clarification fixes base NETCONF, while the crash-restart equivalence cases (`T3a–T3c`) apply identically to `txid` implementations.
+6. **O-RAN WG11 / 3GPP SA3 Security (`T5` & `T6`):**
+   `T5` shows how shared SMO service accounts erase username attribution (`M4a = X`), while `T6` shows on the wire that RFC 6241 treats `persist-id` as a cross-session bearer token under standard NACM. Autonomous O1 security profiles (`WG11 TS 104 104`, `ETSI GR ZSM 020`, `SA3 TR 33.801-01`) should require per-agent NACM identities and principal-scoped confirmation tokens—implemented and verified in `o1-netconfd-rs --strict-persist-owner`.

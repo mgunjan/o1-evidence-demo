@@ -6,8 +6,9 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
+\usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
-\usepackage{url}
+\Urlmuskip=0mu plus 1mu\relax
 
 \begin{document}
 
@@ -28,11 +29,11 @@ O-RAN, O1 interface, NETCONF, network management, autonomous networks, AI agents
 \end{IEEEkeywords}
 
 \section{Introduction}
-Radio access network management is moving from rule-based automation toward agent-assisted operation. NGMN reports that most operators sit at Autonomous Network Levels 2--3 and are targeting Level 4, and its operator-driven Phase III report finds ``no standardised framework yet to manage agent identity, authorisation, and safe operation across domains''~\cite{ngmn3}. On the O-RAN O1 interface, several writers already modify the same managed objects: SMO applications, element managers and SON functions, whose coordination with CM operations 3GPP has specified in TS~28.627, including reporting ``which SON functions modified configuration parameter(s)''~\cite{ts28627}. The Rel-20 study on 6G management~\cite{tr3280101} now considers AI agents as further management consumers. Yet writer identity is left out of the change evidence. O1~\cite{o1v11} makes NETCONF notifications and confirmed commit optional, and its change notification carries at most an optional, category-level source indicator~\cite{ts28532}, even though O-RAN security requirements mandate per-user NACM authorization on O1~\cite{wg11sec}. Regulators and investigators treat change attribution as essential: the UK Telecommunications Security Code of Practice requires that privileged management access be logged and configurations audited to detect unexpected changes~\cite{ukcop}, and the FCC traced AT\&T's February 2024 nationwide outage to a configuration change with insufficient change-approval controls~\cite{fccatt}. We argue that an agent, like a human operator, must be able to verify whether an observed change resulted from its own action, and that this needs writer-bound evidence that survives restarts, which read-back cannot provide.
+Radio access network management is moving from rule-based automation toward agent-assisted operation. NGMN reports that most operators sit at Autonomous Network Levels 2--3 and are targeting Level 4, and its operator-driven Phase III report finds ``no standardised framework yet to manage agent identity, authorisation, and safe operation across domains''~\cite{ngmn3}. On the O-RAN O1 interface, several writers already modify the same managed objects: SMO applications, element managers and SON functions, whose coordination with CM operations 3GPP has specified in TS~28.627, including reporting ``which SON functions modified configuration parameter(s)''~\cite{ts28627}. The Rel-20 study on 6G management~\cite{tr3280101} now considers AI agents as further management consumers. Yet writer identity is left out of the change evidence. O1~\cite{o1v11} makes NETCONF notifications and confirmed commit optional, and its change notification carries at most an optional, category-level source indicator~\cite{ts28532}, even though O-RAN security requirements mandate per-user NACM authorization on O1~\cite{wg11sec}. Regulators and investigators treat change attribution as essential: the UK Telecommunications Security Code of Practice requires that privileged management access be logged and configurations audited to detect unexpected changes~\cite{ukcop}, and the FCC traced AT\&T's February 2024 nationwide outage to a configuration change with insufficient change-approval controls~\cite{fccatt}. This paper argues that an agent, like a human operator, must be able to verify whether an observed change resulted from its own action, and that doing so requires writer-bound evidence that survives restarts, which read-back cannot provide.
 
 Consider an SMO that sends a NETCONF \texttt{edit-config} to unlock a cell and never receives the reply. When it reconnects and reads the configuration back, the cell is unlocked. Two histories are consistent with that observation. In the first ($H_1$), the SMO's request was applied and only the reply was lost. In the second ($H_2$), the request never arrived and another authorized writer made the identical change. Read-back returns the same configuration in both. An agent that assumes $H_1$ when $H_2$ occurred will take credit for a change it did not make, learn from it, and miss evidence of an uncoordinated writer.
 
-This paper extends our cross-layer autonomous network assurance framework~\cite{cqr}---which separates configuration state, operation attribution, and service verification---and makes four contributions:
+This paper extends a prior cross-layer autonomous network assurance framework~\cite{cqr}---which separates configuration state, operation attribution, and service verification---and makes four contributions:
 \begin{enumerate}
 \item A formalization of \emph{causal write provenance} over state-centric management interfaces, proving the impossibility of state read-back and defining the minimal attribution tuple separating persistence, retrievability, and granularity (Section~\ref{sec:problem}).
 \item An observational-equivalence test method and SHA-256 pre-registered standards decision rule mapping multi-server outcomes to reuse guidance, clarification, or candidate requirements (\texttt{o1-evidence-demo}~\cite{repo}, Section~\ref{sec:method}).
@@ -40,7 +41,14 @@ This paper extends our cross-layer autonomous network assurance framework~\cite{
 \item A cross-SDO standardization roadmap connecting O-RAN WG10, 3GPP SA5 (6G OAM and AI/ML data pipelines), ETSI ZSM, and IETF NMOP (Sections~\ref{sec:discussion}--\ref{sec:proposal}).
 \end{enumerate}
 
-Standards bodies already bring running code into specification work through plugtests, plugfests and implementation reports~\cite{rfc7942}. What they rarely publish in advance is a rule that states which test outcome justifies which standards action. That rule, and test cases designed so that state checks cannot pass by accident, are the focus here.
+Standards bodies already bring running code into specification work through plugtests, plugfests and implementation reports~\cite{rfc7942}. What they rarely publish in advance is a rule that states which test outcome justifies which standards action. That rule, and test cases designed so that state checks cannot pass by accident, are the focus here (Fig.~\ref{fig:arch}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_airan_architecture.png}
+\caption{End-to-end causal write provenance architecture from O-RAN to AI-RAN. While cloud-native O2 tracks per-field ownership (\texttt{managedFields}), legacy O1 YANG datastores remain state-centric; \texttt{o1-netconfd-rs} enforces atomic commit-state persistence and durable RFC~6470/5277 session replay to supply verified \texttt{(action, writer, outcome)} tuples to cross-layer assurance gates and 3GPP analytics/AI pipelines.}
+\label{fig:arch}
+\end{figure*}
 
 \section{Background}
 \label{sec:background}
@@ -60,7 +68,7 @@ ETSI GR ZSM~020~\cite{zsm020} studies agents in autonomous networks. It recommen
 \section{Problem formulation}
 \label{sec:problem}
 
-Let $S$ denote the managed state of an object (here, the administrative state of a cell), $w_s$ the SMO acting as a NETCONF client, and $w_o$ another authorized writer. The SMO issues an operation $o$ intended to move $S$ from $s_0$ to $s_1$, and the response to $o$ is lost. After reconnecting, the SMO observes $S = s_1$. We distinguish three questions:
+Let $S$ denote the managed state of an object (here, the administrative state of a cell), $w_s$ the SMO acting as a NETCONF client, and $w_o$ another authorized writer. The SMO issues an operation $o$ intended to move $S$ from $s_0$ to $s_1$, and the response to $o$ is lost. After reconnecting, the SMO observes $S = s_1$. Three distinct questions arise:
 \begin{itemize}
 \item[Q1] What configuration does the managed node currently report?
 \item[Q2] Did the SMO's operation $o$ produce the observed state?
@@ -68,7 +76,7 @@ Let $S$ denote the managed state of an object (here, the administrative state of
 \end{itemize}
 Read-back answers Q1. Q3 is an assurance question addressed by cross-layer service verification~\cite{cqr}, performance management, and closed loops~\cite{ts28100}. This paper addresses Q2.
 
-For a mechanism $M$, the SMO derives a verdict $v_M \in \{\textsc{Mine}, \textsc{NotMine}, \textsc{Absent}, \textsc{Unknown}\}$, where \textsc{Mine} means $s_1$ holds and was caused by $o$, \textsc{NotMine} that $s_1$ holds but was caused by another writer, and \textsc{Absent} that $s_1$ does not hold. Ground truth $g$ is known to the test harness. We score each verdict as:
+For a mechanism $M$, the SMO derives a verdict $v_M \in \{\textsc{Mine}, \textsc{NotMine}, \textsc{Absent}, \textsc{Unknown}\}$, where \textsc{Mine} means $s_1$ holds and was caused by $o$, \textsc{NotMine} that $s_1$ holds but was caused by another writer, and \textsc{Absent} that $s_1$ does not hold. Ground truth $g$ is known to the test harness. Each verdict is scored as:
 \begin{equation}
 \mathrm{score}(v_M, g) =
 \begin{cases}
@@ -84,7 +92,7 @@ Let $\mathcal{H}$ be the set of finite datastore write histories over $S$, where
 
 To decide Q2 under lost replies, restarts, and shared credentials, server-side evidence must persistently bind a \emph{minimal attribution tuple} $\tau = (\texttt{principal},\, \texttt{session\_id},\, \texttt{op\_ref},\, \texttt{target})$ that is retrievable after reconnect. Omitting \texttt{session\_id} collapses under shared credentials (T5); non-persistent or unauthenticated \texttt{op\_ref} fails across restarts (T3a, T3c) or token misuse (T6); and omitting \texttt{principal} and \texttt{session\_id} leaves only category-level reporting (\texttt{notifyMOIChanges}).
 
-We also characterize each mechanism by three properties that are often conflated. \emph{Persistence}: whether the evidence survives session loss and restart. \emph{Retrievability}: whether the SMO can obtain it after reconnecting. \emph{Attribution granularity}: whether it identifies no writer, a principal, a session, or a specific operation. Table~\ref{tab:mech} summarizes the mechanisms considered.
+Each mechanism is further characterized by three properties that are often conflated. \emph{Persistence}: whether the evidence survives session loss and restart. \emph{Retrievability}: whether the SMO can obtain it after reconnecting. \emph{Attribution granularity}: whether it identifies no writer, a principal, a session, or a specific operation. Table~\ref{tab:mech} summarizes the mechanisms considered.
 
 \begin{table}[t]
 \caption{Mechanisms and the properties they offer for Q2}
@@ -92,7 +100,7 @@ We also characterize each mechanism by three properties that are often conflated
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.05cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.50cm}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{2.00cm}>{\raggedright\arraybackslash}p{2.00cm}@{}}
 \toprule
 Mechanism & Required by O1 V11 & Retrievable after loss & Attribution \\
 \midrule
@@ -121,31 +129,18 @@ The method has three steps.
 \item \emph{Consider a new requirement}: no standardized mechanism scores D in at least two implementations, and an operator documents the operational need.
 \item \emph{No standards claim}: results come from a single implementation or from simulation.
 \end{itemize}
-In our implementation the rule is a file whose SHA-256 digest is printed before any test runs, so the mapping cannot be adjusted after results are seen.
+In the test harness, the rule is stored in a file whose SHA-256 digest is printed before any test runs, so the mapping cannot be adjusted after results are seen.
 
 \section{Testbed}
 \label{sec:testbed}
 
 \subsection{Implementations under test}
-We evaluate two separately developed open-source NETCONF servers. The primary managed node is netopeer2 with sysrepo, libnetconf2 and libyang~\cite{netopeer2,sysrepo}, built from the development branches at commits \texttt{f196f34}, \texttt{64d9a3a}, \texttt{33056f7} and \texttt{bb0d55f} respectively; it advertises \texttt{:candidate}, \texttt{:confirmed-commit:1.1} and notification support with replay enabled for \texttt{ietf-netconf-notifications}, using NACM~\cite{rfc8341} with a permit-all rule for two accounts. The second server is Clixon~\cite{clixon} (commit \texttt{3dba587}), exposed over SSH; it advertises \texttt{:candidate} and \texttt{:confirmed-commit:1.1} but does not implement RFC~6470 notifications.
+This study evaluates two separately developed open-source NETCONF servers. The primary managed node is netopeer2 with sysrepo, libnetconf2 and libyang~\cite{netopeer2,sysrepo}, built from the development branches at commits \texttt{f196f34}, \texttt{64d9a3a}, \texttt{33056f7} and \texttt{bb0d55f} respectively; it advertises \texttt{:candidate}, \texttt{:confirmed-commit:1.1} and notification support with replay enabled for \texttt{ietf-netconf-notifications}, using NACM~\cite{rfc8341} with a permit-all rule for two accounts. The second server is Clixon~\cite{clixon} (commit \texttt{3dba587}), exposed over SSH; it advertises \texttt{:candidate} and \texttt{:confirmed-commit:1.1} but does not implement RFC~6470 notifications.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, text width=2.6cm, minimum height=0.95cm, inner sep=3pt},
-  lab/.style={font=\scriptsize, align=center},
-  >={Stealth[length=2mm]}]
-\node[box] (smo) {SMO client \texttt{smo}};
-\node[box, right=2.0cm of smo] (srv) {NETCONF server\\(netopeer2 or Clixon)};
-\node[box, below=1.3cm of srv] (ops) {Competing writer \texttt{ops2}};
-\node[box, below=1.3cm of smo] (ev) {Evidence M1, M4, M5};
-\draw[->] ([yshift=2.5mm]smo.east) -- node[lab, above] {edit, commit} ([yshift=2.5mm]srv.west);
-\draw[->, dashed] ([yshift=-2.5mm]srv.west) -- node[lab, below] {reply dropped} ([yshift=-2.5mm]smo.east);
-\draw[->] (ops.north) -- node[lab, right] {same change\\($H_2$)} (srv.south);
-\draw[->] (srv.south west) -- node[lab, below right, pos=0.55] {read-back,\\replay, probe} (ev.north east);
-\draw[->] (ev.north) -- node[lab, left] {verdict} (smo.south);
-\end{tikzpicture}
-\caption{Testbed. The SMO's reply is dropped at the client ($H_1$), or its request is never sent while \texttt{ops2} makes the same change ($H_2$). After reconnecting, the SMO collects evidence and derives a verdict.}
+\includegraphics[width=\columnwidth]{fig_paired_histories.png}
+\caption{Observational-equivalence litmus test ($H_1$ vs.\ $H_2$). In $H_1$, the SMO's confirmed commit succeeds and its reply is lost; in $H_2$, the SMO's request never reaches the server while \texttt{ops2} writes the identical \texttt{UNLOCKED} state, making \texttt{get-config} read-back indistinguishable.}
 \label{fig:testbed}
 \end{figure}
 
@@ -269,10 +264,10 @@ On netopeer2, session-keyed replay---the only mechanism that scored D in every c
 
 
 \subsection{Second independent implementation}
-We ran the same pack against Clixon~\cite{clixon} (commit \texttt{3dba587}), exposed over SSH. Because Clixon does not implement RFC~6470 notifications, session-keyed replay scored I in every lost-reply case where the change was in effect (T1, T2, T3b, T3c, T5) and D only when the change was absent (T3a, T6). Clixon accepted a confirming \texttt{commit} carrying a persist identifier that had never been issued; netopeer2 rejected the same request with \texttt{invalid-value}. RFC~6241 specifies \texttt{invalid-value} on mismatch for \texttt{cancel-commit} (\S8.4.4.1) but states no such rule for \texttt{commit} (\S8.4.5.1). As a result, on Clixon the persist-id probe alone (M5a) scored X in six of seven lost-reply cases (T2, T3a, T3b, T3c, T5, T6), and combined with read-back (M5b) scored X in four (T2, T3b, T3c, T5). Agent strategies S1, S2 and S3 each achieved 3/7 correct with four wrong credits on Clixon, while S4 eliminated wrong credit at the cost of five escalations (2/7 correct). Table~\ref{tab:twoserver} compares both implementations side by side. Under the decision rule, the divergence is a clarification candidate (rule~2), and because no standardized mechanism scored D with zero X on both servers, the first condition of rule~3 is met; NGMN~\cite{ngmn3} and the UK Code of Practice~\cite{ukcop} document the operational need.
+The harness executed the same test pack against Clixon~\cite{clixon} (commit \texttt{3dba587}), exposed over SSH. Because Clixon does not implement RFC~6470 notifications, session-keyed replay scored I in every lost-reply case where the change was in effect (T1, T2, T3b, T3c, T5) and D only when the change was absent (T3a, T6). Clixon accepted a confirming \texttt{commit} carrying a persist identifier that had never been issued; netopeer2 rejected the same request with \texttt{invalid-value}. RFC~6241 specifies \texttt{invalid-value} on mismatch for \texttt{cancel-commit} (\S8.4.4.1) but states no such rule for \texttt{commit} (\S8.4.5.1). As a result, on Clixon the persist-id probe alone (M5a) scored X in six of seven lost-reply cases (T2, T3a, T3b, T3c, T5, T6), and combined with read-back (M5b) scored X in four (T2, T3b, T3c, T5). Agent strategies S1, S2 and S3 each achieved 3/7 correct with four wrong credits on Clixon, while S4 eliminated wrong credit at the cost of five escalations (2/7 correct). Table~\ref{tab:twoserver} compares both implementations side by side. Under the decision rule, the divergence is a clarification candidate (rule~2), and because no standardized mechanism scored D with zero X on both servers, the first condition of rule~3 is met; NGMN~\cite{ngmn3} and the UK Code of Practice~\cite{ukcop} document the operational need.
 
 \subsection{Crash-safe Rust reference architecture (\texttt{o1-netconfd-rs})}
-To demonstrate that both failure classes can be eliminated cleanly on the wire, we designed and released \texttt{o1-netconfd-rs}~\cite{netconfdrs}, a standalone, zero-C-dependency Rust NETCONF-over-SSH server (\texttt{tokio}, \texttt{russh}, \texttt{quick-xml}) backed by an atomic write-ahead state store (\texttt{fsync} plus atomic \texttt{rename}). Rather than storing \texttt{persist-id} tokens separately from rollback state, \texttt{o1-netconfd-rs} models confirmed commit as an algebraic state machine ($\textsc{Idle} \mid \textsc{PendingConfirmed}$): startup crash recovery restores the pre-commit datastore and resets the state to $\textsc{Idle}$ in a single indivisible write while emitting RFC~6470 \texttt{<changed-by><server/></changed-by>}, and any confirming \texttt{commit} carrying an unissued or rolled-back \texttt{persist-id} is deterministically rejected with \texttt{invalid-value}. Session identifiers are persisted monotonically across restarts alongside a durable RFC~6470/5277 replay log. Driven by the unmodified \texttt{o1demo.py} \texttt{ncclient} harness across all eight scenarios (including \texttt{SIGKILL} restarts), \texttt{o1-netconfd-rs} achieved 8/8 D (7/7 D across lost-reply cases) with zero X on M4b, M5a, and M5b, and 7/7 correct agent actions with zero wrong credits and zero escalations across S2, S3, and S4 (Table~\ref{tab:twoserver}). Because \texttt{o1-netconfd-rs} is our own reference implementation rather than an independent third-party product, we do not count it toward rule~1; instead, it constructively proves that an RFC~6241~\S8.4.5.1 clarification plus mandatory session-keyed provenance resolves every ambiguity tested.
+To demonstrate that both failure classes can be eliminated cleanly on the wire, this work introduces \texttt{o1-netconfd-rs}~\cite{netconfdrs}, a standalone, zero-C-dependency Rust NETCONF-over-SSH server (\texttt{tokio}, \texttt{russh}, \texttt{quick-xml}) backed by an atomic write-ahead state store (\texttt{fsync} plus atomic \texttt{rename}). Rather than storing \texttt{persist-id} tokens separately from rollback state, \texttt{o1-netconfd-rs} models confirmed commit as an algebraic state machine ($\textsc{Idle} \mid \textsc{PendingConfirmed}$): startup crash recovery restores the pre-commit datastore and resets the state to $\textsc{Idle}$ in a single indivisible write while emitting RFC~6470 \texttt{<changed-by><server/></changed-by>}, and any confirming \texttt{commit} carrying an unissued or rolled-back \texttt{persist-id} is deterministically rejected with \texttt{invalid-value}. Session identifiers are persisted monotonically across restarts alongside a durable RFC~6470/5277 replay log. Driven by the unmodified \texttt{o1demo.py} \texttt{ncclient} harness across all eight scenarios (including \texttt{SIGKILL} restarts), \texttt{o1-netconfd-rs} achieved 8/8 D (7/7 D across lost-reply cases) with zero X on M4b, M5a, and M5b, and 7/7 correct agent actions with zero wrong credits and zero escalations across S2, S3, and S4 (Table~\ref{tab:twoserver}). In addition, \texttt{o1-netconfd-rs} includes an L4 TCP fault-injection proxy (\texttt{fault\_proxy.rs}) verifying $H_1$ post-commit reply drops and $H_2$ pre-RPC drops directly on the SSH byte stream, and an optional \texttt{--strict-persist-owner} flag verified to reject cross-principal \texttt{cancel-commit} and confirming \texttt{commit} requests (T6) with \texttt{access-denied} (11/11 Rust unit and wire integration tests passing). Because \texttt{o1-netconfd-rs} is an author-built reference implementation rather than an independent third-party product, it is excluded from rule~1; instead, it constructively proves that an RFC~6241~\S8.4.5.1 clarification plus mandatory session-keyed provenance resolves every ambiguity tested.
 
 \begin{table*}[t]
 \caption{Cross-implementation comparison over seven lost-reply cases: two third-party C baselines vs.\ crash-safe Rust reference server}
@@ -295,6 +290,17 @@ Agent S4 (S2 \& S3 agree) & 6/7 correct, 0 wrong, 1\,esc. & 2/7 correct, 0 wrong
 \end{tabular}
 \end{table*}
 
+\subsection{Downstream impact on closed-loop learning and MDA}
+\label{sec:ml_impact}
+To quantify how write misattribution affects 3GPP TS~28.104 analytics and TS~28.105 closed-loop training pipelines without conflating simulation with protocol conformance, a reproducible benchmark (\texttt{ml\_impact.py} in~\cite{repo}) drives a contextual-bandit energy-saving controller and an MDA outcome estimator over 1,000 episodes across 20 Monte Carlo seeds at multi-writer ambiguity rates $p \in [0\%, 30\%]$ using the empirical verdict rates from Table~\ref{tab:twoserver} (Fig.~\ref{fig:mlimpact}). At $p=10\%$, state read-back (S1) injects $5.8\%$ false-credit updates, increasing cumulative policy regret $5.3\times$ over crash-safe provenance ($176.4 \pm 47.8$ vs.\ $33.0 \pm 3.1$) and reducing MDA attribution F1 to $0.913$. At $p=30\%$, S1 reaches $17.3\%$ false-credit updates ($471.6 \pm 75.2$ regret, $\mathrm{F1}=0.749$) and C-baseline \texttt{persist-id} probing (S3) incurs $10.7\%$ false-credit updates ($302.8 \pm 54.3$ regret, $\mathrm{F1}=0.872$). Dual-mechanism consensus (S4) eliminates false credit ($0\%$, $141.4 \pm 11.4$ regret) by escalating ambiguous episodes, whereas \texttt{o1-netconfd-rs} preserves $0\%$ false credit, $1.000$ attribution F1, and $79.8 \pm 6.4$ regret ($5.9\times$ lower than S1). Per Section~\ref{sec:method} (outcome~4), these simulation curves bound ML sensitivity without entering normative standards claims.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_ml_impact.pdf}
+\caption{Simulated downstream impact of O1 write-attribution regimes across 20 seeds (1,000 episodes per seed, shaded $\pm 1\sigma$): (a) cumulative policy regret of an online cell-sleep contextual bandit, and (b) 3GPP TS~28.104 MDA attribution F1 as multi-writer ambiguity rate $p$ increases from $0\%$ to $30\%$.}
+\label{fig:mlimpact}
+\end{figure*}
+
 \section{Discussion}
 \label{sec:discussion}
 
@@ -309,16 +315,16 @@ With two independent open-source servers, the rule yields a clarification candid
 \end{itemize}
 
 \subsection{The stale persist-id}
-On netopeer2, accepting a confirming commit for a commit that was already rolled back is not behaviour that RFC~6241 permits, and the same probe was rejected correctly when nothing was pending. We report it as an observation in one implementation, not yet confirmed by its maintainers, rather than a standards finding. Its significance for standards is indirect but practical: operation-level evidence that does not survive restart correctly can mislead more than no evidence, which is why restart cases belong in conformance tests.
+On netopeer2, accepting a confirming commit for a commit that was already rolled back is not behaviour that RFC~6241 permits, and the same probe was rejected correctly when nothing was pending. This paper reports it as an observation in a single implementation, not yet confirmed by its maintainers, rather than as a standards finding. Its significance for standards is indirect but practical: operation-level evidence that does not survive restart correctly can mislead more than no evidence, which is why restart cases belong in conformance tests.
 
 \subsection{Security considerations}
 Two results bear on security. First, attribution by principal is only as strong as the identity model; shared management accounts erase it. Second, the \texttt{persist-id} acts as a bearer token for confirming or cancelling a pending change. Deployments using confirmed commit for autonomous writers should generate unguessable per-operation tokens, protect them as credentials, and consider whether NACM rules can restrict \texttt{cancel-commit} and confirming commits to the originating principal; this last point was not tested here.
 
 \subsection{Implications for agent design}
-For agents, the results suggest a simple pattern: never infer the source of a change from state alone, and when two independent mechanisms are available, act only when they agree and escalate otherwise. In our runs this eliminated wrong credit at the cost of one escalation on netopeer2 and five on Clixon.
+For agents, the results suggest a simple pattern: never infer the source of a change from state alone, and when two independent mechanisms are available, act only when they agree and escalate otherwise. Across the benchmark runs, this policy eliminated wrong credit at the cost of one escalation on netopeer2 and five on Clixon.
 
 \subsection{Threats to validity}
-The results come from two open-source NETCONF implementations; commercial O1 implementations may behave differently. The cell model is a stand-in. Faults are emulated at the client rather than in the network, and a restart is a process restart rather than a host reboot. NACM was permissive. O1 clause text was verified only for V11.0.0; later versions, and TS~28.532 Release~19, were not reviewed. The agent is rule-based, not learned. Latency was measured on loopback. Each limitation narrows what the results show; none changes the method.
+The baseline protocol results come from two open-source C NETCONF implementations; commercial O1 implementations may behave differently. The cell model is a stand-in. In the cross-server Python harness, faults are emulated at the client (complemented by wire-level L4 TCP stream-drop verification in \texttt{o1-netconfd-rs}), and a restart is a process restart rather than a host reboot. Default NACM was permissive, with principal-scoped token enforcement verified separately via \texttt{--strict-persist-owner}. O1 clause text was verified only for V11.0.0; later versions, and TS~28.532 Release~19, were not reviewed. Live NETCONF runs use a deterministic rule-based agent, while closed-loop learning impact (Section~\ref{sec:ml_impact}) is evaluated via controlled simulation over those empirical verdict rates rather than a live RF testbed. Latency was measured on loopback. Each limitation narrows what the results show; none changes the method.
 
 \section{Related work}
 \label{sec:related}
@@ -326,19 +332,19 @@ On the cloud-native O2 infrastructure layer, Kubernetes Server-Side Apply~\cite{
 
 ETSI ZSM's agent study~\cite{zsm020} motivates purpose-bound agent identities without specifying O1 mechanisms. In 3GPP, TS~28.104~\cite{ts28104} and TS~28.105~\cite{ts28105} specify historical CM information and parameter updates as inputs to management data analytics and ML training without a writer-identity attribute, while NWDAF federated learning~\cite{ts23288} reports per-client sample statistics rather than action provenance. Meanwhile, recent AI-RAN reinforcement-learning work addresses \emph{temporal} credit assignment under delayed KPIs, implicitly assuming the agent knows its own action was applied; multi-writer O1 ambiguity introduces an orthogonal \emph{actor} credit-assignment failure.
 
-Recent agentic-network verification work shows that action logs alone cannot establish outcomes: EvidenceNet~\cite{evidencenet} requires source-bound, epoch-fresh state checks across authority boundaries, but explicitly excludes configuration changes that bypass its mediated interfaces. Our work closes that device-side residual at the NETCONF server, complementing our cross-layer service-assurance gate~\cite{cqr}. We argue, as a testable hypothesis for follow-on work, that unattributed writes propagate as label noise into analytics, federated models, and action-conditioned world models~\cite{twm}.
+Recent agentic-network verification work shows that action logs alone cannot establish outcomes: EvidenceNet~\cite{evidencenet} requires source-bound, epoch-fresh state checks across authority boundaries, but explicitly excludes configuration changes that bypass its mediated interfaces. The present work closes that device-side residual at the NETCONF server, complementing prior cross-layer service-assurance gating~\cite{cqr}; controlled simulation (Section~\ref{sec:ml_impact}) confirms that unattributed writes degrade online policy learning and MDA attribution, motivating live RAN validation on federated and world-model pipelines~\cite{twm}.
 
 \section{Proposal for standardization}
 \label{sec:proposal}
-Because 3GPP Release~20 is currently in its 6G study phase---spanning 6G system architecture and data governance (SA2 TR~23.801-01~\cite{tr2380101}, KI\#18 and KI\#21), 6G management and orchestration (SA5 TR~32.801-01~\cite{tr3280101}), and 6G AI-agent security (SA3 TR~33.801-01~\cite{tr3380101})---ahead of normative Release~21 work in 2027, IEEE RRSA has a concrete window to supply multi-implementation evidence before 6G schemas harden. We propose that RRSA adopt our eight-case observational-equivalence suite and frozen decision rule across at least two commercial O1 implementations with operator participation, publishing all positive and negative results. Depending on those outcomes, targeted liaisons should address: (1) mandatory session-bound change provenance on agent-managed O1 interfaces (O-RAN WG10) paired with per-agent NACM token scoping (O-RAN WG11~\cite{wg11sec}, 3GPP SA3~\cite{tr3380101}, ETSI ZSM~\cite{zsm020}); (2) writer-level provenance in \texttt{notifyMOIChanges} and 6G OAM/data pipelines (3GPP SA5~\cite{tr3280101}, SA2~\cite{tr2380101}); and (3) normative error handling for unmatched \texttt{persist-id} values on \texttt{commit} in RFC~6241~\S8.4.5.1 alongside emerging \texttt{txid} extensions (IETF NETCONF/NMOP).
+Because 3GPP Release~20 is currently in its 6G study phase---spanning 6G system architecture and data governance (SA2 TR~23.801-01~\cite{tr2380101}, KI\#18 and KI\#21), 6G management and orchestration (SA5 TR~32.801-01~\cite{tr3280101}), and 6G AI-agent security (SA3 TR~33.801-01~\cite{tr3380101})---ahead of normative Release~21 work in 2027, IEEE RRSA has a concrete window to supply multi-implementation evidence before 6G schemas harden. This paper proposes that RRSA adopt the eight-case observational-equivalence suite and frozen decision rule across at least two commercial O1 implementations with operator participation, publishing all positive and negative results. Depending on those outcomes, targeted liaisons should address: (1) mandatory session-bound change provenance on agent-managed O1 interfaces (O-RAN WG10) paired with per-agent NACM token scoping (O-RAN WG11~\cite{wg11sec}, 3GPP SA3~\cite{tr3380101}, ETSI ZSM~\cite{zsm020}); (2) writer-level provenance in \texttt{notifyMOIChanges} and 6G OAM/data pipelines (3GPP SA5~\cite{tr3280101}, SA2~\cite{tr2380101}); and (3) normative error handling for unmatched \texttt{persist-id} values on \texttt{commit} in RFC~6241~\S8.4.5.1 alongside emerging \texttt{txid} extensions (IETF NETCONF/NMOP).
 
 \section{Conclusion}
-Transitioning from O-RAN toward autonomous AI-RAN requires shifting management interfaces from state-centric supervision to causal write provenance paired with independent service assurance~\cite{cqr}. Across two independent C NETCONF stacks (netopeer2/sysrepo and Clixon), our pre-registered fault benchmark (\texttt{o1-evidence-demo}~\cite{repo}) shows that state read-back misattributes 4/7 recovery episodes and that no standardized mechanism succeeds across both servers---exposing optionality gaps in O1 and an unstated token-validation rule in RFC~6241~\S8.4.5.1. Our memory-safe Rust reference server (\texttt{o1-netconfd-rs}~\cite{netconfdrs}) demonstrates constructively that atomic commit-state persistence and durable session-bound replay achieve 8/8 attribution with zero misattributions across crash restarts, providing both a clarification blueprint for IETF and a runnable provenance profile for IEEE RRSA, O-RAN WG10, and 3GPP SA5.
+Transitioning from O-RAN toward autonomous AI-RAN requires shifting management interfaces from state-centric supervision to causal write provenance paired with independent service assurance~\cite{cqr}. Across two independent C NETCONF stacks (netopeer2/sysrepo and Clixon), the pre-registered fault benchmark (\texttt{o1-evidence-demo}~\cite{repo}) shows that state read-back misattributes 4/7 recovery episodes and that no standardized mechanism succeeds across both servers---exposing optionality gaps in O1 and an unstated token-validation rule in RFC~6241~\S8.4.5.1. The companion memory-safe Rust reference server (\texttt{o1-netconfd-rs}~\cite{netconfdrs}) demonstrates constructively that atomic commit-state persistence and durable session-bound replay achieve 8/8 attribution with zero misattributions across crash restarts, providing both a clarification blueprint for IETF and a runnable provenance profile for IEEE RRSA, O-RAN WG10, and 3GPP SA5.
 
 \section*{Disclosure}
 This is independent research. The views expressed are the author's own and do not represent any employer.
 
-\begin{thebibliography}{99}
+\begin{thebibliography}{99}\raggedright
 \bibitem{o1v11} ETSI TS 104 043 V11.0.0 (2024-06), ``O-RAN O1 Interface Specification (O-RAN.WG10.O1-Interface-R003-v11.00),'' Publicly Available Specification.
 \bibitem{ts28532} 3GPP TS 28.532, ``Management and orchestration; Generic management services,'' ETSI TS 128 532 V18.5.0, Jan. 2025.
 \bibitem{rfc6241} R. Enns, M. Bjorklund, J. Schoenwaelder, and A. Bierman, ``Network Configuration Protocol (NETCONF),'' RFC 6241, Jun. 2011.

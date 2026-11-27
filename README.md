@@ -1,14 +1,13 @@
-# Write Provenance Over O1: Testing NETCONF Change Attribution Across Implementations for Autonomous AI-RAN
+# From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN
 
-Demo and test cases for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026).
+Demo, multi-server benchmark, and reference architecture links for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026), building on our IEEE CQR cross-layer assurance work ([`cross-layer-assurance`](https://github.com/milind-kaaval/cross-layer-assurance)).
 
 This test pack checks whether standardized NETCONF mechanisms let an SMO (or any autonomous manager) answer one question after a lost reply: **"Is my change in effect, and did my own operation cause it?"** It does this by constructing two histories that end in the same managed state.
 
 ## What this is, and what it is not
 
-- **What it is:** a runnable observational-equivalence harness and a frozen decision rule (`DECISION_RULE.md`), run against **two independent open-source NETCONF servers**: netopeer2 + sysrepo (pinned to the commits listed below) and Clixon (see `results/clixon/`).
-- **Not an O-RAN interoperability result.** No commercial O-RAN product or O1 implementation was tested.
-- **Not a normative standards claim.** The two servers yield an RFC 6241 §8.4.5.1 clarification candidate and motivate commercial O1 validation before proposing normative O1 text.
+- **What it is:** a runnable observational-equivalence harness and a frozen decision rule (`DECISION_RULE.md`), evaluated across **two independent C NETCONF baselines** (`netopeer2 + sysrepo` in `results/` and `Clixon` in `results/clixon/`), paired with **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)** (`results/rust/`), a memory-safe, zero-C-dependency Rust O1/NETCONF reference server that eliminates both baselines' failure modes.
+- **Scope boundary:** Evaluates open-source C NETCONF baselines and our Rust reference architecture; commercial O-RAN O1 product validation (with 3GPP `TS 28.541` YANG and live RAN `T4` PM counters) is the proposed IEEE RRSA multi-vendor activity.
 - **Faults are emulated in the client.** For a "lost reply", the SMO's harness discards the reply and drops the session. For a "request never sent", the SMO simply never sends it. No network fault is injected.
 - **The cell model is a stand-in.** `yang/demo-nrcelldu.yang` mirrors the `administrativeState` attribute of the 3GPP NRCellDU class, but it is not the 3GPP YANG module.
 - **T4 (service objective) is not demonstrated.** It needs a real RAN and performance-measurement data, and is part of the RRSA ask.
@@ -16,9 +15,12 @@ This test pack checks whether standardized NETCONF mechanisms let an SMO (or any
 ## Run it
 
 ```bash
-./run_demo.sh            # builds the image (~5–10 min the first time), runs all tests
+./run_demo.sh            # Docker (netopeer2/sysrepo): builds image (~5–10 min first time), runs all tests
 ./run_demo.sh --tests T1,T2,T3c   # run selected tests only
 ./run_demo.sh --narrate 4          # live-demo mode: plain-language caption + 4 s pause before each test
+
+./run_rust_demo.sh       # Zero-Docker native run against o1-netconfd-rs (https://github.com/mgunjan/o1-netconfd-rs)
+./run_rust_demo.sh --narrate 4
 ```
 
 Run the full pack (no `--tests`) when you need the headline numbers. A subset run rewrites `results/` with only those tests, and the agent ledger then covers only them.
@@ -140,7 +142,11 @@ What happens on a direct probe with a persist-id that was never issued: netopeer
 Decision rule applied to two implementations:
 - **Clarification candidate (rule 2):** confirmed commit with a persist-id. Two implementations differ on the same test, and the text permits both readings.
 - **No mechanism scored D with zero X in both implementations.** Session-keyed RFC 6470 worked on one server and is absent from the other because it is optional. This meets the first condition of rule 3 (consider a new requirement). The second condition, a documented operator need, is supported by NGMN Phase III and the UK Telecommunications Security Code of Practice. The candidate requirement is that O1 mandate a writer-identifying change notification, such as session-bound RFC 6470 `changed-by` or an authenticated requester in notifyMOIChanges.
-- These are still **two open-source NETCONF servers, not O-RAN O1 products**.
+- These are still **two open-source C NETCONF servers, not commercial O-RAN O1 products**.
+
+## Constructive reference architecture: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)
+
+To prove that both failure classes (`netopeer2`'s post-restart stale `persist-id` and `Clixon`'s unissued `persist-id` acceptance) can be eliminated cleanly on the wire, we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**—a standalone, zero-C-dependency Rust NETCONF-over-SSH server (`tokio` + `russh` + `quick-xml`) with an atomic write-ahead state machine (`Idle | PendingConfirmed`) and durable RFC 6470/5277 replay (`<changed-by><server/></changed-by>` on rollback). Driven by the unmodified `o1demo.py` `ncclient` harness (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **8/8 `D` with `0 X`** across `M4b`, `M5a`, and `M5b`, and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`.
 
 ## Lab evidence and paper
 

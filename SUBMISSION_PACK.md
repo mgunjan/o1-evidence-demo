@@ -2,21 +2,21 @@
 
 ## Title
 
-**Write Provenance Over O1: Testing NETCONF Change Attribution Across Implementations for Autonomous AI-RAN**
+**From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN**
 
 Speaker line: **Milind Gunjan, Independent Researcher**. The agenda currently says "Amazon"; ask for it to be changed.
 
-## Abstract (~195 words)
+## Abstract (~205 words)
 
-As radio access networks evolve from O-RAN toward AI-RAN, multiple authorized management service (MnS) consumers—SMO applications, SON functions, and autonomous agents—write to the same managed objects over the O1 interface. When a NETCONF reply is lost, configuration read-back (`get-config`) cannot distinguish a consumer's own committed edit from an identical edit by another writer, because both histories end in the same datastore state. Yet O1 (ETSI TS 104 043 V11.0.0, clause 6.1.1) leaves NETCONF notifications and confirmed commit optional, 3GPP `notifyMOIChanges` (TS 28.532) carries only an optional coarse `sourceIndicator`, and 3GPP analytics and AI/ML specifications (TS 28.104, TS 28.105) consume configuration-change history without writer identity. We introduce an observational-equivalence fault harness with a pre-registered (SHA-256-committed) standards decision rule, evaluated across eight O1 cell-unlock scenarios (lost replies, server restarts, shared credentials, and token misuse) on two independent open-source NETCONF servers: netopeer2/sysrepo and Clixon. No standardized mechanism identified the writer across both servers. On netopeer2, session-keyed RFC 6470/5277 replay achieved 7/7 correct agent decisions versus 3/7 for read-back (4 wrong credits), while username keying failed under shared credentials and RFC 6241 confirmed commit misattributed after restart rollback. Clixon omits RFC 6470 and accepted a confirming `<commit>` carrying a never-issued `persist-id`—an error case mandated by RFC 6241 §8.4.4.1 (`cancel-commit`) but unstated in §8.4.5.1 (`commit`). These open-source results are not O-RAN interoperability tests, but yield an RFC 6241 clarification candidate and an RRSA test pack for independent O1 implementations feeding O-RAN WG10 and 3GPP SA5.
+Telecom management interfaces—including O-RAN O1 and 3GPP Provisioning MnS—were designed for *state-centric* supervision (*what is the configuration now?*), whereas AI-RAN and 6G autonomous networks require *causal provenance* (*which actor and operation caused a state transition?*) alongside independent service-outcome verification. Across multi-writer RANs—where SMO applications, SON loops, EMS operators, and AI agents act on shared cells—state read-back is mathematically incapable of attributing transitions whenever responses are lost, asynchronous, or consumed offline. Yet O1 (ETSI TS 104 043 V11.0.0) leaves NETCONF notifications and confirmed commit optional, 3GPP `notifyMOIChanges` (TS 28.532) provides only a coarse category label, and 3GPP analytics, federated learning, and AI/ML specifications (TS 28.104, TS 28.105, TS 23.288) ingest configuration history without writer identity—risking silent credit-assignment and training-label corruption. To diagnose and close this gap, we release two open-source repositories. First, **`o1-evidence-demo`** provides an observational-equivalence fault harness, a SHA-256 pre-registered standards decision rule, and an agent-decision benchmark; evaluating eight fault scenarios across two independent C NETCONF stacks (`netopeer2/sysrepo` and `Clixon`) shows that no standardized mechanism succeeds across both, exposing an unstated token-validation rule in RFC 6241 §8.4.5.1 and 4/7 misattributions under read-back. Second, **`o1-netconfd-rs`** introduces a memory-safe, platform-agnostic Rust O1/NETCONF reference server enforcing atomic commit-state transitions and durable session-bound replay, achieving 8/8 attribution with zero misattributions across crash restarts. Together, they anchor a proposed IEEE RRSA provenance profile for O-RAN WG10, 3GPP SA5, ETSI ZSM, and IETF NMOP.
 
 ## Follow-on (after RRSA; not for this submission)
 
-Working title: *The Chasm Is in the Management Plane: Change Provenance as a Precondition for Autonomous AI-RAN.* It needs a new experiment first: inject misattribution into a CM-history dataset and measure how much a root-cause classifier degrades.
+Working title: *The Chasm Is in the Management Plane: Change Provenance as a Precondition for Autonomous AI-RAN.* Next steps: (1) inject misattribution into a CM-history / NWDAF pipeline to quantify ML/classifier degradation, and (2) wire `o1-netconfd-rs` (`yang-rs`) to `NextgCoreLab/nextgcore` + `nextgsim` to close `T4` service verification end-to-end.
 
-## Short version (for the agenda, ~65 words)
+## Short version (for the agenda, ~70 words)
 
-After a lost O1 NETCONF reply, can an autonomous SMO consumer tell its own cell change from another authorized writer's? Testing two independent open-source NETCONF servers (netopeer2 and Clixon) under a pre-registered decision rule, no standardized mechanism succeeded on both: read-back misattributed 4/7 cases, Clixon omits RFC 6470 and accepts unissued persist-IDs (RFC 6241 §8.4.5.1), and netopeer2 fails after restart. We propose an RRSA O1 source-identification test pack.
+O-RAN O1 and 3GPP MnS are state-centric, whereas AI-RAN agents and analytics need causal write provenance. Using two open-source repositories—**`o1-evidence-demo`** (observational-equivalence fault benchmark across `netopeer2` and `Clixon`, where zero standardized mechanisms pass both and read-back misattributes 4/7 cases) and **`o1-netconfd-rs`** (a crash-safe Rust O1/NETCONF server achieving 8/8 attribution)—we propose an IEEE RRSA provenance profile for O-RAN WG10, 3GPP SA5, and IETF NMOP.
 
 ## Email to the organizer (draft; review before sending)
 
@@ -27,7 +27,7 @@ After a lost O1 NETCONF reply, can an autonomous SMO consumer tell its own cell 
 >
 > Thank you for the Day 2 slot. Here are my title and abstract, to replace the TBD entry:
 >
-> **Title:** Write Provenance Over O1: Testing NETCONF Change Attribution Across Implementations for Autonomous AI-RAN
+> **Title:** From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN
 >
 > **Abstract:** [paste the abstract above]
 >

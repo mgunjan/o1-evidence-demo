@@ -25,11 +25,14 @@ NS = "urn:demo:o1:nrcelldu"
 NOTIF_NS = "urn:ietf:params:xml:ns:yang:ietf-netconf-notifications"
 CELL = "cell-1"
 CONFIRM_TIMEOUT = "300"
-TARGET = os.environ.get("TARGET", "netopeer2")   # netopeer2 | clixon
+TARGET = os.environ.get("TARGET", "netopeer2")   # netopeer2 | clixon | rust
 CLIXON_CFG = "/usr/local/etc/clixon/o1demo.xml"
+RUST_BIN = os.environ.get("RUST_NETCONFD_BIN", "/Users/milanjali/o1-netconfd-rs/target/release/o1-netconfd-rs")
+RUST_STATE = os.environ.get("RUST_STATE_FILE", "/tmp/o1-netconfd-rs/state.json")
 _DEFAULT_RESTART = {
     "netopeer2": "pkill -x netopeer2-server; sleep 1; netopeer2-server -v1",
     "clixon": f"pkill -x clixon_backend; sleep 1; clixon_backend -f {CLIXON_CFG} -s running -l s",
+    "rust": f"pkill -9 -f o1-netconfd-rs || true; sleep 0.4; nohup {RUST_BIN} --listen {HOST}:{PORT} --state-file {RUST_STATE} >/tmp/o1-netconfd-rs/server.log 2>&1 &",
 }
 RESTART_CMD = os.environ.get("RESTART_CMD", _DEFAULT_RESTART[TARGET])
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,6 +74,8 @@ def oracle_state():
     """Ground truth read on the server, outside NETCONF (root, datastore file or sysrepocfg)."""
     if TARGET == "clixon":
         r = sh("cat /usr/local/var/o1demo/running_db")
+    elif TARGET == "rust":
+        r = sh(f"{RUST_BIN} --state-file {RUST_STATE} --dump-running")
     else:
         r = sh("sysrepocfg -X -d running -m demo-nrcelldu -f xml")
     if "UNLOCKED" in r.stdout:
@@ -118,6 +123,11 @@ def reset(persist_ids=()):
                   '<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="3"><commit/></rpc>]]>]]>')
         open("/tmp/clixon_reset.xml", "w").write(script)
         sh(f"clixon_netconf -f {CLIXON_CFG} -q < /tmp/clixon_reset.xml")
+    elif TARGET == "rust":
+        m = connect("smo")
+        m.edit_config(target="running", config=cell_xml("LOCKED"))
+        m.discard_changes()
+        m.close_session()
     else:
         with open("/tmp/locked.xml", "w") as f:
             f.write(cell_xml("LOCKED").split(">",1)[1].replace("</config>", ""))

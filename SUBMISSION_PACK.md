@@ -2,21 +2,21 @@
 
 ## Title
 
-**Action Verification for AI Agents from O-RAN to AI-RAN**
+**Write Provenance Over O1: Testing NETCONF Change Attribution Across Implementations for Autonomous AI-RAN**
 
 Speaker line: **Milind Gunjan, Independent Researcher**. The agenda currently says "Amazon"; ask for it to be changed.
 
-## Abstract (about 190 words)
+## Abstract (~195 words)
 
-As the RAN moves from O-RAN toward AI-RAN, AI agents in the SMO will change configuration over O1, using the 3GPP Provisioning MnS, alongside other authorized managers. After a lost response, an agent must determine whether an observed change resulted from its own operation. O1 (ETSI TS 104 043 V11.0.0, clause 6.1.1) makes NETCONF notifications and confirmed commit optional, and the CM change notification notifyMOIChanges (3GPP TS 28.532) identifies the source of a change only through an optional, coarse sourceIndicator. This contribution examines whether existing IETF mechanisms can identify the source: RFC 6470 netconf-config-change with RFC 5277 replay, and RFC 6241 confirmed commit. In tests on an open-source NETCONF server (netopeer2), session-based RFC 6470 notifications identified the source in every case; username-based identification failed with shared credentials; and confirmed commit failed after a server restart. A rule-based consumer relying on read-back alone made the wrong decision in four of seven cases. Because management data analytics and AI/ML management (3GPP TS 28.104, TS 28.105) consume this change history without identifying the writer, we argue that source identification is a precondition for trustworthy AI-RAN automation. A second, independent server (Clixon) does not implement RFC 6470 and accepted a persist-id that was never issued, so no mechanism identified the source on both servers. We propose RRSA test cases for source identification, to be validated on two independent O1 implementations, with input to O-RAN WG10 and 3GPP SA5.
+As radio access networks evolve from O-RAN toward AI-RAN, multiple authorized management service (MnS) consumers—SMO applications, SON functions, and autonomous agents—write to the same managed objects over the O1 interface. When a NETCONF reply is lost, configuration read-back (`get-config`) cannot distinguish a consumer's own committed edit from an identical edit by another writer, because both histories end in the same datastore state. Yet O1 (ETSI TS 104 043 V11.0.0, clause 6.1.1) leaves NETCONF notifications and confirmed commit optional, 3GPP `notifyMOIChanges` (TS 28.532) carries only an optional coarse `sourceIndicator`, and 3GPP analytics and AI/ML specifications (TS 28.104, TS 28.105) consume configuration-change history without writer identity. We introduce an observational-equivalence fault harness with a pre-registered (SHA-256-committed) standards decision rule, evaluated across eight O1 cell-unlock scenarios (lost replies, server restarts, shared credentials, and token misuse) on two independent open-source NETCONF servers: netopeer2/sysrepo and Clixon. No standardized mechanism identified the writer across both servers. On netopeer2, session-keyed RFC 6470/5277 replay achieved 7/7 correct agent decisions versus 3/7 for read-back (4 wrong credits), while username keying failed under shared credentials and RFC 6241 confirmed commit misattributed after restart rollback. Clixon omits RFC 6470 and accepted a confirming `<commit>` carrying a never-issued `persist-id`—an error case mandated by RFC 6241 §8.4.4.1 (`cancel-commit`) but unstated in §8.4.5.1 (`commit`). These open-source results are not O-RAN interoperability tests, but yield an RFC 6241 clarification candidate and an RRSA test pack for independent O1 implementations feeding O-RAN WG10 and 3GPP SA5.
 
 ## Follow-on (after RRSA; not for this submission)
 
 Working title: *The Chasm Is in the Management Plane: Change Provenance as a Precondition for Autonomous AI-RAN.* It needs a new experiment first: inject misattribution into a CM-history dataset and measure how much a root-cause classifier degrades.
 
-## Short version (for the agenda)
+## Short version (for the agenda, ~65 words)
 
-After a lost NETCONF reply, can an SMO agent tell its own O1 change from another writer's? On an open-source NETCONF server, read-back never could; session-keyed RFC 6470 change notifications always did; confirmed commit failed after a restart. We propose RRSA test cases for source identification, validated on two independent O1 implementations.
+After a lost O1 NETCONF reply, can an autonomous SMO consumer tell its own cell change from another authorized writer's? Testing two independent open-source NETCONF servers (netopeer2 and Clixon) under a pre-registered decision rule, no standardized mechanism succeeded on both: read-back misattributed 4/7 cases, Clixon omits RFC 6470 and accepts unissued persist-IDs (RFC 6241 §8.4.5.1), and netopeer2 fails after restart. We propose an RRSA O1 source-identification test pack.
 
 ## Email to the organizer (draft; review before sending)
 
@@ -27,7 +27,7 @@ After a lost NETCONF reply, can an SMO agent tell its own O1 change from another
 >
 > Thank you for the Day 2 slot. Here are my title and abstract, to replace the TBD entry:
 >
-> **Title:** Action Verification for AI Agents from O-RAN to AI-RAN
+> **Title:** Write Provenance Over O1: Testing NETCONF Change Attribution Across Implementations for Autonomous AI-RAN
 >
 > **Abstract:** [paste the abstract above]
 >

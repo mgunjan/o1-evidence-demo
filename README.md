@@ -1,4 +1,4 @@
-# Action Verification for AI Agents from O-RAN to AI-RAN
+# Write Provenance Over O1: Testing NETCONF Change Attribution Across Implementations for Autonomous AI-RAN
 
 Demo and test cases for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026).
 
@@ -6,9 +6,9 @@ This test pack checks whether standardized NETCONF mechanisms let an SMO (or any
 
 ## What this is, and what it is not
 
-- **What it is:** a runnable harness and a frozen decision rule (`DECISION_RULE.md`), run against **one open-source NETCONF server**, netopeer2 + sysrepo, pinned to the commits listed below.
-- **Not an O-RAN interoperability result.** No O-RAN product or O1 implementation was tested.
-- **Not evidence of a standards gap.** Results from a single implementation trigger decision rule 4: no standards claim.
+- **What it is:** a runnable observational-equivalence harness and a frozen decision rule (`DECISION_RULE.md`), run against **two independent open-source NETCONF servers**: netopeer2 + sysrepo (pinned to the commits listed below) and Clixon (see `results/clixon/`).
+- **Not an O-RAN interoperability result.** No commercial O-RAN product or O1 implementation was tested.
+- **Not a normative standards claim.** The two servers yield an RFC 6241 §8.4.5.1 clarification candidate and motivate commercial O1 validation before proposing normative O1 text.
 - **Faults are emulated in the client.** For a "lost reply", the SMO's harness discards the reply and drops the session. For a "request never sent", the SMO simply never sends it. No network fault is injected.
 - **The cell model is a stand-in.** `yang/demo-nrcelldu.yang` mirrors the `administrativeState` attribute of the 3GPP NRCellDU class, but it is not the 3GPP YANG module.
 - **T4 (service objective) is not demonstrated.** It needs a real RAN and performance-measurement data, and is part of the RRSA ask.

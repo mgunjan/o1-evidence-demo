@@ -1,6 +1,6 @@
 # From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN
 
-Demo, multi-server benchmark, and reference architecture links for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026), building on our IEEE CQR cross-layer assurance work ([`cross-layer-assurance`](https://github.com/milind-kaaval/cross-layer-assurance)).
+Demo, multi-server benchmark, and reference architecture links for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026), part of the 3-pillar [**Autonomous RAN Assurance**](https://github.com/mgunjan/autonomous-ran-assurance) research program (Zero-Trust Agent Identity · O1 Causal Write Provenance · IEEE CQR Cross-Layer Service Assurance).
 
 This test pack checks whether standardized NETCONF mechanisms let an SMO (or any autonomous manager) answer one question after a lost reply: **"Is my change in effect, and did my own operation cause it?"** It does this by constructing two histories that end in the same managed state.
 
@@ -120,9 +120,17 @@ Results from the same run, over the 7 lost-reply cases:
 
 An agent relying on read-back credits itself with another writer's change in every case where someone else made it. Requiring two independent mechanisms to agree turns the restart misattribution into a safe escalation. The full per-test ledger is in `results/agent_ledger.md`.
 
-## Why this matters on the path from O-RAN to AI-RAN
+## Why this matters on the path from O-RAN to AI-RAN (and the O2 vs. O1 gap)
 
-As the RAN moves toward AI-RAN, more software acts on the same managed objects: SMO applications, AI agents that tune the RAN, and platforms that schedule RAN and AI workloads on shared infrastructure. An agent that learns from outcomes needs operation-level evidence to know whether *its* action produced the effect. Observation 4 shows how an agent would credit itself with another writer's change after a routine restart. In cloud-native RAN, pod and process restarts are ordinary events, not edge cases.
+On the cloud-native **O2** layer, Kubernetes Server-Side Apply (`managedFields`) already tracks per-field controller ownership inside each object so decoupled controllers cannot silently claim or overwrite another controller's changes. Once management crosses **O1** (`NETCONF/YANG` + `3GPP MnS`), per-field writer ownership vanishes: YANG NMDA (`RFC 8342`) `origin` records only coarse categories (`intended`, `system`). Meanwhile, AI-RAN reinforcement-learning research models *temporal* credit assignment (delayed KPIs) while assuming the agent knows *its own* action was applied. Observation 4 shows how an agent credits itself with another writer's change after a routine pod/process restart—corrupting downstream analytics and training pipelines (`3GPP TS 28.104`, `TS 28.105`, `TS 23.288`).
+
+### Alignment with Active 6G Standardization (Release-20 Study → Release-21 Normative Window)
+
+| Program Pillar | Open-Source Artifact | Active 6G / Open RAN Work Items (Late 2026) |
+|---|---|---|
+| **1. Zero-Trust Agent Identity** | `T5` / `T6` + `o1-netconfd-rs --strict-persist-owner` | **3GPP SA3 `TR 33.801-01`** (`FS_6G_SEC`), **O-RAN WG11 (`TS 104 104`)**, **ETSI `GR ZSM 020`** |
+| **2. Causal Write Provenance (`Q2`)** | [`o1-evidence-demo`](https://github.com/mgunjan/o1-evidence-demo) + [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs) | **3GPP SA5 `TR 32.801-01`** (`FS_6G_OAM`), **SA2 `TR 23.801-01`** (KI#18, KI#21), **O-RAN WG10**, **IETF NMOP/NETCONF** (`RFC 6241 §8.4.5.1`, `txid`, `draft-mw-nmop-yang-ai-challenges`) |
+| **3. Cross-Layer Service Assurance (`Q3 / T4`)** | [`autonomous-ran-assurance`](https://github.com/mgunjan/autonomous-ran-assurance) (IEEE CQR / RTC 2026) | **3GPP `TS 28.100`**, **SA5 `TR 32.801-01`**, **ETSI `ZSM 022` / `ZSM 009-1`**, **O-RAN `nGRG`** |
 
 
 ## Second independent implementation: Clixon

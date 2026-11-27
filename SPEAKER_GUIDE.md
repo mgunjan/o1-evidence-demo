@@ -2,16 +2,15 @@
 
 - **Title:** *From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN*
 - **Speaker:** Milind Gunjan, Independent Researcher *(Verify podium/agenda reads **Independent Researcher**, not Amazon)*
-- **Slot:** Day 2 — Wednesday, December 2, 2026 · **5:00 PM Closing-Anchor Slot** (`5:00–5:20 PM` 20-min track **or** `5:00–5:30 PM` 30-min track)
-- **Immediately Preceding Talk (`4:40–5:00 PM`):** Venkata Ramanaiah Chinta — *Testable Guardrails for AI Agents That Change Live Open RAN Configuration*
-- **Role in the Room:** Closing technical anchor of Day 2. Bridge the day's AI-agent safety/guardrail themes down to wire-level NETCONF/O1 packets, run live crash-recovery code on stage, and hand the room a concrete Release-20 → Release-21 standardization action plan before wrap-up.
+- **Slot:** Day 2 — Wednesday, December 2, 2026 · **5:00 PM Standalone Closing-Anchor Slot** (`5:00–5:20 PM` 20-min track **or** `5:00–5:30 PM` 30-min track)
+- **Role in the Room:** Closing technical talk of Day 2. Lead directly with the architectural shift from state-centric O-RAN supervision to causal write provenance for AI-RAN, run live crash-recovery code on stage, and deliver a concrete Release-20 → Release-21 standardization action plan.
 
 ---
 
-## Pre-Stage Checklist (`T-15 min` — Complete Before `4:40 PM` Guardrails Talk Starts)
+## Pre-Stage Checklist (`T-15 min`)
 
 1. **Confirm Pacing Track with Session Chair (Ashutosh Dutta / Moderator):**
-   - Ask one question before `4:40 PM`: *"Am I running to `5:20 PM` or `5:30 PM` including Q&A?"* Lock **Track A (20 min)** or **Track B (30 min)** below.
+   - Ask one question before the session starts: *"Am I running to `5:20 PM` or `5:30 PM` including Q&A?"* Lock **Track A (20 min)** or **Track B (30 min)** below.
 2. **Pre-Warm the Rust Binary & Verify Clean Local Loopback (Zero Wi-Fi Dependency):**
    - Everything runs on `127.0.0.1:8831` (no conference Wi-Fi or Docker daemon required for the live Rust demo).
    - Pre-build once backstage so `cargo build --release` finishes in `0.1s` on stage:
@@ -32,7 +31,7 @@
 
 | Clock Time | Elapsed | Segment | Key Beat & Stage Action |
 | :--- | :--- | :--- | :--- |
-| **`5:00:00–5:01:30`** | `0:00–1:30` | **1. Cold Open & Guardrails Bridge** | Deliver 90-second opening (Section 2): Chinta guardrails handoff → `O2 managedFields` vs. `O1 YANG` chasm → 3-server punchline + independent disclosure. |
+| **`5:00:00–5:01:30`** | `0:00–1:30` | **1. Architectural Thesis Open** | Deliver 90-second opening (Section 2): State-centric O1 vs. causal provenance → `O2 managedFields` vs. `O1 YANG` chasm → 3-server punchline + independent disclosure. |
 | **`5:01:30–5:04:00`** | `1:30–4:00` | **2. Formal Problem (`Q1 ≠ Q2 ≠ Q3`)** | Contrast `H1` (commit applied, reply lost) vs. `H2` (request dropped, `ops2` wrote same `UNLOCKED` state). State **Proposition 1** and minimal tuple $\tau = (\texttt{principal}, \texttt{session\_id}, \texttt{op\_ref}, \texttt{target})$. Why `O1 V11.0.0` optionality + 3GPP `notifyMOIChanges` + `TS 28.104/28.105/23.288` leave `Q2` open. |
 | **`5:04:00–5:05:30`** | `4:00–5:30` | **3. Pre-Registered Method** | Paired-history fault injection (`T0–T6`) + `D / I / X` scoring (`X` worse than `I`) + SHA-256 frozen `DECISION_RULE.md` (Rules 1–4). |
 | **`5:05:30–5:08:30`** | **Hard Gate** | **4. C Baselines (`netopeer2` & `Clixon`)** | Read-back gets `4/7` wrong credits on both. `netopeer2` passes `M4b` (`7/7 D`, `317 ms` median replay vs `104 ms` read-back) but accepts **stale rolled-back `persist-id`** in `T3a/T3c` (`X`) and logs rollback as `root / session 0`. `Clixon` lacks RFC 6470 and **accepts never-issued `persist-id` with `<ok/>` (`6/7 X` on `M5a`, `4/7 X` on `M5b`)** due to `RFC 6241 §8.4.4.1` vs `§8.4.5.1` asymmetry. **Zero mechanisms pass both.** |
@@ -47,7 +46,7 @@
 
 | Clock Time | Elapsed | Segment | Key Beat & Stage Action |
 | :--- | :--- | :--- | :--- |
-| **`5:00:00–5:01:30`** | `0:00–1:30` | **1. Cold Open & Guardrails Bridge** | Deliver 90-second opening (Section 2). |
+| **`5:00:00–5:01:30`** | `0:00–1:30` | **1. Architectural Thesis Open** | Deliver 90-second opening (Section 2). |
 | **`5:01:30–5:05:30`** | `1:30–5:30` | **2. Why State Is Not Provenance (`Q1/Q2/Q3`)** | Multi-writer RAN reality (SMO rApps, SON `TS 28.627`, EMS, AI agents `TR 32.801-01`; UK Telecom Security Code of Practice; FCC Feb 2024 AT&T outage). Walk `H1` vs. `H2`, **Proposition 1**, minimal tuple $\tau$, and *actor* vs. *temporal* credit assignment in AI-RAN RL / World Models. |
 | **`5:05:30–5:08:00`** | `5:30–8:00` | **3. Pre-Registered Method & Agent Policy** | Observational-equivalence design (`T0–T6`), `D / I / X` asymmetric loss, SHA-256 `DECISION_RULE.md`, and agent strategies `S1–S4`. |
 | **`5:08:00–5:12:30`** | `8:00–12:30` | **4. Empirical Findings (`netopeer2` vs `Clixon`)** | Unpack `netopeer2` post-restart defect, `Clixon` `RFC 6241 §8.4.5.1` loophole, and 10-run latency (`104 ms` vs `204 ms` vs `317 ms`). |
@@ -58,15 +57,15 @@
 
 ---
 
-## 2. Word-for-Word Opening (First 90 Seconds · `5:00:00–5:01:30 PM`)
+## 2. Word-for-Word Standalone Opening (First 90 Seconds · `5:00:00–5:01:30 PM`)
 
-> "Good evening everyone—I know I am standing between you and the end of Day 2, and Venkata just gave us the exact right setup over the last twenty minutes.
+> "Good evening everyone. Every management interface we rely on in Open RAN today—O1 over NETCONF and the 3GPP Provisioning MnS—was designed for **state-centric** supervision: *what is the configuration value right now?*
 >
-> Guardrails govern what an AI agent is **allowed to intend and emit** *above* the management interface. My question for these closing minutes is what happens one millisecond later, **below** the guardrail, when an authorized action actually hits the O-RAN O1 wire—and the reply is lost, a pod restarts, or a SON loop touches the same cell at the same time.
+> As we move from O-RAN toward AI-RAN and 6G autonomous networks, where SMO applications, SON loops, EMS operators, and AI agents act on the same cells, state-centric management breaks down. Autonomous control loops and 3GPP analytics and ML pipelines do not just read state—they assign credit and train models on *which actor and operation caused a state transition*.
 >
-> Notice an architectural chasm in our stack today. On the cloud-native **O2** layer, Kubernetes Server-Side Apply and Nephio track per-field controller ownership right inside every object via `managedFields`, so one controller cannot silently claim another controller's write. Yet the instant management crosses the **O1** boundary into NETCONF, YANG, and 3GPP MnS, that writer provenance vanishes: YANG NMDA `origin` only says `intended` or `system`, and `notifyMOIChanges` only says `Management_operation`.
+> Look at the architectural gap in our stack today. On the cloud-native **O2** layer, Kubernetes Server-Side Apply and Nephio track per-field controller ownership right inside every object via `managedFields`, so one controller cannot silently claim another controller's write. Yet the instant management crosses the **O1** boundary into NETCONF, YANG, and 3GPP MnS, that writer provenance vanishes: YANG NMDA `origin` only says `intended` or `system`, and `notifyMOIChanges` only says `Management_operation`.
 >
-> As an independent researcher—and for the record, everything today is independent work and solely my own view—this contribution evaluates eight paired-history fault scenarios across two independent C NETCONF stacks, **`netopeer2`** and **`Clixon`**. **Zero** standardized mechanisms passed both, state read-back misattributed **four out of seven** recovery episodes, and the tests exposed an unstated token-validation gap in `RFC 6241`. To prove the fix constructively, I also built **`o1-netconfd-rs`**, a crash-safe pure-Rust O1 server sitting on this Mac right now that scores **eight out of eight** across `SIGKILL` restarts—and in a few minutes, we are going to kill it live on stage."
+> For the record, this is independent research and solely my own view. Using an open observational-equivalence benchmark across eight fault scenarios on two independent C NETCONF stacks—**`netopeer2`** and **`Clixon`**—I found that **zero** standardized mechanisms passed both, state read-back misattributed **four out of seven** recovery episodes, and `RFC 6241` contains an unstated token-validation gap. To close that gap constructively, I built **`o1-netconfd-rs`**, a crash-safe pure-Rust O1 server running on this Mac right now that scores **eight out of eight** across `SIGKILL` restarts—and in a few minutes, we will test it live on stage."
 
 ---
 

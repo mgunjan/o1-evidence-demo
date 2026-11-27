@@ -2,7 +2,7 @@
 
 ## Title
 
-**Can an AI Agent Tell Its Own Change? Action Verification over O1 on the Path to AI-RAN**
+**Action Verification for AI Agents from O-RAN to AI-RAN**
 
 Speaker line: **Milind Gunjan, Independent Researcher**. The agenda currently says "Amazon"; ask for it to be changed.
 
@@ -27,7 +27,7 @@ After a lost NETCONF reply, can an SMO agent tell its own O1 change from another
 >
 > Thank you for the Day 2 slot. Here are my title and abstract, to replace the TBD entry:
 >
-> **Title:** Can an AI Agent Tell Its Own Change? Action Verification over O1 on the Path to AI-RAN
+> **Title:** Action Verification for AI Agents from O-RAN to AI-RAN
 >
 > **Abstract:** [paste the abstract above]
 >

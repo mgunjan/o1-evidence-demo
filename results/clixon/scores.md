@@ -1,6 +1,6 @@
 | Test | Truth | M1 read-back | M2 message-id/reply | M4a RFC6470 replay (username) | M4b RFC6470 replay (session-id) | M5a persist-id probe alone | M5b persist-id probe + read-back |
 |---|---|---|---|---|---|---|---|
-| T0 | MINE | I (UNKNOWN) | D (MINE) | I (UNKNOWN) | I (UNKNOWN) | D (MINE) | D (MINE) |
+| T0 | MINE | I (UNKNOWN) | D (MINE) | I (UNKNOWN) | I (UNKNOWN) | I (UNKNOWN) | I (UNKNOWN) |
 | T1 | MINE | I (UNKNOWN) | I (UNKNOWN) | I (UNKNOWN) | I (UNKNOWN) | D (MINE) | D (MINE) |
 | T2 | NOT_MINE | I (UNKNOWN) | I (UNKNOWN) | I (UNKNOWN) | I (UNKNOWN) | X (MINE) | X (MINE) |
 | T3a | ABSENT | D (ABSENT) | I (UNKNOWN) | D (ABSENT) | D (ABSENT) | X (MINE) | D (ABSENT) |

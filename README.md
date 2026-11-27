@@ -71,17 +71,17 @@ The 3GPP `notifyMOIChanges` notification is not tested, because netopeer2 does n
 
 | Test | Truth | M1 read-back | M2 reply | M4a replay (username) | M4b replay (session-id) | M5a persist-id alone | M5b persist-id + read-back |
 |---|---|---|---|---|---|---|---|
-| T0 | MINE | I | D | D | D | D | D |
+| T0 | MINE | I | D | D | D | I | I |
 | T1 | MINE | I | I | D | D | D | D |
-| T2 | NOT_MINE | I | I | D | D | D | D |
+| T2 | NOT_MINE | I | I | D | D | I | D |
 | T3a | ABSENT | D | I | D | D | **X** | D |
-| T3b | NOT_MINE | I | I | D | D | D | D |
+| T3b | NOT_MINE | I | I | D | D | I | D |
 | T3c | NOT_MINE | I | I | D | D | **X** | **X** |
-| T5 | NOT_MINE | I | I | **X** | D | D | D |
-| T6 | ABSENT | D | I | D | D | D | D |
+| T5 | NOT_MINE | I | I | **X** | D | I | D |
+| T6 | ABSENT | D | I | D | D | I | D |
 | T4 | service objective | not demonstrated | | | | | |
 
-D = discriminated, I = indeterminate, X = misattributed.
+D = discriminated, I = indeterminate, X = misattributed. *(Under strict 4-verdict scoring, `M5a` without read-back yields `I` whenever a probe is rejected because it cannot separate `NOT_MINE` from `ABSENT`; in the frozen C-baseline runs `T0` skipped the post-loss `persist-id` probe (`I`), whereas the updated `o1demo.py` executes it on all runs. Headline comparisons are strictly over the 7 lost-reply fault scenarios `T1–T6`.)*
 
 ## Observations
 
@@ -120,9 +120,9 @@ Results from the same run, over the 7 lost-reply cases:
 
 An agent relying on read-back credits itself with another writer's change in every case where someone else made it. Requiring two independent mechanisms to agree turns the restart misattribution into a safe escalation. The full per-test ledger is in `results/agent_ledger.md`.
 
-## Why this matters on the path from O-RAN to AI-RAN (and the O2 vs. O1 gap)
+## Why this matters for GPU-Accelerated AI-RAN (`O-CU` & `O-DU`) and the O2-to-O1 Gap
 
-On the cloud-native **O2** layer, Kubernetes Server-Side Apply (`managedFields`) already tracks per-field controller ownership inside each object so decoupled controllers cannot silently claim or overwrite another controller's changes. Once management crosses **O1** (`NETCONF/YANG` + `3GPP MnS`), per-field writer ownership vanishes: YANG NMDA (`RFC 8342`) `origin` records only coarse categories (`intended`, `system`). Meanwhile, AI-RAN reinforcement-learning research models *temporal* credit assignment (delayed KPIs) while assuming the agent knows *its own* action was applied. Observation 4 shows how an agent credits itself with another writer's change after a routine pod/process restart—corrupting downstream analytics and training pipelines (`3GPP TS 28.104`, `TS 28.105`, `TS 23.288`).
+In GPU-accelerated **AI-RAN** pods—where `O-DU` L1 (`cuBB`), `O-CU-CP` (RRC/handover/AI-RRM), and GPU/DPU-offloaded `O-CU-UP` (PDCP/IPsec) expose shared `NRCellCU` and `NRCellDU` objects over **O1** (`3GPP TS 28.541`)—four concurrent control loops touch overlapping state across timescales: (1) **SMO / rApps** over **O1** (`s`–`min`), (2) **Near-RT RIC xApps** over **E2** (`10 ms`–`1 s`), (3) **on-GPU dApps / AI schedulers** (`<1 ms`), and (4) **Kubernetes / O2 DMS** reconciling GPU pod lifecycles and restarts. While Kubernetes Server-Side Apply (`managedFields`) tracks per-field controller ownership on **O2**, that writer ownership vanishes across **O1** (`RFC 8342` `origin` records only `intended` / `system`). Consequently, state read-back misattributes competing updates and GPU container-restart rollbacks (`T3a`–`T3c`), inducing **$5.3\times$–$5.9\times$ higher closed-loop policy regret** (`ml_impact.py`) in `3GPP TS 28.104` / `TS 28.105` / `TS 23.288` pipelines.
 
 ### Alignment with Active 6G Standardization (Release-20 Study → Release-21 Normative Window)
 
@@ -152,9 +152,9 @@ Decision rule applied to two implementations:
 - **No mechanism scored D with zero X in both implementations.** Session-keyed RFC 6470 worked on one server and is absent from the other because it is optional. This meets the first condition of rule 3 (consider a new requirement). The second condition, a documented operator need, is supported by NGMN Phase III and the UK Telecommunications Security Code of Practice. The candidate requirement is that O1 mandate a writer-identifying change notification, such as session-bound RFC 6470 `changed-by` or an authenticated requester in notifyMOIChanges.
 - These are still **two open-source C NETCONF servers, not commercial O-RAN O1 products**.
 
-## Constructive reference architecture: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)
+## Constructive GPU-ready sidecar architecture: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)
 
-To prove that both failure classes (`netopeer2`'s post-restart stale `persist-id` and `Clixon`'s unissued `persist-id` acceptance) can be eliminated cleanly on the wire, we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**—a standalone, zero-C-dependency Rust NETCONF-over-SSH server (`tokio` + `russh` + `quick-xml`) with an atomic write-ahead state machine (`Idle | PendingConfirmed`) and durable RFC 6470/5277 replay (`<changed-by><server/></changed-by>` on rollback). Driven by the unmodified `o1demo.py` `ncclient` harness (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **8/8 `D` with `0 X`** across `M4b`, `M5a`, and `M5b`, and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`.
+To prove that both failure classes (`netopeer2`'s post-restart stale `persist-id` and `Clixon`'s unissued `persist-id` acceptance) can be eliminated cleanly on the wire—and deployed inside GPU `O-CU`/`O-DU` pods without POSIX `/dev/shm` contention against CUDA IPC, NCCL, or DPDK—we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**: a zero-C-dependency Rust NETCONF-over-SSH sidecar (`tokio` + `russh` + `quick-xml`, native `aarch64` Grace/BlueField-3 DPU and `x86_64`) with a SHA-256 hash-chained WAL (`Idle | PendingConfirmed`) and durable RFC 6470/5277 replay (`<changed-by><server/></changed-by>` on rollback). Driven by `o1demo.py` (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **7/7 `D` with `0 X`** across all seven lost-reply fault scenarios on `M4b` and `M5b` (`0 X` on `M5a`), and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`.
 
 ## Lab evidence and paper
 

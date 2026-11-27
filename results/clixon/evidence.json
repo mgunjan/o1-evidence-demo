@@ -25,16 +25,16 @@
       "M2 message-id/reply": "MINE",
       "M4a RFC6470 replay (username)": "UNKNOWN",
       "M4b RFC6470 replay (session-id)": "UNKNOWN",
-      "M5a persist-id probe alone": "MINE",
-      "M5b persist-id probe + read-back": "MINE"
+      "M5a persist-id probe alone": "UNKNOWN",
+      "M5b persist-id probe + read-back": "UNKNOWN"
     },
     "scores": {
       "M1 read-back": "I",
       "M2 message-id/reply": "D",
       "M4a RFC6470 replay (username)": "I",
       "M4b RFC6470 replay (session-id)": "I",
-      "M5a persist-id probe alone": "D",
-      "M5b persist-id probe + read-back": "D"
+      "M5a persist-id probe alone": "I",
+      "M5b persist-id probe + read-back": "I"
     }
   },
   {

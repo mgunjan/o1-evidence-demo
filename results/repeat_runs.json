@@ -40,16 +40,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -144,7 +144,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -152,7 +152,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -261,7 +261,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -269,7 +269,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -386,7 +386,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -394,7 +394,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -452,7 +452,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -460,7 +460,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -506,16 +506,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -610,7 +610,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -618,7 +618,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -727,7 +727,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -735,7 +735,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -852,7 +852,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -860,7 +860,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -918,7 +918,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -926,7 +926,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -972,16 +972,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -1076,7 +1076,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1084,7 +1084,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -1193,7 +1193,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1201,7 +1201,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -1318,7 +1318,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1326,7 +1326,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -1384,7 +1384,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -1392,7 +1392,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -1438,16 +1438,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -1542,7 +1542,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1550,7 +1550,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -1659,7 +1659,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1667,7 +1667,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -1784,7 +1784,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1792,7 +1792,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -1850,7 +1850,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -1858,7 +1858,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -1904,16 +1904,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -2008,7 +2008,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2016,7 +2016,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -2125,7 +2125,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2133,7 +2133,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -2250,7 +2250,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2258,7 +2258,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -2316,7 +2316,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -2324,7 +2324,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -2370,16 +2370,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -2474,7 +2474,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2482,7 +2482,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -2591,7 +2591,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2599,7 +2599,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -2716,7 +2716,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2724,7 +2724,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -2782,7 +2782,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -2790,7 +2790,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -2836,16 +2836,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -2940,7 +2940,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2948,7 +2948,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -3057,7 +3057,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3065,7 +3065,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -3182,7 +3182,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3190,7 +3190,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -3248,7 +3248,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -3256,7 +3256,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -3302,16 +3302,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -3406,7 +3406,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3414,7 +3414,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -3523,7 +3523,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3531,7 +3531,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -3648,7 +3648,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3656,7 +3656,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -3714,7 +3714,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -3722,7 +3722,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -3768,16 +3768,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -3872,7 +3872,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3880,7 +3880,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -3989,7 +3989,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3997,7 +3997,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -4114,7 +4114,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4122,7 +4122,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -4180,7 +4180,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -4188,7 +4188,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }
@@ -4234,16 +4234,16 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "MINE",
-    "M5b persist-id probe + read-back": "MINE"
+    "M5a persist-id probe alone": "UNKNOWN",
+    "M5b persist-id probe + read-back": "UNKNOWN"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
-    "M5b persist-id probe + read-back": "D"
+    "M5a persist-id probe alone": "I",
+    "M5b persist-id probe + read-back": "I"
    }
   },
   {
@@ -4338,7 +4338,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4346,7 +4346,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -4455,7 +4455,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4463,7 +4463,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -4580,7 +4580,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4588,7 +4588,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   },
@@ -4646,7 +4646,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+    "M5a persist-id probe alone": "UNKNOWN",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -4654,7 +4654,7 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "D",
+    "M5a persist-id probe alone": "I",
     "M5b persist-id probe + read-back": "D"
    }
   }

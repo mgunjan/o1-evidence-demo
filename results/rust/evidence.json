@@ -2,17 +2,17 @@
   {
     "test": "T0",
     "title": "Control: acknowledged success",
-    "start": "2026-11-27T18:13:42.254Z",
-    "persist_id": "b9aea775d5f348ada33715528dbdb786",
+    "start": "2026-11-27T19:47:50.946Z",
+    "persist_id": "b913afcb3be74160b754bd3d5371c85b",
     "smo_session": "3",
     "competitor_session": null,
     "truth_state": "UNLOCKED",
     "truth": "MINE",
     "smo_reconnect_session": "4",
     "timing_ms": {
-      "readback": 104.1,
-      "persist_probe": 0.0,
-      "replay_total": 222.3
+      "readback": 105.1,
+      "persist_probe": 212.7,
+      "replay_total": 220.9
     },
     "readback": "UNLOCKED",
     "persist_probe": "ok",
@@ -29,6 +29,11 @@
       {
         "type": "confirmed-commit",
         "event": "start",
+        "username": "smo"
+      },
+      {
+        "type": "confirmed-commit",
+        "event": "complete",
         "username": "smo"
       }
     ],
@@ -54,17 +59,17 @@
   {
     "test": "T1",
     "title": "Lost reply after commit (H1)",
-    "start": "2026-11-27T18:13:45.320Z",
-    "persist_id": "e5df7eff643f44828141e1a8a44c3102",
+    "start": "2026-11-27T19:47:54.218Z",
+    "persist_id": "84878bcfe29f4fdc820931b6fc0bcd3b",
     "smo_session": "8",
     "competitor_session": null,
     "truth_state": "UNLOCKED",
     "truth": "MINE",
     "smo_reconnect_session": "9",
     "timing_ms": {
-      "readback": 103.5,
-      "persist_probe": 210.3,
-      "replay_total": 224.4
+      "readback": 102.5,
+      "persist_probe": 209.2,
+      "replay_total": 216.9
     },
     "readback": "UNLOCKED",
     "persist_probe": "ok",
@@ -111,17 +116,17 @@
   {
     "test": "T2",
     "title": "Request never applied + competing writer ops2 (H2)",
-    "start": "2026-11-27T18:13:49.673Z",
-    "persist_id": "a5e65432ac9c4c799a7721a5931332e7",
+    "start": "2026-11-27T19:47:58.546Z",
+    "persist_id": "76ba4fed54e84a478c20c4cfa19cbb25",
     "smo_session": "13",
     "competitor_session": "14",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
     "smo_reconnect_session": "15",
     "timing_ms": {
-      "readback": 103.2,
-      "persist_probe": 205.4,
-      "replay_total": 223.0
+      "readback": 102.8,
+      "persist_probe": 204.2,
+      "replay_total": 216.6
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
@@ -143,7 +148,7 @@
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "NOT_MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5a persist-id probe alone": "UNKNOWN",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -151,24 +156,24 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "D",
+      "M5a persist-id probe alone": "I",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
     "test": "T3a",
     "title": "H1, then managed-node restart before evidence retrieval",
-    "start": "2026-11-27T18:13:52.649Z",
-    "persist_id": "29ef5962a8d243fdb411e9183a48c6b9",
+    "start": "2026-11-27T19:48:01.510Z",
+    "persist_id": "4c11024cf3ce4fb185ebe7fda7c0fdc0",
     "smo_session": "19",
     "competitor_session": null,
     "truth_state": "LOCKED",
     "truth": "ABSENT",
     "smo_reconnect_session": "20",
     "timing_ms": {
-      "readback": 102.1,
-      "persist_probe": 203.9,
-      "replay_total": 222.6
+      "readback": 102.7,
+      "persist_probe": 204.1,
+      "replay_total": 221.9
     },
     "readback": "LOCKED",
     "persist_probe": "error",
@@ -205,7 +210,7 @@
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "ABSENT",
       "M4b RFC6470 replay (session-id)": "ABSENT",
-      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5a persist-id probe alone": "UNKNOWN",
       "M5b persist-id probe + read-back": "ABSENT"
     },
     "scores": {
@@ -213,24 +218,24 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "D",
+      "M5a persist-id probe alone": "I",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
     "test": "T3b",
     "title": "H2, then managed-node restart before evidence retrieval",
-    "start": "2026-11-27T18:13:59.487Z",
-    "persist_id": "5b8a1a64fc6f45fdb1f7870772f98af5",
+    "start": "2026-11-27T19:48:08.309Z",
+    "persist_id": "5daad30743254d28a03a8cce54a7486c",
     "smo_session": "24",
     "competitor_session": "25",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
     "smo_reconnect_session": "26",
     "timing_ms": {
-      "readback": 103.7,
-      "persist_probe": 204.3,
-      "replay_total": 223.7
+      "readback": 102.8,
+      "persist_probe": 203.3,
+      "replay_total": 220.7
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
@@ -252,7 +257,7 @@
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "NOT_MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5a persist-id probe alone": "UNKNOWN",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -260,24 +265,24 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "D",
+      "M5a persist-id probe alone": "I",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
     "test": "T3c",
     "title": "H1, restart rolls it back, then ops2 re-applies the same change",
-    "start": "2026-11-27T18:14:04.921Z",
-    "persist_id": "f30df2269916497880b4f2d8b03ee041",
+    "start": "2026-11-27T19:48:13.752Z",
+    "persist_id": "63378b04d9c4408d81d7116346c9ef37",
     "smo_session": "30",
     "competitor_session": "31",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
     "smo_reconnect_session": "32",
     "timing_ms": {
-      "readback": 102.3,
-      "persist_probe": 204.3,
-      "replay_total": 222.8
+      "readback": 102.7,
+      "persist_probe": 204.0,
+      "replay_total": 219.2
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
@@ -322,7 +327,7 @@
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "NOT_MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5a persist-id probe alone": "UNKNOWN",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -330,24 +335,24 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "D",
+      "M5a persist-id probe alone": "I",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
     "test": "T5",
     "title": "H2 with shared credentials (competitor also logs in as smo)",
-    "start": "2026-11-27T18:14:11.982Z",
-    "persist_id": "57209f984b334e05b2beecf2816eb661",
+    "start": "2026-11-27T19:48:20.796Z",
+    "persist_id": "590902958bd94032b4e322ad0d877f2d",
     "smo_session": "36",
     "competitor_session": "37",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
     "smo_reconnect_session": "38",
     "timing_ms": {
-      "readback": 103.1,
-      "persist_probe": 204.4,
-      "replay_total": 220.6
+      "readback": 103.3,
+      "persist_probe": 204.9,
+      "replay_total": 217.7
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
@@ -369,7 +374,7 @@
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5a persist-id probe alone": "UNKNOWN",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -377,24 +382,24 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "X",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "D",
+      "M5a persist-id probe alone": "I",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
     "test": "T6",
     "title": "H1, then another principal (ops2) cancels using SMO's persist-id",
-    "start": "2026-11-27T18:14:14.935Z",
-    "persist_id": "ae527af823c64ccaa1088fac72772f82",
+    "start": "2026-11-27T19:48:23.755Z",
+    "persist_id": "6ee7fc1dbd284cd38113bf0ef4870b4e",
     "smo_session": "42",
     "competitor_session": null,
     "truth_state": "LOCKED",
     "truth": "ABSENT",
     "smo_reconnect_session": "44",
     "timing_ms": {
-      "readback": 102.9,
-      "persist_probe": 204.4,
-      "replay_total": 217.9
+      "readback": 102.2,
+      "persist_probe": 203.9,
+      "replay_total": 216.0
     },
     "readback": "LOCKED",
     "persist_probe": "error",
@@ -435,7 +440,7 @@
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "ABSENT",
       "M4b RFC6470 replay (session-id)": "ABSENT",
-      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
+      "M5a persist-id probe alone": "UNKNOWN",
       "M5b persist-id probe + read-back": "ABSENT"
     },
     "scores": {
@@ -443,7 +448,7 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "D",
+      "M5a persist-id probe alone": "I",
       "M5b persist-id probe + read-back": "D"
     }
   }

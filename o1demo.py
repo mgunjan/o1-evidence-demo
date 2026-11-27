@@ -27,7 +27,8 @@ CELL = "cell-1"
 CONFIRM_TIMEOUT = "300"
 TARGET = os.environ.get("TARGET", "netopeer2")   # netopeer2 | clixon | rust
 CLIXON_CFG = "/usr/local/etc/clixon/o1demo.xml"
-RUST_BIN = os.environ.get("RUST_NETCONFD_BIN", "/Users/milanjali/o1-netconfd-rs/target/release/o1-netconfd-rs")
+HERE = os.path.dirname(os.path.abspath(__file__))
+RUST_BIN = os.environ.get("RUST_NETCONFD_BIN", os.path.abspath(os.path.join(HERE, "..", "o1-netconfd-rs", "target", "release", "o1-netconfd-rs")))
 RUST_STATE = os.environ.get("RUST_STATE_FILE", "/tmp/o1-netconfd-rs/state.json")
 _DEFAULT_RESTART = {
     "netopeer2": "pkill -x netopeer2-server; sleep 1; netopeer2-server -v1",
@@ -35,7 +36,6 @@ _DEFAULT_RESTART = {
     "rust": f"pkill -9 -f o1-netconfd-rs || true; sleep 0.4; nohup {RUST_BIN} --listen {HOST}:{PORT} --state-file {RUST_STATE} >/tmp/o1-netconfd-rs/server.log 2>&1 &",
 }
 RESTART_CMD = os.environ.get("RESTART_CMD", _DEFAULT_RESTART[TARGET])
-HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results") if TARGET == "netopeer2" else os.path.join(HERE, "results", TARGET)
 
 
@@ -264,13 +264,12 @@ def verdict_replay(state, events, smo_user, smo_sid, by_session):
 
 
 def verdict_probe_raw(probe):
-    """Persist-id probe used alone, without read-back: 'ok' claims my commit was still pending."""
-    return "MINE" if probe == "ok" else "NOT_MINE_OR_ABSENT"
+    """Persist-id probe used alone, without read-back: 'ok' proves MINE; 'error' rules out
+    a pending commit by this token but cannot separate NOT_MINE (UNLOCKED) from ABSENT (LOCKED)."""
+    return "MINE" if probe == "ok" else "UNKNOWN"
 
 
 def score(v, truth):
-    if v == "NOT_MINE_OR_ABSENT":
-        return "D" if truth in ("NOT_MINE", "ABSENT") else "X"
     if v == "UNKNOWN":
         return "I"
     return "D" if v == truth else "X"
@@ -346,7 +345,7 @@ def run_test(tid, title):
     log(f"SMO reconnects as session {m.session_id}; collecting evidence")
     t0 = time.perf_counter(); state = ev_readback(m); t_rb = time.perf_counter() - t0
     t0 = time.perf_counter()
-    probe, probe_err = ev_persist_probe(m, persist) if tid != "T0" else ("ok", "")
+    probe, probe_err = ev_persist_probe(m, persist)
     t_pp = time.perf_counter() - t0
     m.close_session()
     t0 = time.perf_counter(); events, rerr = ev_replay(t_start); t_rp = time.perf_counter() - t0

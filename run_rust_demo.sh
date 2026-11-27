@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-RUST_DIR="${RUST_DIR:-/Users/milanjali/o1-netconfd-rs}"
+RUST_DIR="${RUST_DIR:-$(cd .. && pwd)/o1-netconfd-rs}"
 RUST_BIN="${RUST_NETCONFD_BIN:-$RUST_DIR/target/release/o1-netconfd-rs}"
 STATE_FILE="${RUST_STATE_FILE:-/tmp/o1-netconfd-rs/state.json}"
 STATE_DIR="$(dirname "$STATE_FILE")"

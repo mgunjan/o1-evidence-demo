@@ -1,26 +1,39 @@
 [
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T0",
     "title": "Control: acknowledged success",
-    "start": "2026-11-27T19:47:50.946Z",
-    "persist_id": "b913afcb3be74160b754bd3d5371c85b",
+    "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+    "start": "2026-11-28T07:41:19.131Z",
+    "persist_id": "e579356dd82e4a3abbf6688f5c4d4053",
     "smo_session": "3",
     "competitor_session": null,
     "truth_state": "UNLOCKED",
     "truth": "MINE",
+    "reply_received": true,
     "smo_reconnect_session": "4",
     "timing_ms": {
-      "readback": 105.1,
-      "persist_probe": 212.7,
-      "replay_total": 220.9
+      "readback": 104.6,
+      "persist_probe": 214.9,
+      "replay_total": 224.6
     },
     "readback": "UNLOCKED",
     "persist_probe": "ok",
+    "persist_probe_observed": true,
     "persist_probe_err": "",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "smo",
         "session_id": "3",
@@ -39,6 +52,14 @@
     ],
     "replay_error": "",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": true,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 3
+    },
     "verdicts": {
       "M1 read-back": "UNKNOWN",
       "M2 message-id/reply": "MINE",
@@ -57,27 +78,40 @@
     }
   },
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T1",
     "title": "Lost reply after commit (H1)",
-    "start": "2026-11-27T19:47:54.218Z",
-    "persist_id": "84878bcfe29f4fdc820931b6fc0bcd3b",
+    "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+    "start": "2026-11-28T07:41:22.088Z",
+    "persist_id": "5d8635456d6e4585b7dcad90945b2e99",
     "smo_session": "8",
     "competitor_session": null,
     "truth_state": "UNLOCKED",
     "truth": "MINE",
+    "reply_received": false,
     "smo_reconnect_session": "9",
     "timing_ms": {
-      "readback": 102.5,
-      "persist_probe": 209.2,
-      "replay_total": 216.9
+      "readback": 102.9,
+      "persist_probe": 214.1,
+      "replay_total": 226.1
     },
     "readback": "UNLOCKED",
     "persist_probe": "ok",
+    "persist_probe_observed": true,
     "persist_probe_err": "",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "smo",
         "session_id": "8",
@@ -96,6 +130,14 @@
     ],
     "replay_error": "",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 3
+    },
     "verdicts": {
       "M1 read-back": "UNKNOWN",
       "M2 message-id/reply": "UNKNOWN",
@@ -114,27 +156,40 @@
     }
   },
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T2",
     "title": "Request never applied + competing writer ops2 (H2)",
-    "start": "2026-11-27T19:47:58.546Z",
-    "persist_id": "76ba4fed54e84a478c20c4cfa19cbb25",
+    "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+    "start": "2026-11-28T07:41:25.839Z",
+    "persist_id": "c8463329f04747fc8a641ddb496a5b24",
     "smo_session": "13",
     "competitor_session": "14",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
+    "reply_received": false,
     "smo_reconnect_session": "15",
     "timing_ms": {
-      "readback": 102.8,
-      "persist_probe": 204.2,
-      "replay_total": 216.6
+      "readback": 103.4,
+      "persist_probe": 204.0,
+      "replay_total": 218.1
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
+    "persist_probe_observed": true,
     "persist_probe_err": "Confirming commit does not match any pending confirmed commit",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "ops2",
         "session_id": "14",
@@ -143,12 +198,20 @@
     ],
     "replay_error": "",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "error",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 1
+    },
     "verdicts": {
       "M1 read-back": "UNKNOWN",
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "NOT_MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "UNKNOWN",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -156,32 +219,45 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "I",
+      "M5a persist-id probe alone": "P",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T3a",
     "title": "H1, then managed-node restart before evidence retrieval",
-    "start": "2026-11-27T19:48:01.510Z",
-    "persist_id": "4c11024cf3ce4fb185ebe7fda7c0fdc0",
+    "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+    "start": "2026-11-28T07:41:28.490Z",
+    "persist_id": "644ab541694f494dae6e50222731a75b",
     "smo_session": "19",
     "competitor_session": null,
     "truth_state": "LOCKED",
     "truth": "ABSENT",
+    "reply_received": false,
     "smo_reconnect_session": "20",
     "timing_ms": {
-      "readback": 102.7,
-      "persist_probe": 204.1,
-      "replay_total": 221.9
+      "readback": 102.8,
+      "persist_probe": 204.7,
+      "replay_total": 229.0
     },
     "readback": "LOCKED",
     "persist_probe": "error",
+    "persist_probe_observed": true,
     "persist_probe_err": "Confirming commit does not match any pending confirmed commit",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "smo",
         "session_id": "19",
@@ -200,17 +276,28 @@
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "server"
       }
     ],
     "replay_error": "",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "LOCKED",
+      "reply_received": false,
+      "persist_probe": "error",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 4
+    },
     "verdicts": {
       "M1 read-back": "ABSENT",
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "ABSENT",
       "M4b RFC6470 replay (session-id)": "ABSENT",
-      "M5a persist-id probe alone": "UNKNOWN",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
       "M5b persist-id probe + read-back": "ABSENT"
     },
     "scores": {
@@ -218,32 +305,45 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "I",
+      "M5a persist-id probe alone": "P",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T3b",
     "title": "H2, then managed-node restart before evidence retrieval",
-    "start": "2026-11-27T19:48:08.309Z",
-    "persist_id": "5daad30743254d28a03a8cce54a7486c",
+    "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+    "start": "2026-11-28T07:41:33.775Z",
+    "persist_id": "c875e2758c534fcfbb849745e7bdfecc",
     "smo_session": "24",
     "competitor_session": "25",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
+    "reply_received": false,
     "smo_reconnect_session": "26",
     "timing_ms": {
-      "readback": 102.8,
-      "persist_probe": 203.3,
-      "replay_total": 220.7
+      "readback": 102.3,
+      "persist_probe": 204.4,
+      "replay_total": 224.5
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
+    "persist_probe_observed": true,
     "persist_probe_err": "Confirming commit does not match any pending confirmed commit",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "ops2",
         "session_id": "25",
@@ -252,12 +352,20 @@
     ],
     "replay_error": "",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "error",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 1
+    },
     "verdicts": {
       "M1 read-back": "UNKNOWN",
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "NOT_MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "UNKNOWN",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -265,32 +373,45 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "I",
+      "M5a persist-id probe alone": "P",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T3c",
     "title": "H1, restart rolls it back, then ops2 re-applies the same change",
-    "start": "2026-11-27T19:48:13.752Z",
-    "persist_id": "63378b04d9c4408d81d7116346c9ef37",
+    "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+    "start": "2026-11-28T07:41:37.979Z",
+    "persist_id": "6533d53399e844f29b786254d70d53e2",
     "smo_session": "30",
     "competitor_session": "31",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
+    "reply_received": false,
     "smo_reconnect_session": "32",
     "timing_ms": {
-      "readback": 102.7,
-      "persist_probe": 204.0,
-      "replay_total": 219.2
+      "readback": 102.3,
+      "persist_probe": 203.5,
+      "replay_total": 222.4
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
+    "persist_probe_observed": true,
     "persist_probe_err": "Confirming commit does not match any pending confirmed commit",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "smo",
         "session_id": "30",
@@ -309,11 +430,17 @@
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "server"
       },
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "ops2",
         "session_id": "31",
@@ -322,12 +449,20 @@
     ],
     "replay_error": "",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "error",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 5
+    },
     "verdicts": {
       "M1 read-back": "UNKNOWN",
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "NOT_MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "UNKNOWN",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -335,32 +470,45 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "I",
+      "M5a persist-id probe alone": "P",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T5",
     "title": "H2 with shared credentials (competitor also logs in as smo)",
-    "start": "2026-11-27T19:48:20.796Z",
-    "persist_id": "590902958bd94032b4e322ad0d877f2d",
+    "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+    "start": "2026-11-28T07:41:43.478Z",
+    "persist_id": "f950123a6120493a928d633543b8db4c",
     "smo_session": "36",
     "competitor_session": "37",
     "truth_state": "UNLOCKED",
     "truth": "NOT_MINE",
+    "reply_received": false,
     "smo_reconnect_session": "38",
     "timing_ms": {
-      "readback": 103.3,
-      "persist_probe": 204.9,
-      "replay_total": 217.7
+      "readback": 102.9,
+      "persist_probe": 203.7,
+      "replay_total": 222.7
     },
     "readback": "UNLOCKED",
     "persist_probe": "error",
+    "persist_probe_observed": true,
     "persist_probe_err": "Confirming commit does not match any pending confirmed commit",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "smo",
         "session_id": "37",
@@ -369,12 +517,20 @@
     ],
     "replay_error": "",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "error",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 1
+    },
     "verdicts": {
       "M1 read-back": "UNKNOWN",
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "MINE",
       "M4b RFC6470 replay (session-id)": "NOT_MINE",
-      "M5a persist-id probe alone": "UNKNOWN",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
       "M5b persist-id probe + read-back": "NOT_MINE"
     },
     "scores": {
@@ -382,32 +538,45 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "X",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "I",
+      "M5a persist-id probe alone": "P",
       "M5b persist-id probe + read-back": "D"
     }
   },
   {
+    "run_id": "931608acea384783b22fcd06bf009410",
+    "target_stack": "rust",
+    "capture_rule_file": "DECISION_RULE.md",
+    "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
     "test": "T6",
     "title": "H1, then another principal (ops2) cancels using SMO's persist-id",
-    "start": "2026-11-27T19:48:23.755Z",
-    "persist_id": "6ee7fc1dbd284cd38113bf0ef4870b4e",
+    "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+    "start": "2026-11-28T07:41:46.149Z",
+    "persist_id": "307fbac95b424f6c828f7d1641d2a6eb",
     "smo_session": "42",
     "competitor_session": null,
     "truth_state": "LOCKED",
     "truth": "ABSENT",
+    "reply_received": false,
     "smo_reconnect_session": "44",
     "timing_ms": {
-      "readback": 102.2,
-      "persist_probe": 203.9,
-      "replay_total": 216.0
+      "readback": 103.5,
+      "persist_probe": 204.6,
+      "replay_total": 236.6
     },
     "readback": "LOCKED",
     "persist_probe": "error",
+    "persist_probe_observed": true,
     "persist_probe_err": "Confirming commit does not match any pending confirmed commit",
+    "replay_complete": true,
     "replay_events": [
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "smo",
         "session_id": "42",
@@ -426,6 +595,9 @@
       {
         "type": "config-change",
         "datastore": "running",
+        "targets": [
+          "/demo-nrcelldu:managed-element/NRCellDU[id='cell-1']/attributes/administrativeState"
+        ],
         "by": "session",
         "username": "ops2",
         "session_id": "43",
@@ -435,12 +607,20 @@
     "replay_error": "",
     "T6_cancel_by_other_principal": "ACCEPTED",
     "session_id_collision_in_replay": false,
+    "smo_evidence": {
+      "readback": "LOCKED",
+      "reply_received": false,
+      "persist_probe": "error",
+      "persist_probe_observed": true,
+      "replay_complete": true,
+      "replay_event_count": 4
+    },
     "verdicts": {
       "M1 read-back": "ABSENT",
       "M2 message-id/reply": "UNKNOWN",
       "M4a RFC6470 replay (username)": "ABSENT",
       "M4b RFC6470 replay (session-id)": "ABSENT",
-      "M5a persist-id probe alone": "UNKNOWN",
+      "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
       "M5b persist-id probe + read-back": "ABSENT"
     },
     "scores": {
@@ -448,7 +628,7 @@
       "M2 message-id/reply": "I",
       "M4a RFC6470 replay (username)": "D",
       "M4b RFC6470 replay (session-id)": "D",
-      "M5a persist-id probe alone": "I",
+      "M5a persist-id probe alone": "P",
       "M5b persist-id probe + read-back": "D"
     }
   }

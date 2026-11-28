@@ -1,66 +1,54 @@
-# RRSA submission pack
+# RRSA Submission Pack
 
-## Title
+## Recommended Title (Option 1 — Applied Across Paper, Slides & Speaker Guide)
 
-**From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN**
+**From State Management to Causal Provenance: Verifying AI Agent Actions over O1, from O-RAN to AI-RAN**
 
-Speaker line: **Milind Gunjan, Independent Researcher**. The agenda currently says "Amazon"; ask for it to be changed.
+*(Alternative Option 2 if you prefer strictly standards-flavoured wording without "Causal":*
+***From State Management to Change Provenance: Test Cases for Agent-Driven O-RAN and AI-RAN Management***)*
 
-## Abstract (~225 words)
+Speaker line: **Milind Gunjan, Independent Researcher**. *(The current draft agenda lists "Amazon"; request the affiliation update below.)*
 
-Telecom management interfaces—including O-RAN O1 and 3GPP Provisioning MnS—were designed for *state-centric* supervision (*what is the configuration now?*), whereas GPU-accelerated AI-RAN and 6G autonomous networks require *causal provenance* (*which actor and operation caused a state transition?*) alongside independent service-outcome verification. In GPU AI-RAN pods—where `O-DU` L1 (`cuBB`), `O-CU-CP` AI-RRM, and GPU/DPU-accelerated `O-CU-UP` share `NRCellCU` and `NRCellDU` state over O1 (`3GPP TS 28.541`)—four concurrent loops act across timescales: SMO/rApps (`O1`), Near-RT RIC xApps (`E2`), sub-millisecond on-GPU dApps, and Kubernetes/O2 GPU pod lifecycle controllers. Under lost, asynchronous, or offline-consumed responses, state read-back is mathematically incapable of attributing transitions; yet O1 (`ETSI TS 104 043`) leaves notifications and confirmed commit optional, `notifyMOIChanges` (`TS 28.532`) reports only coarse categories, and 3GPP analytics and AI/ML pipelines (`TS 28.104`, `TS 28.105`, `TS 23.288`) ingest configuration updates without writer identity—inducing $5.3\times$–$5.9\times$ closed-loop policy regret. To close this gap, this contribution releases an open-source suite (`autonomous-ran-assurance`, `o1-evidence-demo`, and `o1-netconfd-rs`). Across seven lost-reply fault scenarios under a SHA-256 pre-registered decision rule, zero standardized mechanisms pass both C baselines (`netopeer2/sysrepo` and `Clixon`), exposing an unstated `RFC 6241` token rule and 4/7 read-back misattributions. In response, `o1-netconfd-rs` provides a zero-`/dev/shm` async Rust O1 sidecar natively targeting `aarch64` (Grace / BlueField-3 DPU) and `x86_64` GPU `O-CU`/`O-DU` pods without CUDA/DPDK shared-memory contention—achieving 7/7 lost-reply attribution (`0` misattributions) and anchoring an IEEE RRSA provenance profile for O-RAN, 3GPP, ETSI ZSM, and IETF.
+---
 
-## Follow-on (after RRSA; not for this submission)
+## Abstract (~205 words)
 
-Working title: *The Chasm Is in the Management Plane: Change Provenance as a Precondition for Autonomous AI-RAN.* Next steps: (1) live RAN/Core integration (`yang-rs` + `NextgCoreLab/nextgcore` + `nextgsim`) to close `T4` service verification end-to-end, and (2) commercial O1 target validation.
+As the RAN moves toward GPU-accelerated AI-RAN, more writers act on the same managed objects across timescales: SMO rApps and agents over O1, xApps over E2, on-GPU schedulers, and platform controllers that restart network-function pods. After a lost or asynchronous response, an agent must know whether an observed configuration change was its own, and configuration read-back cannot tell it. O1 (`ETSI TS 104 043 V11`, §6.1.1) requires persistence across reset (`REQ-GNC-FUN-8`) while leaving NETCONF notifications and confirmed commit optional, `notifyMOIChanges` (`3GPP TS 28.532`) carries only a coarse source category, and 3GPP analytics and AI/ML management (`TS 28.104`, `TS 28.105`) consume change history without writer identity. This work tests whether existing mechanisms close this gap across seven lost-reply and restart fault cases under a version-pinned decision rule. On two independent open-source NETCONF servers (`netopeer2` and `Clixon`), no standardized mechanism identified the writer on both: `RFC 6470` change notifications succeeded where implemented (`7/7`) but are optional, and the servers diverged on unissued and post-restart `persist-id` handling under `RFC 6241`. A rule-based agent policy using read-back took wrong credit in four of seven cases; in a simulated energy-saving bandit loop, false credit raised policy-learning regret more than six-fold. An author-built, zero-`/dev/shm` Rust reference server (`o1-netconfd-rs`) shows that a session-bound profile achieves seven of seven across process restarts. This contribution asks IEEE RRSA to adopt the test cases and invite independent O-RAN O1 implementations to run them, with input to O-RAN WG10/WG11, 3GPP SA5, and IETF NETCONF/NMOP.
 
-## Short version (for the agenda, ~75 words)
+---
 
-O-RAN O1 and 3GPP MnS are state-centric, whereas GPU-accelerated AI-RAN (`O-CU` / `O-DU`) control loops and 3GPP AI/ML pipelines require causal write provenance across concurrent O1, E2, on-GPU dApp, and O2 pod-restart transitions. Through an open-source suite (`autonomous-ran-assurance`, `o1-evidence-demo`, and `o1-netconfd-rs`), this contribution demonstrates multi-server attribution failures across C NETCONF stacks (`netopeer2` and `Clixon`), quantifies $5.3\times$–$5.9\times$ closed-loop regret, and introduces a zero-`/dev/shm` Rust O1 sidecar (`aarch64` Grace/DPU and `x86_64`) achieving 7/7 lost-reply attribution (`0` misattributions).
+## Short Version (for the Workshop Agenda, ~75 words)
 
-## Email to the organizer (draft; review before sending)
+As O-RAN evolves toward multi-writer AI-RAN (`O-CU` / `O-DU`), configuration read-back over O1 cannot tell an agent whether an observed change after a lost reply or pod restart was its own. Across seven fault cases on two independent C NETCONF servers (`netopeer2` and `Clixon`), no standardized mechanism succeeded on both, causing 4/7 wrong-credit agent decisions and >6x simulated policy regret; an author-built Rust reference server (`o1-netconfd-rs`) demonstrates a session-bound `7/7` profile, framing an IEEE RRSA multi-vendor O1 interoperability experiment.
+
+---
+
+## Email to the Organizer (Ready to Send Today)
 
 **To:** Ashutosh Dutta
 **Subject:** RRSA Day 2 (2 Dec, 5:00 PM): title, abstract, and affiliation update for "TBD – Milind Gunjan"
 
 > Hi Ashutosh,
 >
-> Thank you for the Day 2 slot at 5:00 PM. Here are my title and abstract to replace the TBD entry:
+> Thank you for the Day 2 slot at 5:00 PM on December 2. Here are my final title and abstract to replace the TBD entry:
 >
-> **Title:** From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN
+> **Title:** From State Management to Causal Provenance: Verifying AI Agent Actions over O1, from O-RAN to AI-RAN
 >
-> **Abstract:** [paste the abstract above]
+> **Abstract:**
+> As the RAN moves toward GPU-accelerated AI-RAN, more writers act on the same managed objects across timescales: SMO rApps and agents over O1, xApps over E2, on-GPU schedulers, and platform controllers that restart network-function pods. After a lost or asynchronous response, an agent must know whether an observed configuration change was its own, and configuration read-back cannot tell it. O1 (ETSI TS 104 043 V11, §6.1.1) requires persistence across reset (REQ-GNC-FUN-8) while leaving NETCONF notifications and confirmed commit optional, notifyMOIChanges (3GPP TS 28.532) carries only a coarse source category, and 3GPP analytics and AI/ML management (TS 28.104, TS 28.105) consume change history without writer identity. This work tests whether existing mechanisms close this gap across seven lost-reply and restart fault cases under a version-pinned decision rule. On two independent open-source NETCONF servers (netopeer2 and Clixon), no standardized mechanism identified the writer on both: RFC 6470 change notifications succeeded where implemented (7/7) but are optional, and the servers diverged on unissued and post-restart persist-id handling under RFC 6241. A rule-based agent policy using read-back took wrong credit in four of seven cases; in a simulated energy-saving bandit loop, false credit raised policy-learning regret more than six-fold. An author-built, zero-/dev/shm Rust reference server (o1-netconfd-rs) shows that a session-bound profile achieves seven of seven across process restarts. This contribution asks IEEE RRSA to adopt the test cases and invite independent O-RAN O1 implementations to run them, with input to O-RAN WG10/WG11, 3GPP SA5, and IETF NETCONF/NMOP.
 >
 > Two quick requests:
 > 1. Please update my affiliation from "Amazon" to **Independent Researcher** (this is independent research and does not represent my employer).
-> 2. The schedule lists my slot as **5:00 PM – 5:30 PM** followed by an entry at **5:20 PM**—could you confirm whether my slot is 20 minutes (5:00–5:20 PM) or 30 minutes (5:00–5:30 PM)? I'll pace the live demo accordingly.
+> 2. The schedule lists my slot as **5:00 PM – 5:30 PM** followed by an entry at **5:20 PM**—could you confirm whether my slot is 20 minutes (5:00–5:20 PM) or 30 minutes (5:00–5:30 PM)? I will pace the live demo accordingly.
 >
 > Best regards,
 > Milind Gunjan
 
-## Upstream bug report for netopeer2 (draft; review before posting)
+---
 
-**Title:** Confirming commit with stale persist-id accepted after restart rollback of a persistent confirmed commit
+## Pinned Reproducible Revisions (Audited Suite)
 
-**Environment:** netopeer2 devel f196f34, sysrepo 64d9a3a, libnetconf2 33056f7, libyang bb0d55f, Ubuntu 24.04.
-
-**Steps:**
-1. Session A: `edit-config` on candidate, then `<commit><confirmed/><confirm-timeout>300</confirm-timeout><persist>P</persist></commit>`. The commit is applied.
-2. Drop session A without `close-session`.
-3. Restart `netopeer2-server` before the timeout. On start-up the pending confirmed commit is rolled back; running shows the pre-commit value.
-4. New session: `discard-changes`, then `<commit><persist-id>P</persist-id></commit>`.
-
-**Expected:** an error (for example `invalid-value`), because no confirmed commit with persist-id P is pending once the rollback has happened. When no commit is pending and no restart has occurred, the same request is rejected with "Follow-up confirm commit does not match pending confirmed commit".
-
-**Actual:** `<ok/>`. A `netconf-confirmed-commit` notification with `confirm-event` = `complete` is emitted for user `smo`.
-
-**Also observed:** the restart rollback is reported in `netconf-config-change` with `changed-by` username `root` and session-id 0, rather than with the `<server/>` choice that RFC 6470 describes for changes caused by internal action.
-
-**Reproducer:** o1-evidence-demo, tests T3a and T3c (`./run_demo.sh --tests T3a,T3c`).
-
-## Before the talk
-
-1. Send the email above.
-2. Build and run the demo on your Mac (`./run_demo.sh`), then record a backup video of a narrated run (`./run_demo.sh --narrate 4`).
-3. Post the bug report, then add its link to the deck's restart slide.
-4. Publish the repository, then add its link to the deck's ask slide and to reference [21] in the paper.
+- **Test Pack, Scorer & Paper:** `https://github.com/mgunjan/o1-evidence-demo` (`python3 recompute_tables.py --check`)
+- **Rust Reference Server:** `https://github.com/mgunjan/o1-netconfd-rs` (commit `31760cf`, `23/23` `cargo test --locked` passing)
+- **Cross-Layer CQR Service Assurance:** `https://github.com/mgunjan/autonomous-ran-assurance` (commit `683abc7`, `15/15` scenarios + CI passing)
+- **Third-Party Baselines:** `netopeer2 f196f34` / `sysrepo 64d9a3a` and `Clixon 3dba587` / `cligen d0f96b3`

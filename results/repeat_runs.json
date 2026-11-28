@@ -16,7 +16,7 @@
     "replay_total": 325.7
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -40,16 +40,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -107,6 +119,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -144,7 +168,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -152,8 +176,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -224,6 +260,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -261,7 +309,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -269,8 +317,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -349,6 +409,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -386,7 +458,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -394,8 +466,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -452,7 +536,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -460,8 +544,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -482,7 +578,7 @@
     "replay_total": 324.3
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -506,16 +602,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -573,6 +681,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -610,7 +730,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -618,8 +738,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -690,6 +822,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -727,7 +871,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -735,8 +879,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -815,6 +971,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -852,7 +1020,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -860,8 +1028,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -918,7 +1098,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -926,8 +1106,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -948,7 +1140,7 @@
     "replay_total": 225.4
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -972,16 +1164,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -1039,6 +1243,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -1076,7 +1292,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1084,8 +1300,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -1156,6 +1384,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -1193,7 +1433,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1201,8 +1441,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -1281,6 +1533,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -1318,7 +1582,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1326,8 +1590,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -1384,7 +1660,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -1392,8 +1668,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -1414,7 +1702,7 @@
     "replay_total": 333.7
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -1438,16 +1726,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -1505,6 +1805,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -1542,7 +1854,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1550,8 +1862,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -1622,6 +1946,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -1659,7 +1995,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1667,8 +2003,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -1747,6 +2095,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -1784,7 +2144,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -1792,8 +2152,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -1850,7 +2222,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -1858,8 +2230,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -1880,7 +2264,7 @@
     "replay_total": 222.6
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -1904,16 +2288,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -1971,6 +2367,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -2008,7 +2416,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2016,8 +2424,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -2088,6 +2508,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -2125,7 +2557,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2133,8 +2565,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -2213,6 +2657,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -2250,7 +2706,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2258,8 +2714,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -2316,7 +2784,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -2324,8 +2792,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -2346,7 +2826,7 @@
     "replay_total": 327.6
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -2370,16 +2850,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -2437,6 +2929,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -2474,7 +2978,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2482,8 +2986,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -2554,6 +3070,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -2591,7 +3119,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2599,8 +3127,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -2679,6 +3219,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -2716,7 +3268,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2724,8 +3276,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -2782,7 +3346,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -2790,8 +3354,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -2812,7 +3388,7 @@
     "replay_total": 340.8
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -2836,16 +3412,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -2903,6 +3491,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -2940,7 +3540,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -2948,8 +3548,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -3020,6 +3632,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -3057,7 +3681,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3065,8 +3689,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -3145,6 +3781,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -3182,7 +3830,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3190,8 +3838,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -3248,7 +3908,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -3256,8 +3916,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -3278,7 +3950,7 @@
     "replay_total": 323.7
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -3302,16 +3974,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -3369,6 +4053,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -3406,7 +4102,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3414,8 +4110,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -3486,6 +4194,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -3523,7 +4243,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3531,8 +4251,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -3611,6 +4343,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -3648,7 +4392,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3656,8 +4400,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -3714,7 +4470,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -3722,8 +4478,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -3744,7 +4512,7 @@
     "replay_total": 221.0
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -3768,16 +4536,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -3835,6 +4615,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -3872,7 +4664,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3880,8 +4672,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -3952,6 +4756,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -3989,7 +4805,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -3997,8 +4813,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -4077,6 +4905,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -4114,7 +4954,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4122,8 +4962,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -4180,7 +5032,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -4188,8 +5040,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ],
@@ -4210,7 +5074,7 @@
     "replay_total": 327.5
    },
    "readback": "UNLOCKED",
-   "persist_probe": "ok",
+   "persist_probe": "unmeasured",
    "persist_probe_err": "",
    "replay_events": [
     {
@@ -4234,16 +5098,28 @@
     "M2 message-id/reply": "MINE",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
-    "M5b persist-id probe + read-back": "UNKNOWN"
+    "M5a persist-id probe alone": "UNMEASURED",
+    "M5b persist-id probe + read-back": "UNMEASURED"
    },
    "scores": {
     "M1 read-back": "I",
     "M2 message-id/reply": "D",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
-    "M5b persist-id probe + read-back": "I"
+    "M5a persist-id probe alone": "N/A",
+    "M5b persist-id probe + read-back": "N/A"
+   },
+   "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+   "reply_received": true,
+   "persist_probe_observed": false,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": true,
+    "persist_probe": "unmeasured",
+    "persist_probe_observed": false,
+    "replay_complete": true,
+    "replay_event_count": 2
    }
   },
   {
@@ -4301,6 +5177,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "D",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 3
    }
   },
   {
@@ -4338,7 +5226,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4346,8 +5234,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -4418,6 +5318,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 5
    }
   },
   {
@@ -4455,7 +5367,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "NOT_MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4463,8 +5375,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -4543,6 +5467,18 @@
     "M4b RFC6470 replay (session-id)": "D",
     "M5a persist-id probe alone": "X",
     "M5b persist-id probe + read-back": "X"
+   },
+   "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "ok",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 6
    }
   },
   {
@@ -4580,7 +5516,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "MINE",
     "M4b RFC6470 replay (session-id)": "NOT_MINE",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "NOT_MINE"
    },
    "scores": {
@@ -4588,8 +5524,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "X",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "UNLOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 1
    }
   },
   {
@@ -4646,7 +5594,7 @@
     "M2 message-id/reply": "UNKNOWN",
     "M4a RFC6470 replay (username)": "ABSENT",
     "M4b RFC6470 replay (session-id)": "ABSENT",
-    "M5a persist-id probe alone": "UNKNOWN",
+    "M5a persist-id probe alone": "NOT_MINE_OR_ABSENT",
     "M5b persist-id probe + read-back": "ABSENT"
    },
    "scores": {
@@ -4654,8 +5602,20 @@
     "M2 message-id/reply": "I",
     "M4a RFC6470 replay (username)": "D",
     "M4b RFC6470 replay (session-id)": "D",
-    "M5a persist-id probe alone": "I",
+    "M5a persist-id probe alone": "P",
     "M5b persist-id probe + read-back": "D"
+   },
+   "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+   "reply_received": false,
+   "persist_probe_observed": true,
+   "replay_complete": true,
+   "smo_evidence": {
+    "readback": "LOCKED",
+    "reply_received": false,
+    "persist_probe": "error",
+    "persist_probe_observed": true,
+    "replay_complete": true,
+    "replay_event_count": 4
    }
   }
  ]

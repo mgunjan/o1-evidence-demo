@@ -2,59 +2,84 @@
 """
 o1demo.py - "Same state, different history" test pack for O1-style NETCONF management.
 
-What this is: a harness that drives one open-source NETCONF server
-(netopeer2 + sysrepo) through test cases where an SMO's cell-unlock reply is
-lost, then checks which standardized NETCONF mechanisms can tell
-"my request did it" apart from "another authorized writer did it".
+Drives an open-source NETCONF server (`netopeer2/sysrepo`, `Clixon`, or `o1-netconfd-rs`)
+through paired fault histories where an SMO's cell-unlock reply is lost, then evaluates
+which standardized NETCONF mechanisms distinguish "my operation caused UNLOCKED" (`MINE`)
+from "another writer caused UNLOCKED" (`NOT_MINE`) or "change not in effect" (`ABSENT`).
 
-What this is NOT: an O-RAN O1 interoperability result, a test of any O-RAN
-product, or evidence of a standards gap. See DECISION_RULE.md (rule 4).
-
-Fault injection is emulated at the client: the SMO's reply is discarded and
-its session is dropped, or its request is never sent. No network-level loss
-is involved.
+See DECISION_RULE.md (v2.0) and scoring.py for the 5-outcome grading contract (D/P/I/X/U).
 """
-import argparse, csv, datetime as dt, hashlib, json, os, subprocess, sys, time, uuid
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+import uuid
 import xml.etree.ElementTree as ET
+
 from ncclient import manager
 from ncclient.operations import RPCError
 
-HOST, PORT = os.environ.get("NC_HOST", "127.0.0.1"), int(os.environ.get("NC_PORT", "830"))
-USERS = {"smo": "smopass", "ops2": "ops2pass"}
-NS = "urn:demo:o1:nrcelldu"
-NOTIF_NS = "urn:ietf:params:xml:ns:yang:ietf-netconf-notifications"
-CELL = "cell-1"
-CONFIRM_TIMEOUT = "300"
-TARGET = os.environ.get("TARGET", "netopeer2")   # netopeer2 | clixon | rust
-CLIXON_CFG = "/usr/local/etc/clixon/o1demo.xml"
+import agent
+import scoring
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUST_BIN = os.environ.get("RUST_NETCONFD_BIN", os.path.abspath(os.path.join(HERE, "..", "o1-netconfd-rs", "target", "release", "o1-netconfd-rs")))
+HOST = os.environ.get("NC_HOST", "127.0.0.1")
+PORT = int(os.environ.get("NC_PORT", "830"))
+USERS = {"smo": "smopass", "ops2": "ops2pass"}
+NS = scoring.DEMO_NS
+NOTIF_NS = scoring.NOTIF_NS
+CELL = "cell-1"
+NOISE_CELL = "cell-2"
+CONFIRM_TIMEOUT = "300"
+
+TARGET = os.environ.get("TARGET", "netopeer2")  # netopeer2 | clixon | rust
+CLIXON_CFG = os.environ.get("CLIXON_CFG", "/usr/local/etc/clixon/o1demo.xml")
+RUST_BIN = os.environ.get(
+    "RUST_NETCONFD_BIN",
+    os.path.abspath(os.path.join(HERE, "..", "o1-netconfd-rs", "target", "release", "o1-netconfd-rs")),
+)
 RUST_STATE = os.environ.get("RUST_STATE_FILE", "/tmp/o1-netconfd-rs/state.json")
-_DEFAULT_RESTART = {
-    "netopeer2": "pkill -x netopeer2-server; sleep 1; netopeer2-server -v1",
-    "clixon": f"pkill -x clixon_backend; sleep 1; clixon_backend -f {CLIXON_CFG} -s running -l s",
-    "rust": f"pkill -9 -f o1-netconfd-rs || true; sleep 0.4; nohup {RUST_BIN} --listen {HOST}:{PORT} --state-file {RUST_STATE} >/tmp/o1-netconfd-rs/server.log 2>&1 &",
-}
-RESTART_CMD = os.environ.get("RESTART_CMD", _DEFAULT_RESTART[TARGET])
-OUT = os.path.join(HERE, "results") if TARGET == "netopeer2" else os.path.join(HERE, "results", TARGET)
+RUST_PID_FILE = os.environ.get("RUST_PID_FILE", "")
+RUST_LOG_FILE = os.environ.get("RUST_LOG_FILE", os.path.join(os.path.dirname(RUST_STATE), "server.log"))
 
 
-def cell_xml(state):
-    return f"""<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><managed-element xmlns="{NS}"><NRCellDU><id>{CELL}</id>
-      <attributes><administrativeState>{state}</administrativeState></attributes>
-      </NRCellDU></managed-element></config>"""
+def default_out_dir(target: str) -> str:
+    return os.path.join(HERE, "results") if target == "netopeer2" else os.path.join(HERE, "results", target)
 
 
-def log(msg):
+def cell_xml(state: str, cell_id: str = CELL) -> str:
+    return (
+        f'<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">'
+        f'<managed-element xmlns="{NS}"><NRCellDU><id>{cell_id}</id>'
+        f"<attributes><administrativeState>{state}</administrativeState></attributes>"
+        f"</NRCellDU></managed-element></config>"
+    )
+
+
+def log(msg: str) -> None:
     print(f"  {dt.datetime.now().strftime('%H:%M:%S')} {msg}", flush=True)
 
 
-def connect(user):
-    return manager.connect(host=HOST, port=PORT, username=user, password=USERS[user],
-                           hostkey_verify=False, look_for_keys=False, allow_agent=False, timeout=15)
+def connect(user: str):
+    return manager.connect(
+        host=HOST,
+        port=PORT,
+        username=user,
+        password=USERS[user],
+        hostkey_verify=False,
+        look_for_keys=False,
+        allow_agent=False,
+        timeout=15,
+    )
 
 
-def drop(m):
+def drop(m) -> None:
     """Abrupt session loss: no <close-session>, transport torn down."""
     try:
         m._session._channel.close()
@@ -66,45 +91,80 @@ def drop(m):
         pass
 
 
-def sh(cmd):
+def sh(cmd: str) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, shell=True, capture_output=True, text=True)
 
 
-def oracle_state():
-    """Ground truth read on the server, outside NETCONF (root, datastore file or sysrepocfg)."""
+def oracle_state(cell_id: str = CELL) -> str:
+    """
+    Out-of-band ground-truth read on the server, outside NETCONF.
+    Returns explicit {'LOCKED', 'UNLOCKED', 'SHUTTINGDOWN'} or 'UNAVAILABLE' on error/missing XML.
+    """
     if TARGET == "clixon":
         r = sh("cat /usr/local/var/o1demo/running_db")
     elif TARGET == "rust":
-        r = sh(f"{RUST_BIN} --state-file {RUST_STATE} --dump-running")
+        r = subprocess.run(
+            [RUST_BIN, "--state-file", RUST_STATE, "--dump-running"],
+            capture_output=True,
+            text=True,
+        )
     else:
         r = sh("sysrepocfg -X -d running -m demo-nrcelldu -f xml")
-    if "UNLOCKED" in r.stdout:
-        return "UNLOCKED"
-    return "LOCKED"
+    return scoring.parse_oracle_output(r.returncode, r.stdout, cell_id=cell_id)
 
 
-def wait_port(sec=20):
+def wait_port(sec: float = 20.0) -> bool:
     import socket
+
     end = time.time() + sec
     while time.time() < end:
         try:
             socket.create_connection((HOST, PORT), 1).close()
             return True
         except OSError:
-            time.sleep(0.5)
+            time.sleep(0.25)
     return False
 
 
-def restart_server():
-    log("RESTART managed node (netopeer2-server process)")
-    sh(RESTART_CMD)
+def _restart_rust_isolated() -> None:
+    """Stop only the tracked PID for this invocation (never global pkill) and spawn replacement."""
+    if RUST_PID_FILE and os.path.exists(RUST_PID_FILE):
+        try:
+            old_pid = int(open(RUST_PID_FILE).read().strip())
+            os.kill(old_pid, signal.SIGKILL)
+        except (ValueError, ProcessLookupError, PermissionError):
+            pass
+        time.sleep(0.25)
+    os.makedirs(os.path.dirname(RUST_LOG_FILE), exist_ok=True)
+    log_fh = open(RUST_LOG_FILE, "a")
+    proc = subprocess.Popen(
+        [RUST_BIN, "--listen", f"{HOST}:{PORT}", "--state-file", RUST_STATE],
+        stdout=log_fh,
+        stderr=subprocess.STDOUT,
+    )
+    if RUST_PID_FILE:
+        with open(RUST_PID_FILE, "w") as pf:
+            pf.write(f"{proc.pid}\n")
+
+
+def restart_server() -> None:
+    log(f"RESTART managed node ({TARGET} server process)")
+    override = os.environ.get("RESTART_CMD")
+    if override:
+        sh(override)
+    elif TARGET == "rust":
+        _restart_rust_isolated()
+    elif TARGET == "clixon":
+        sh(f"pkill -x clixon_backend; sleep 1; clixon_backend -f {CLIXON_CFG} -s running -l s")
+    else:
+        sh("pkill -x netopeer2-server; sleep 1; netopeer2-server -v1")
     if not wait_port():
         sys.exit("server did not come back after restart")
-    time.sleep(1.5)
+    time.sleep(1.0)
 
 
-def reset(persist_ids=()):
-    """Return to a clean baseline: no pending confirmed commit, cell LOCKED."""
+def reset(persist_ids=()) -> None:
+    """Return to a clean baseline: no pending confirmed commit, cell-1 and cell-2 LOCKED."""
     try:
         m = connect("smo")
         for p in persist_ids:
@@ -116,73 +176,81 @@ def reset(persist_ids=()):
     except Exception:
         pass
     if TARGET == "clixon":
-        body = cell_xml("LOCKED").split(">", 1)[1].replace("</config>", "")
-        script = ('<hello xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><capabilities><capability>urn:ietf:params:netconf:base:1.0</capability></capabilities></hello>]]>]]>'
-                  '<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="1"><discard-changes/></rpc>]]>]]>'
-                  f'<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="2"><edit-config><target><candidate/></target><config>{body}</config></edit-config></rpc>]]>]]>'
-                  '<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="3"><commit/></rpc>]]>]]>')
+        body = cell_xml("LOCKED", CELL).split(">", 1)[1].replace("</config>", "")
+        script = (
+            '<hello xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><capabilities>'
+            "<capability>urn:ietf:params:netconf:base:1.0</capability></capabilities></hello>]]>]]>"
+            '<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="1"><discard-changes/></rpc>]]>]]>'
+            f'<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="2">'
+            f"<edit-config><target><candidate/></target><config>{body}</config></edit-config></rpc>]]>]]>"
+            '<rpc xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="3"><commit/></rpc>]]>]]>'
+        )
         open("/tmp/clixon_reset.xml", "w").write(script)
         sh(f"clixon_netconf -f {CLIXON_CFG} -q < /tmp/clixon_reset.xml")
     elif TARGET == "rust":
         m = connect("smo")
-        m.edit_config(target="running", config=cell_xml("LOCKED"))
+        m.edit_config(target="running", config=cell_xml("LOCKED", CELL))
+        m.edit_config(target="running", config=cell_xml("LOCKED", NOISE_CELL))
         m.discard_changes()
         m.close_session()
     else:
         with open("/tmp/locked.xml", "w") as f:
-            f.write(cell_xml("LOCKED").split(">",1)[1].replace("</config>", ""))
+            f.write(cell_xml("LOCKED", CELL).split(">", 1)[1].replace("</config>", ""))
         sh("sysrepocfg --edit=/tmp/locked.xml -d running -m demo-nrcelldu")
         sh("sysrepocfg --copy-from=running -d candidate -m demo-nrcelldu")
-    time.sleep(1.2)
+    time.sleep(0.8)
 
 
-def now_iso():
+def now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 # ---------------------------------------------------------------- histories
-def history_smo_lost_reply(persist):
+def history_smo_lost_reply(persist: str) -> str:
     """H1: the SMO's request is applied, then its reply is lost."""
     m = connect("smo")
     sid = m.session_id
-    log(f"SMO session {sid}: edit-config candidate -> UNLOCKED")
-    m.edit_config(target="candidate", config=cell_xml("UNLOCKED"))
+    log(f"SMO session {sid}: edit-config candidate -> {CELL}=UNLOCKED")
+    m.edit_config(target="candidate", config=cell_xml("UNLOCKED", CELL))
     m.async_mode = True
     log(f"SMO: <commit confirmed persist={persist[:8]}…>  [reply will be discarded]")
     m.commit(confirmed=True, timeout=CONFIRM_TIMEOUT, persist=persist)
-    time.sleep(1.5)  # server applies the commit and replies; SMO logic never reads the reply
+    time.sleep(1.2)
     drop(m)
     log("SMO session dropped (reply lost)")
     return sid
 
 
-def history_request_never_sent(competitor):
+def history_request_never_sent(competitor: str):
     """H2: the SMO's request never arrives; another authorized writer makes the same change."""
     m = connect("smo")
     sid = m.session_id
     log(f"SMO session {sid}: request lost before reaching node (never sent)")
     drop(m)
     c = connect(competitor)
-    if TARGET == "clixon":   # no :writable-running advertised; use candidate + commit
-        log(f"competing writer '{competitor}' session {c.session_id}: edit candidate + commit -> UNLOCKED")
-        c.edit_config(target="candidate", config=cell_xml("UNLOCKED")); c.commit()
+    if TARGET == "clixon":
+        log(f"competing writer '{competitor}' session {c.session_id}: edit candidate + commit -> {CELL}=UNLOCKED")
+        c.edit_config(target="candidate", config=cell_xml("UNLOCKED", CELL))
+        c.commit()
     else:
-        log(f"competing writer '{competitor}' session {c.session_id}: edit-config running -> UNLOCKED")
-        c.edit_config(target="running", config=cell_xml("UNLOCKED"))
+        log(f"competing writer '{competitor}' session {c.session_id}: edit-config running -> {CELL}=UNLOCKED")
+        c.edit_config(target="running", config=cell_xml("UNLOCKED", CELL))
     csid = c.session_id
     c.close_session()
     return sid, csid
 
 
 # ---------------------------------------------------------------- evidence
-def ev_readback(m):
-    root = ET.fromstring(m.get_config(source="running", filter=("subtree",
-        f'<managed-element xmlns="{NS}"/>')).data_xml)
-    v = root.find(f".//{{{NS}}}administrativeState")
-    return v.text if v is not None else "LOCKED"
+def ev_readback(m, cell_id: str = CELL) -> str:
+    """Read `NRCellDU[id == cell_id]` via NETCONF `get-config`; returns 'MISSING' or 'PARSE_ERROR' if absent."""
+    try:
+        resp = m.get_config(source="running", filter=("subtree", f'<managed-element xmlns="{NS}"/>'))
+        return scoring.parse_cell_state_xml(resp.data_xml, cell_id=cell_id)
+    except Exception:
+        return "MISSING"
 
 
-def ev_persist_probe(m, persist):
+def ev_persist_probe(m, persist: str):
     """Confirming commit using the SMO's own persist-id (RFC 6241 §8.4)."""
     try:
         m.discard_changes()
@@ -192,106 +260,102 @@ def ev_persist_probe(m, persist):
         return "error", (e.message or str(e)).strip()[:120]
 
 
-def ev_replay(start_iso, wait=4.0):
-    """RFC 5277 replay of RFC 6470 netconf-config-change since start_iso."""
+def ev_replay(start_iso: str, wait: float = 4.0):
+    """
+    RFC 5277 replay of RFC 6470 netconf-config-change since `start_iso`.
+    Preserves full per-event `targets` paths and explicitly records whether `<replayComplete/>` arrived.
+    """
     m = connect("smo")
     events = []
+    replay_complete = False
     try:
         m.create_subscription(stream_name="NETCONF", start_time=start_iso)
     except Exception as e:
         m.close_session()
-        return [], f"subscription failed: {e}"
+        return [], False, f"subscription failed: {e}"
     end = time.time() + wait
-    while time.time() < end:
-        n = m.take_notification(block=True, timeout=1)
-        if n is None:
-            continue
-        x = ET.fromstring(n.notification_xml)
-        if x.find(".//{urn:ietf:params:xml:ns:netmod:notification}replayComplete") is not None:
-            break
-        cc = x.find(f".//{{{NOTIF_NS}}}netconf-config-change")
-        if cc is not None:
-            targets = [t.text for t in cc.findall(f".//{{{NOTIF_NS}}}target")]
-            if not any("managed-element" in (t or "") for t in targets):
+    try:
+        while time.time() < end:
+            n = m.take_notification(block=True, timeout=1)
+            if n is None:
                 continue
-            cb = cc.find(f"{{{NOTIF_NS}}}changed-by")
-            ev = {"type": "config-change", "datastore": (cc.findtext(f"{{{NOTIF_NS}}}datastore") or "running")}
-            if cb is not None and cb.find(f"{{{NOTIF_NS}}}server") is not None:
-                ev["by"] = "server"
-            elif cb is not None:
-                ev.update(by="session", username=cb.findtext(f"{{{NOTIF_NS}}}username"),
-                          session_id=cb.findtext(f"{{{NOTIF_NS}}}session-id"),
-                          source_host=cb.findtext(f"{{{NOTIF_NS}}}source-host"))
-            else:
-                ev["by"] = "absent"
-            events.append(ev)
-        ccm = x.find(f".//{{{NOTIF_NS}}}netconf-confirmed-commit")
-        if ccm is not None:
-            events.append({"type": "confirmed-commit",
-                           "event": ccm.findtext(f"{{{NOTIF_NS}}}confirm-event"),
-                           "username": ccm.findtext(f"{{{NOTIF_NS}}}username")})
-    m.close_session()
-    return events, ""
+            x = ET.fromstring(n.notification_xml)
+            if x.find(f".//{scoring.REPLAY_COMPLETE_TAG}") is not None:
+                replay_complete = True
+                break
+            cc = x.find(f".//{{{NOTIF_NS}}}netconf-config-change")
+            if cc is not None:
+                targets = [(t.text or "").strip() for t in cc.findall(f".//{{{NOTIF_NS}}}target") if (t.text or "").strip()]
+                cb = cc.find(f"{{{NOTIF_NS}}}changed-by")
+                ev = {
+                    "type": "config-change",
+                    "datastore": (cc.findtext(f"{{{NOTIF_NS}}}datastore") or "running"),
+                    "targets": targets,
+                }
+                if cb is not None and cb.find(f"{{{NOTIF_NS}}}server") is not None:
+                    ev["by"] = "server"
+                elif cb is not None:
+                    ev.update(
+                        by="session",
+                        username=cb.findtext(f"{{{NOTIF_NS}}}username"),
+                        session_id=cb.findtext(f"{{{NOTIF_NS}}}session-id"),
+                        source_host=cb.findtext(f"{{{NOTIF_NS}}}source-host"),
+                    )
+                else:
+                    ev["by"] = "absent"
+                events.append(ev)
+            ccm = x.find(f".//{{{NOTIF_NS}}}netconf-confirmed-commit")
+            if ccm is not None:
+                events.append({
+                    "type": "confirmed-commit",
+                    "event": ccm.findtext(f"{{{NOTIF_NS}}}confirm-event"),
+                    "username": ccm.findtext(f"{{{NOTIF_NS}}}username"),
+                })
+    except Exception as e:
+        try:
+            m.close_session()
+        except Exception:
+            pass
+        return events, False, f"subscription interrupted: {e}"
 
-
-# ---------------------------------------------------------------- verdicts
-def verdict_readback(state):
-    return "ABSENT" if state != "UNLOCKED" else "UNKNOWN"
-
-
-def verdict_msgid(reply_received):
-    return "MINE" if reply_received else "UNKNOWN"
-
-
-def verdict_persist(state, probe):
-    if state != "UNLOCKED":
-        return "ABSENT"
-    return "MINE" if probe == "ok" else "NOT_MINE"
-
-
-def verdict_replay(state, events, smo_user, smo_sid, by_session):
-    if state != "UNLOCKED":
-        return "ABSENT"
-    changes = [e for e in events if e["type"] == "config-change" and e.get("datastore") == "running"]
-    if not changes:
-        return "UNKNOWN"
-    last = changes[-1]
-    if last["by"] != "session":
-        return "UNKNOWN"
-    if by_session:
-        return "MINE" if last.get("session_id") == str(smo_sid) else "NOT_MINE"
-    return "MINE" if last.get("username") == smo_user else "NOT_MINE"
-
-
-def verdict_probe_raw(probe):
-    """Persist-id probe used alone, without read-back: 'ok' proves MINE; 'error' rules out
-    a pending commit by this token but cannot separate NOT_MINE (UNLOCKED) from ABSENT (LOCKED)."""
-    return "MINE" if probe == "ok" else "UNKNOWN"
-
-
-def score(v, truth):
-    if v == "UNKNOWN":
-        return "I"
-    return "D" if v == truth else "X"
+    try:
+        m.close_session()
+    except Exception:
+        pass
+    err = "" if replay_complete else "replayComplete not received before timeout"
+    return events, replay_complete, err
 
 
 # ---------------------------------------------------------------- tests
-def run_test(tid, title):
+def run_test(tid: str, title: str, run_id: str, rule_sha: str) -> dict:
     print(f"\n=== {tid}: {title}")
     caption(tid)
     t_start = now_iso()
-    time.sleep(0.3)
+    time.sleep(0.25)
     persist = uuid.uuid4().hex
-    rec = {"test": tid, "title": title, "start": t_start, "persist_id": persist}
+    rec = {
+        "run_id": run_id,
+        "target_stack": TARGET,
+        "capture_rule_file": "DECISION_RULE.md",
+        "capture_rule_sha256": rule_sha,
+        "grading_rule_version": "2.0",
+        "grading_rule_sha256": rule_sha,
+        "test": tid,
+        "title": title,
+        "injected_history": scoring.INJECTED_HISTORIES.get(tid, title),
+        "start": t_start,
+        "persist_id": persist,
+    }
     reply_received = False
     smo_sid, comp_sid = None, None
     extra = {}
 
     if tid == "T0":
-        m = connect("smo"); smo_sid = m.session_id
+        m = connect("smo")
+        smo_sid = m.session_id
         log(f"SMO session {smo_sid}: lock, edit, confirmed commit (persist) — reply received")
         m.lock(target="candidate")
-        m.edit_config(target="candidate", config=cell_xml("UNLOCKED"))
+        m.edit_config(target="candidate", config=cell_xml("UNLOCKED", CELL))
         m.commit(confirmed=True, timeout=CONFIRM_TIMEOUT, persist=persist)
         m.unlock(target="candidate")
         reply_received = True
@@ -306,18 +370,20 @@ def run_test(tid, title):
     elif tid == "T3c":
         smo_sid = history_smo_lost_reply(persist)
         restart_server()
-        c = connect("ops2"); comp_sid = c.session_id
-        log(f"ops2 session {comp_sid}: re-applies UNLOCKED after restart")
+        c = connect("ops2")
+        comp_sid = c.session_id
+        log(f"ops2 session {comp_sid}: re-applies {CELL}=UNLOCKED after restart")
         if TARGET == "clixon":
-            c.edit_config(target="candidate", config=cell_xml("UNLOCKED")); c.commit()
+            c.edit_config(target="candidate", config=cell_xml("UNLOCKED", CELL))
+            c.commit()
         else:
-            c.edit_config(target="running", config=cell_xml("UNLOCKED"))
+            c.edit_config(target="running", config=cell_xml("UNLOCKED", CELL))
         c.close_session()
     elif tid == "T3b":
         smo_sid, comp_sid = history_request_never_sent("ops2")
         restart_server()
     elif tid == "T5":
-        smo_sid, comp_sid = history_request_never_sent("smo")  # shared account
+        smo_sid, comp_sid = history_request_never_sent("smo")
     elif tid == "T6":
         smo_sid = history_smo_lost_reply(persist)
         o = connect("ops2")
@@ -329,68 +395,87 @@ def run_test(tid, title):
             extra["T6_cancel_by_other_principal"] = f"REJECTED: {(e.message or '').strip()[:80]}"
         log(f"  -> {extra['T6_cancel_by_other_principal']}")
         o.close_session()
+    elif tid == "T7":
+        smo_sid = history_smo_lost_reply(persist)
+        c = connect("ops2")
+        comp_sid = c.session_id
+        log(f"ops2 session {comp_sid}: edits unrelated {NOISE_CELL}=UNLOCKED before SMO reconnects")
+        if TARGET == "clixon":
+            c.edit_config(target="candidate", config=cell_xml("UNLOCKED", NOISE_CELL))
+            c.commit()
+        else:
+            c.edit_config(target="running", config=cell_xml("UNLOCKED", NOISE_CELL))
+        c.close_session()
 
-    truth_state = oracle_state()
-    if truth_state != "UNLOCKED":
-        truth = "ABSENT"
-    elif tid in ("T2", "T3b", "T3c", "T5"):
-        truth = "NOT_MINE"
-    else:
-        truth = "MINE"
-    rec.update(smo_session=smo_sid, competitor_session=comp_sid, truth_state=truth_state, truth=truth)
+    truth_state = oracle_state(CELL)
+    truth = scoring.derive_ground_truth(tid, truth_state)
+    rec.update(smo_session=smo_sid, competitor_session=comp_sid, truth_state=truth_state, truth=truth, reply_received=reply_received)
 
     # SMO reconnects and gathers evidence
     m = connect("smo")
     rec["smo_reconnect_session"] = m.session_id
     log(f"SMO reconnects as session {m.session_id}; collecting evidence")
-    t0 = time.perf_counter(); state = ev_readback(m); t_rb = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    state = ev_readback(m, CELL)
+    t_rb = time.perf_counter() - t0
+
     t0 = time.perf_counter()
     probe, probe_err = ev_persist_probe(m, persist)
     t_pp = time.perf_counter() - t0
     m.close_session()
-    t0 = time.perf_counter(); events, rerr = ev_replay(t_start); t_rp = time.perf_counter() - t0
-    rec["timing_ms"] = {"readback": round(t_rb * 1000, 1), "persist_probe": round(t_pp * 1000, 1),
-                        "replay_total": round(t_rp * 1000, 1)}
 
-    rec.update(readback=state, persist_probe=probe, persist_probe_err=probe_err,
-               replay_events=events, replay_error=rerr, **extra)
-    sid_reuse = any(e.get("session_id") == str(rec["smo_reconnect_session"]) and e.get("session_id") != str(smo_sid)
-                    for e in events if e["type"] == "config-change")
+    t0 = time.perf_counter()
+    events, replay_complete, rerr = ev_replay(t_start)
+    t_rp = time.perf_counter() - t0
+
+    rec["timing_ms"] = {
+        "readback": round(t_rb * 1000, 1),
+        "persist_probe": round(t_pp * 1000, 1),
+        "replay_total": round(t_rp * 1000, 1),
+    }
+    rec.update(
+        readback=state,
+        persist_probe=probe,
+        persist_probe_observed=True,
+        persist_probe_err=probe_err,
+        replay_complete=replay_complete,
+        replay_events=events,
+        replay_error=rerr,
+        **extra,
+    )
+    sid_reuse = any(
+        e.get("session_id") == str(rec["smo_reconnect_session"])
+        and e.get("session_id") != str(smo_sid)
+        for e in events
+        if e.get("type") == "config-change"
+    )
     rec["session_id_collision_in_replay"] = sid_reuse
 
-    v = {
-        "M1 read-back": verdict_readback(state),
-        "M2 message-id/reply": verdict_msgid(reply_received),
-        "M4a RFC6470 replay (username)": verdict_replay(state, events, "smo", smo_sid, by_session=False),
-        "M4b RFC6470 replay (session-id)": verdict_replay(state, events, "smo", smo_sid, by_session=True),
-        "M5a persist-id probe alone": verdict_probe_raw(probe),
-        "M5b persist-id probe + read-back": verdict_persist(state, probe),
-    }
-    rec["verdicts"] = v
-    rec["scores"] = {k: score(x, truth) for k, x in v.items()}
-    log(f"truth={truth} (oracle running={truth_state}); read-back={state}; persist-probe={probe} {probe_err}")
+    rec = scoring.evaluate_record(rec, cell_id=CELL)
+    log(f"truth={rec['truth']} (oracle={truth_state}); read-back={state}; persist-probe={probe} {probe_err}; replay_complete={replay_complete}")
     for e in events:
         log(f"  replay: {e}")
-    for k in v:
-        log(f"  {k:34s} verdict={v[k]:9s} score={rec['scores'][k]}")
+    for k, v_val in rec["verdicts"].items():
+        log(f"  {k:34s} verdict={v_val:18s} score={rec['scores'][k]}")
     reset([persist])
     return rec
 
 
 CAPTIONS = {
-    "T0": "Control. The SMO's reply arrives, so every mechanism should know the change is the SMO's.",
+    "T0": "Control. The SMO's reply arrives, and every probe is genuinely measured on the wire.",
     "T1": "History 1. The SMO's change is applied, then its reply is lost.",
-    "T2": "History 2. The SMO's request never arrives; another authorized writer makes the SAME change. Watch read-back: identical to T1.",
+    "T2": "History 2. The SMO's request never arrives; another authorized writer makes the SAME change.",
     "T3a": "History 1, then the managed node restarts before the SMO can collect evidence.",
     "T3b": "History 2, then the node restarts.",
-    "T3c": "History 1, the restart rolls the change back, then the other writer re-applies it. Watch the persist-id probe.",
-    "T5": "History 2, but both writers share one account. Watch username-based identification.",
+    "T3c": "History 1, the restart rolls the change back, then the other writer re-applies it.",
+    "T5": "History 2, but both writers share one account.",
     "T6": "History 1, then a different principal cancels the SMO's pending commit using the SMO's persist-id.",
+    "T7": "History 1 on cell-1, then ops2 modifies unrelated cell-2 before SMO reconnects.",
 }
 PAUSE = 0.0
 
 
-def caption(tid):
+def caption(tid: str) -> None:
     if tid in CAPTIONS and PAUSE:
         bar = "-" * 78
         print(f"\n{bar}\n  {CAPTIONS[tid]}\n{bar}", flush=True)
@@ -408,41 +493,42 @@ TESTS = [
     ("T6", "H1, then another principal (ops2) cancels using SMO's persist-id"),
 ]
 
+OPTIONAL_TESTS = [
+    ("T7", "H1 on cell-1, then ops2 unlocks unrelated cell-2 before SMO reconnects"),
+]
 
-def main():
+
+def main() -> None:
+    all_defs = TESTS + OPTIONAL_TESTS
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tests", default=",".join(t for t, _ in TESTS))
-    ap.add_argument("--narrate", type=float, default=0.0, metavar="SECONDS",
-                    help="print a plain-language caption before each test and pause this many seconds")
+    ap.add_argument("--tests", default=",".join(t for t, _ in TESTS), help="Comma-separated test IDs (add T7 for multi-cell)")
+    ap.add_argument("--narrate", type=float, default=0.0, metavar="SECONDS")
+    ap.add_argument("--run-id", default="", help="Optional invocation UUID verified by repeat.py")
+    ap.add_argument("--out-dir", default="", help="Optional output directory override")
     a = ap.parse_args()
+
     global PAUSE
     PAUSE = a.narrate
-    want = a.tests.split(",")
-    rule = open(os.path.join(HERE, "DECISION_RULE.md"), "rb").read()
-    print("Decision rule frozen before run, sha256 =", hashlib.sha256(rule).hexdigest())
-    print(f"Implementation under test: {TARGET}")
-    os.makedirs(OUT, exist_ok=True)
+    run_id = a.run_id or uuid.uuid4().hex
+    out_dir = a.out_dir or default_out_dir(TARGET)
+    want = [x.strip() for x in a.tests.split(",") if x.strip()]
+
+    rule_sha = scoring.file_sha256(os.path.join(HERE, "DECISION_RULE.md"))
+    print("Decision rule v2.0 sha256 =", rule_sha)
+    print(f"Implementation under test: {TARGET} (run_id={run_id})")
+    os.makedirs(out_dir, exist_ok=True)
     if not wait_port():
         sys.exit("NETCONF server not reachable")
     reset()
-    recs = [run_test(t, title) for t, title in TESTS if t in want]
-    json.dump(recs, open(os.path.join(OUT, "evidence.json"), "w"), indent=2)
-    mechs = list(recs[0]["scores"].keys())
-    with open(os.path.join(OUT, "scores.csv"), "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["test", "truth"] + mechs)
-        for r in recs:
-            w.writerow([r["test"], r["truth"]] + [f'{r["verdicts"][k]}/{r["scores"][k]}' for k in mechs])
-    md = ["| Test | Truth | " + " | ".join(mechs) + " |", "|---|---|" + "---|" * len(mechs)]
-    for r in recs:
-        md.append(f'| {r["test"]} | {r["truth"]} | ' + " | ".join(f'{r["scores"][k]} ({r["verdicts"][k]})' for k in mechs) + " |")
-    md.append("| T4 | service objective | NOT DEMONSTRATED: needs RAN + PM; part of the RRSA ask |" + " |" * (len(mechs) - 1))
-    open(os.path.join(OUT, "scores.md"), "w").write("\n".join(md) + "\n")
-    print("\n" + "\n".join(md))
-    print("\nD = discriminated, I = indeterminate, X = misattributed. Single implementation: no standards claim (rule 4).")
-    import agent
+    recs = [run_test(t, title, run_id, rule_sha) for t, title in all_defs if t in want]
+    with open(os.path.join(out_dir, "evidence.json"), "w") as f:
+        json.dump(recs, f, indent=2)
+        f.write("\n")
+    _, md_path = scoring.write_score_artifacts(out_dir, recs)
+    print("\n" + open(md_path).read())
     am = agent.render(recs)
-    open(os.path.join(OUT, "agent_ledger.md"), "w").write(am + "\n")
+    with open(os.path.join(out_dir, "agent_ledger.md"), "w") as f:
+        f.write(am + "\n")
     print("\n" + am)
 
 

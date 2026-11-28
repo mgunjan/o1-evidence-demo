@@ -1,38 +1,101 @@
 #!/usr/bin/env python3
-"""repeat.py - run the full pack N times and summarise stability and evidence-retrieval latency.
-Usage: python3 repeat.py N   (writes results/repeat_summary.md and results/repeat_runs.json)"""
-import json, os, statistics, subprocess, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "results")
-n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
-runs = []
-for i in range(n):
-    print(f"--- run {i+1}/{n}", flush=True)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "o1demo.py")], capture_output=True, text=True)
-    if r.returncode != 0:
-        print(r.stdout[-2000:], r.stderr[-2000:]); sys.exit("run failed")
-    runs.append(json.load(open(os.path.join(OUT, "evidence.json"))))
-json.dump(runs, open(os.path.join(OUT, "repeat_runs.json"), "w"), indent=1)
-tests = [r["test"] for r in runs[0]]; mechs = list(runs[0][0]["scores"].keys())
-lines = [f"# Repeated runs: {n} full runs of the test pack", "",
-         "## Stability: identical score in every run?", "", "| Test | " + " | ".join(mechs) + " |", "|---|" + "---|" * len(mechs)]
-stable_all = True
-for ti, t in enumerate(tests):
-    cells = []
-    for m in mechs:
-        vals = {run[ti]["scores"][m] for run in runs}
-        if len(vals) == 1: cells.append(f"{vals.pop()} ({n}/{n})")
-        else: stable_all = False; cells.append("VARIES: " + ",".join(sorted(vals)))
-    lines.append(f"| {t} | " + " | ".join(cells) + " |")
-lines += ["", f"All scores identical across runs: **{stable_all}**", "",
-          "## Evidence-retrieval latency (ms), lost-reply cases, all runs pooled", "",
-          "| Mechanism | median | p90 | min | max | samples |", "|---|---|---|---|---|---|"]
-for k, label in [("readback", "Read-back (get-config)"), ("persist_probe", "Persist-id probe (discard-changes + commit)"), ("replay_total", "RFC 5277 replay session (subscribe to replayComplete, incl. session setup)")]:
-    xs = sorted(run[ti]["timing_ms"][k] for run in runs for ti, t in enumerate(tests) if t != "T0")
-    p90 = xs[min(len(xs)-1, int(0.9*len(xs)))]
-    lines.append(f"| {label} | {statistics.median(xs):.1f} | {p90:.1f} | {xs[0]:.1f} | {xs[-1]:.1f} | {len(xs)} |")
-# session-id behaviour across restart
-coll = sum(1 for run in runs for r in run if r.get("session_id_collision_in_replay"))
-lines += ["", f"Session-id collisions observed in replay after restart: {coll}", "",
-          "Single implementation (netopeer2/sysrepo); local loopback; timings are indicative only."]
-open(os.path.join(OUT, "repeat_summary.md"), "w").write("\n".join(lines) + "\n")
-print("\n".join(lines))
+"""
+repeat.py - Run the full benchmark pack N times against a selected target and
+summarize score stability, evidence-retrieval latency, and session-ID collisions.
+
+Verifies per-invocation `run_id` and `target_stack` before aggregating so stale
+evidence files or failed runs can never contaminate the summary (Closes #5).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import uuid
+from typing import Callable, List, Optional
+
+import recompute_tables
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def target_results_dir(base_results_dir: str, target: str) -> str:
+    return base_results_dir if target == "netopeer2" else os.path.join(base_results_dir, target)
+
+
+def execute_repeats(
+    n: int,
+    target: str,
+    base_results_dir: str,
+    runner: Optional[Callable[[str, str, str], int]] = None,
+) -> List[List[dict]]:
+    out_dir = target_results_dir(base_results_dir, target)
+    os.makedirs(out_dir, exist_ok=True)
+    ev_path = os.path.join(out_dir, "evidence.json")
+
+    runs: List[List[dict]] = []
+    for i in range(n):
+        run_id = uuid.uuid4().hex
+        print(f"--- run {i + 1}/{n} (target={target}, run_id={run_id})", flush=True)
+        if runner is not None:
+            rc = runner(target, out_dir, run_id)
+        else:
+            env = dict(os.environ, TARGET=target)
+            r = subprocess.run(
+                [sys.executable, os.path.join(HERE, "o1demo.py"), "--run-id", run_id, "--out-dir", out_dir],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            rc = r.returncode
+            if rc != 0:
+                raise RuntimeError(f"o1demo.py failed on run {i + 1}/{n} (rc={rc}):\n{r.stdout[-1200:]}\n{r.stderr[-1200:]}")
+
+        if rc != 0:
+            raise RuntimeError(f"Runner returned non-zero exit code {rc} on run {i + 1}/{n}")
+        if not os.path.exists(ev_path):
+            raise RuntimeError(f"Expected evidence file missing after run {i + 1}/{n}: {ev_path}")
+
+        recs = json.load(open(ev_path))
+        if not recs:
+            raise RuntimeError(f"Empty evidence list in {ev_path}")
+        for rec in recs:
+            if rec.get("run_id") != run_id:
+                raise RuntimeError(
+                    f"Stale evidence detected in {ev_path}: expected run_id={run_id}, found {rec.get('run_id')}"
+                )
+            if rec.get("target_stack") != target:
+                raise RuntimeError(
+                    f"Target mismatch in {ev_path}: expected target_stack={target}, found {rec.get('target_stack')}"
+                )
+        runs.append(recs)
+
+    with open(os.path.join(out_dir, "repeat_runs.json"), "w") as f:
+        json.dump(runs, f, indent=1)
+        f.write("\n")
+    summary_md = recompute_tables.build_repeat_summary(runs).replace(
+        "Single implementation (netopeer2/sysrepo);",
+        f"Target under test: `{target}`;",
+    )
+    with open(os.path.join(out_dir, "repeat_summary.md"), "w") as f:
+        f.write(summary_md)
+    return runs
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("n", nargs="?", type=int, default=5, help="Number of full repetitions")
+    ap.add_argument("--target", default=os.environ.get("TARGET", "netopeer2"), choices=("netopeer2", "clixon", "rust"))
+    ap.add_argument("--results-dir", default=os.path.join(HERE, "results"))
+    args = ap.parse_args()
+
+    execute_repeats(args.n, args.target, args.results_dir)
+    out_dir = target_results_dir(args.results_dir, args.target)
+    print(open(os.path.join(out_dir, "repeat_summary.md")).read())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

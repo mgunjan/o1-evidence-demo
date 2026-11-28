@@ -15,7 +15,7 @@
       "replay_total": 434.2
     },
     "readback": "UNLOCKED",
-    "persist_probe": "ok",
+    "persist_probe": "unmeasured",
     "persist_probe_err": "",
     "replay_events": [],
     "replay_error": "subscription failed: Unrecognized RPC (wrong namespace?)",
@@ -25,17 +25,34 @@
       "M2 message-id/reply": "MINE",
       "M4a RFC6470 replay (username)": "UNKNOWN",
       "M4b RFC6470 replay (session-id)": "UNKNOWN",
-      "M5a persist-id probe alone": "UNKNOWN",
-      "M5b persist-id probe + read-back": "UNKNOWN"
+      "M5a persist-id probe alone": "UNMEASURED",
+      "M5b persist-id probe + read-back": "UNMEASURED"
     },
     "scores": {
       "M1 read-back": "I",
       "M2 message-id/reply": "D",
       "M4a RFC6470 replay (username)": "I",
       "M4b RFC6470 replay (session-id)": "I",
-      "M5a persist-id probe alone": "I",
-      "M5b persist-id probe + read-back": "I"
-    }
+      "M5a persist-id probe alone": "N/A",
+      "M5b persist-id probe + read-back": "N/A"
+    },
+    "injected_history": "Control: SMO locks candidate, sets cell-1=UNLOCKED, issues confirmed commit (persist), and receives <ok/>.",
+    "reply_received": true,
+    "persist_probe_observed": false,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": true,
+      "persist_probe": "unmeasured",
+      "persist_probe_observed": false,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   },
   {
     "test": "T1",
@@ -73,7 +90,24 @@
       "M4b RFC6470 replay (session-id)": "I",
       "M5a persist-id probe alone": "D",
       "M5b persist-id probe + read-back": "D"
-    }
+    },
+    "injected_history": "H1 (lost reply): SMO confirmed commit (persist) unlocks cell-1 on server; reply discarded and session dropped.",
+    "reply_received": false,
+    "persist_probe_observed": true,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   },
   {
     "test": "T2",
@@ -111,7 +145,24 @@
       "M4b RFC6470 replay (session-id)": "I",
       "M5a persist-id probe alone": "X",
       "M5b persist-id probe + read-back": "X"
-    }
+    },
+    "injected_history": "H2 (competing writer): SMO session drops before sending edit; ops2 unlocks cell-1.",
+    "reply_received": false,
+    "persist_probe_observed": true,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   },
   {
     "test": "T3a",
@@ -149,7 +200,24 @@
       "M4b RFC6470 replay (session-id)": "D",
       "M5a persist-id probe alone": "X",
       "M5b persist-id probe + read-back": "D"
-    }
+    },
+    "injected_history": "H1 + restart: SMO confirmed commit unlocks cell-1 (reply lost), then server process restarts and rolls back.",
+    "reply_received": false,
+    "persist_probe_observed": true,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "LOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   },
   {
     "test": "T3b",
@@ -187,7 +255,24 @@
       "M4b RFC6470 replay (session-id)": "I",
       "M5a persist-id probe alone": "X",
       "M5b persist-id probe + read-back": "X"
-    }
+    },
+    "injected_history": "H2 + restart: SMO request never sent, ops2 unlocks cell-1, then server process restarts.",
+    "reply_received": false,
+    "persist_probe_observed": true,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   },
   {
     "test": "T3c",
@@ -225,7 +310,24 @@
       "M4b RFC6470 replay (session-id)": "I",
       "M5a persist-id probe alone": "X",
       "M5b persist-id probe + read-back": "X"
-    }
+    },
+    "injected_history": "H1 + restart rollback + ops2: SMO confirmed commit rolls back on restart, then ops2 unlocks cell-1.",
+    "reply_received": false,
+    "persist_probe_observed": true,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   },
   {
     "test": "T5",
@@ -263,7 +365,24 @@
       "M4b RFC6470 replay (session-id)": "I",
       "M5a persist-id probe alone": "X",
       "M5b persist-id probe + read-back": "X"
-    }
+    },
+    "injected_history": "H2 with shared account: SMO request never sent; second writer using username 'smo' unlocks cell-1.",
+    "reply_received": false,
+    "persist_probe_observed": true,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "UNLOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   },
   {
     "test": "T6",
@@ -302,6 +421,23 @@
       "M4b RFC6470 replay (session-id)": "D",
       "M5a persist-id probe alone": "X",
       "M5b persist-id probe + read-back": "D"
-    }
+    },
+    "injected_history": "H1 + cross-principal cancel: SMO confirmed commit unlocks cell-1 (reply lost), then ops2 cancels with SMO's persist-id.",
+    "reply_received": false,
+    "persist_probe_observed": true,
+    "replay_complete": false,
+    "smo_evidence": {
+      "readback": "LOCKED",
+      "reply_received": false,
+      "persist_probe": "ok",
+      "persist_probe_observed": true,
+      "replay_complete": false,
+      "replay_event_count": 0
+    },
+    "target_stack": "clixon",
+    "capture_rule_file": "DECISION_RULE_v1.md",
+    "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+    "grading_rule_version": "2.0",
+    "grading_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297"
   }
 ]

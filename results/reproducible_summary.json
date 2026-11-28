@@ -1,0 +1,484 @@
+{
+  "grading_rule_version": "2.0",
+  "decision_rule_v2_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+  "decision_rule_v1_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+  "stacks": {
+    "netopeer2": {
+      "description": "netopeer2 f196f34 / sysrepo 64d9a3a (archived Docker run)",
+      "capture_rule_file": "DECISION_RULE_v1.md",
+      "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+      "scenario_count_total": 8,
+      "scenario_ids_lost_reply": [
+        "T1",
+        "T2",
+        "T3a",
+        "T3b",
+        "T3c",
+        "T5",
+        "T6"
+      ],
+      "lost_reply_mechanism_counts": {
+        "M1 read-back": {
+          "D": 2,
+          "P": 0,
+          "I": 5,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M2 message-id/reply": {
+          "D": 0,
+          "P": 0,
+          "I": 7,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M4a RFC6470 replay (username)": {
+          "D": 6,
+          "P": 0,
+          "I": 0,
+          "X": 1,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M4b RFC6470 replay (session-id)": {
+          "D": 7,
+          "P": 0,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M5a persist-id probe alone": {
+          "D": 1,
+          "P": 4,
+          "I": 0,
+          "X": 2,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M5b persist-id probe + read-back": {
+          "D": 6,
+          "P": 0,
+          "I": 0,
+          "X": 1,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        }
+      },
+      "all_scenario_mechanism_counts": {
+        "M1 read-back": {
+          "D": 2,
+          "P": 0,
+          "I": 6,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M2 message-id/reply": {
+          "D": 1,
+          "P": 0,
+          "I": 7,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M4a RFC6470 replay (username)": {
+          "D": 7,
+          "P": 0,
+          "I": 0,
+          "X": 1,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M4b RFC6470 replay (session-id)": {
+          "D": 8,
+          "P": 0,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M5a persist-id probe alone": {
+          "D": 1,
+          "P": 4,
+          "I": 0,
+          "X": 2,
+          "U": 0,
+          "N_A": 1,
+          "N": 7
+        },
+        "M5b persist-id probe + read-back": {
+          "D": 6,
+          "P": 0,
+          "I": 0,
+          "X": 1,
+          "U": 0,
+          "N_A": 1,
+          "N": 7
+        }
+      },
+      "agent_scorable_n": 7,
+      "agent_unscorable_n": 0,
+      "agent_summary": {
+        "S1 read-back only": {
+          "correct": 3,
+          "wrong_credit": 4,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S2 replay by session-id": {
+          "correct": 7,
+          "wrong_credit": 0,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S3 persist-id + read-back": {
+          "correct": 6,
+          "wrong_credit": 1,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S4 replay AND persist-id must agree, else escalate": {
+          "correct": 6,
+          "wrong_credit": 0,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 1
+        }
+      }
+    },
+    "clixon": {
+      "description": "Clixon 3dba587 / cligen d0f96b3 (archived SSH run)",
+      "capture_rule_file": "DECISION_RULE_v1.md",
+      "capture_rule_sha256": "5164b8e34d4169b063d16419743a09437e955bbe9d0b8b4b14f4ece99e83b8da",
+      "scenario_count_total": 8,
+      "scenario_ids_lost_reply": [
+        "T1",
+        "T2",
+        "T3a",
+        "T3b",
+        "T3c",
+        "T5",
+        "T6"
+      ],
+      "lost_reply_mechanism_counts": {
+        "M1 read-back": {
+          "D": 2,
+          "P": 0,
+          "I": 5,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M2 message-id/reply": {
+          "D": 0,
+          "P": 0,
+          "I": 7,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M4a RFC6470 replay (username)": {
+          "D": 2,
+          "P": 0,
+          "I": 5,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M4b RFC6470 replay (session-id)": {
+          "D": 2,
+          "P": 0,
+          "I": 5,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M5a persist-id probe alone": {
+          "D": 1,
+          "P": 0,
+          "I": 0,
+          "X": 6,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M5b persist-id probe + read-back": {
+          "D": 3,
+          "P": 0,
+          "I": 0,
+          "X": 4,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        }
+      },
+      "all_scenario_mechanism_counts": {
+        "M1 read-back": {
+          "D": 2,
+          "P": 0,
+          "I": 6,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M2 message-id/reply": {
+          "D": 1,
+          "P": 0,
+          "I": 7,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M4a RFC6470 replay (username)": {
+          "D": 2,
+          "P": 0,
+          "I": 6,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M4b RFC6470 replay (session-id)": {
+          "D": 2,
+          "P": 0,
+          "I": 6,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M5a persist-id probe alone": {
+          "D": 1,
+          "P": 0,
+          "I": 0,
+          "X": 6,
+          "U": 0,
+          "N_A": 1,
+          "N": 7
+        },
+        "M5b persist-id probe + read-back": {
+          "D": 3,
+          "P": 0,
+          "I": 0,
+          "X": 4,
+          "U": 0,
+          "N_A": 1,
+          "N": 7
+        }
+      },
+      "agent_scorable_n": 7,
+      "agent_unscorable_n": 0,
+      "agent_summary": {
+        "S1 read-back only": {
+          "correct": 3,
+          "wrong_credit": 4,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S2 replay by session-id": {
+          "correct": 3,
+          "wrong_credit": 4,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S3 persist-id + read-back": {
+          "correct": 3,
+          "wrong_credit": 4,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S4 replay AND persist-id must agree, else escalate": {
+          "correct": 2,
+          "wrong_credit": 0,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 5
+        }
+      }
+    },
+    "rust": {
+      "description": "o1-netconfd-rs (native loopback SSH2 run)",
+      "capture_rule_file": "DECISION_RULE.md",
+      "capture_rule_sha256": "3e13b4f4c836f738555d86263e39a0c8e5050475a14ed7380d5200ff791e3297",
+      "scenario_count_total": 8,
+      "scenario_ids_lost_reply": [
+        "T1",
+        "T2",
+        "T3a",
+        "T3b",
+        "T3c",
+        "T5",
+        "T6"
+      ],
+      "lost_reply_mechanism_counts": {
+        "M1 read-back": {
+          "D": 2,
+          "P": 0,
+          "I": 5,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M2 message-id/reply": {
+          "D": 0,
+          "P": 0,
+          "I": 7,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M4a RFC6470 replay (username)": {
+          "D": 6,
+          "P": 0,
+          "I": 0,
+          "X": 1,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M4b RFC6470 replay (session-id)": {
+          "D": 7,
+          "P": 0,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M5a persist-id probe alone": {
+          "D": 1,
+          "P": 6,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        },
+        "M5b persist-id probe + read-back": {
+          "D": 7,
+          "P": 0,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 7
+        }
+      },
+      "all_scenario_mechanism_counts": {
+        "M1 read-back": {
+          "D": 2,
+          "P": 0,
+          "I": 6,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M2 message-id/reply": {
+          "D": 1,
+          "P": 0,
+          "I": 7,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M4a RFC6470 replay (username)": {
+          "D": 7,
+          "P": 0,
+          "I": 0,
+          "X": 1,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M4b RFC6470 replay (session-id)": {
+          "D": 8,
+          "P": 0,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M5a persist-id probe alone": {
+          "D": 2,
+          "P": 6,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        },
+        "M5b persist-id probe + read-back": {
+          "D": 8,
+          "P": 0,
+          "I": 0,
+          "X": 0,
+          "U": 0,
+          "N_A": 0,
+          "N": 8
+        }
+      },
+      "agent_scorable_n": 7,
+      "agent_unscorable_n": 0,
+      "agent_summary": {
+        "S1 read-back only": {
+          "correct": 3,
+          "wrong_credit": 4,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S2 replay by session-id": {
+          "correct": 7,
+          "wrong_credit": 0,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S3 persist-id + read-back": {
+          "correct": 7,
+          "wrong_credit": 0,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        },
+        "S4 replay AND persist-id must agree, else escalate": {
+          "correct": 7,
+          "wrong_credit": 0,
+          "missed_conflict": 0,
+          "missed_retry": 0,
+          "escalated": 0
+        }
+      }
+    }
+  }
+}

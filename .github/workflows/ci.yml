@@ -1,0 +1,20 @@
+name: Reproducible Scoring, Evidence & Simulation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  fixture-and-table-checks:
+    name: Fixture tests & derived-table parity (no live server required)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run schema, 5-outcome grading, replay-correlation, and drift tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Verify committed tables match archived evidence JSONs
+        run: python3 recompute_tables.py --check

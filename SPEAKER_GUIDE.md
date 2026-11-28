@@ -1,6 +1,6 @@
 # Presenter Playbook & Stage Cue Sheet — IEEE RRSA Summit (Day 2 Closing Anchor)
 
-- **Title:** *From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN*
+- **Title:** *From State Management to Causal Provenance: Verifying AI Agent Actions over O1, from O-RAN to AI-RAN*
 - **Speaker:** Milind Gunjan, Independent Researcher *(Verify podium/agenda reads **Independent Researcher**, not Amazon)*
 - **Slot:** Day 2 — Wednesday, December 2, 2026 · **5:00 PM Standalone Closing-Anchor Slot** (`5:00–5:20 PM` 20-min track **or** `5:00–5:30 PM` 30-min track)
 - **Role in the Room:** Closing technical talk of Day 2. Lead directly with the architectural shift from state-centric O-RAN supervision to causal write provenance for AI-RAN, run live crash-recovery code on stage, and deliver a concrete Release-20 → Release-21 standardization action plan.
@@ -71,8 +71,8 @@
 
 ## 3. Live Mac Terminal Demo Cue Sheet
 
-- **Track B (30-Min Slot — Full 8-Test Run, ~62s):** `./run_rust_demo.sh --narrate 3`
-- **Track A (20-Min Slot — 4-Test Cut, ~30s):** `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3` *(re-run `./run_rust_demo.sh` afterward to restore full 8-row `results/rust/` files).*
+- **Track A (20-Min Slot — <90s Side-by-Side Live Demo):** `.venv/bin/python demo_two_histories.py` *(shows `H1` vs `H2` side-by-side: identical `UNLOCKED` read-back, and the exact recovered `RFC 6470` / `persist-id` record that flips `MINE -> CREDIT` to `NOT_MINE -> ALERT`)*
+- **Track B (30-Min Slot — Full Isolated Suite, ~40s):** `./run_rust_demo.sh --narrate 3` *(pinned against `o1-netconfd-rs` `31760cf`)*
 
 | Screen Moment | Point At | Spoken Cue |
 | :--- | :--- | :--- |
@@ -85,9 +85,9 @@
 
 ---
 
-## 4. Closing Call-to-Action (Final 30 Seconds)
+## 4. Closing Call-to-Action (Final 30 Seconds — One Concrete Question for the Room)
 
-> "3GPP Release 20 is in its 6G study window *right now*—across SA5 `TR 32.801-01`, SA2 `TR 23.801-01`, and SA3 `TR 33.801-01`—before Release 21 normative schemas harden in 2027. The proposal to IEEE RRSA is concrete: run this eight-case observational-equivalence suite and pre-registered decision rule across at least two commercial O-RAN O1 stacks with operator participation, add live-RAN `T4` PM verification, and send multi-vendor evidence to O-RAN WG10, 3GPP SA5, and IETF NMOP. All three repositories—`autonomous-ran-assurance`, `o1-evidence-demo`, and `o1-netconfd-rs`—are open source today; let's test before we standardize. Thank you."
+> "O1 V11 already requires preserving provisioning results across a reset (`REQ-GNC-FUN-8`). The open question for AI-RAN is retrieval and correlation after reconnect—right now, during the 3GPP Release 20 study window before Release 21 schemas harden in 2027. So I want to leave this room with one actionable request: **Will two independent O-RAN O1 implementers run these same lost-reply and process-restart cases under the version-pinned decision rule, and show what evidence their SMO can recover after reconnect?** If both attribute the write cleanly, RRSA has empirical deployment guidance; if they diverge, RRSA has reproducible multi-vendor input for O-RAN WG10, 3GPP SA5, and IETF NETCONF. Everything is open source and one command to verify—thank you."
 
 ---
 

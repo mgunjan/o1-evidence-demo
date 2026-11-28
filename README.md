@@ -1,6 +1,6 @@
-# From State Management to Causal Provenance: Open Benchmarks and a Crash-Safe Rust Architecture for Autonomous O-RAN and AI-RAN
+# From State Management to Causal Provenance: Verifying AI Agent Actions over O1, from O-RAN to AI-RAN
 
-Demo, multi-server benchmark, and reference architecture links for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026), part of the 3-pillar [**Autonomous RAN Assurance**](https://github.com/mgunjan/autonomous-ran-assurance) research program (Zero-Trust Agent Identity · O1 Causal Write Provenance · IEEE CQR Cross-Layer Service Assurance).
+Fault test pack, version-pinned decision rule, and multi-implementation results for the IEEE Open RAN and Future Networks RRSA talk (2 December 2026), part of the 3-pillar [**Autonomous RAN Assurance**](https://github.com/mgunjan/autonomous-ran-assurance) research program (`AuthZ` Scoped Identity · `Q2` O1 Change Provenance · `Q3` IEEE CQR Cross-Layer Service Verification).
 
 This test pack checks whether standardized NETCONF mechanisms let an SMO (or any autonomous manager) answer one question after a lost reply: **"Is my change in effect, and did my own operation cause it?"** It does this by constructing two histories that end in the same managed state.
 
@@ -19,8 +19,10 @@ This test pack checks whether standardized NETCONF mechanisms let an SMO (or any
 ./run_demo.sh --tests T1,T2,T3c   # run selected tests only
 ./run_demo.sh --narrate 4          # live-demo mode: plain-language caption + 4 s pause before each test
 
-./run_rust_demo.sh       # Zero-Docker native run against o1-netconfd-rs (https://github.com/mgunjan/o1-netconfd-rs)
-./run_rust_demo.sh --narrate 4
+./run_rust_demo.sh                 # Isolated zero-Docker run against o1-netconfd-rs (commit 31760cf)
+python3 demo_two_histories.py      # <90s side-by-side live stage demo (H1 vs. H2 recovered records)
+python3 recompute_tables.py --check # Regenerate & verify all tables from archived JSON records
+python3 -m unittest discover -s tests -v
 ```
 
 Run the full pack (no `--tests`) when you need the headline numbers. A subset run rewrites `results/` with only those tests, and the agent ledger then covers only them.
@@ -71,17 +73,17 @@ The 3GPP `notifyMOIChanges` notification is not tested, because netopeer2 does n
 
 | Test | Truth | M1 read-back | M2 reply | M4a replay (username) | M4b replay (session-id) | M5a persist-id alone | M5b persist-id + read-back |
 |---|---|---|---|---|---|---|---|
-| T0 | MINE | I | D | D | D | I | I |
+| T0 | MINE | I | D | D | D | N/A | N/A |
 | T1 | MINE | I | I | D | D | D | D |
-| T2 | NOT_MINE | I | I | D | D | I | D |
+| T2 | NOT_MINE | I | I | D | D | P | D |
 | T3a | ABSENT | D | I | D | D | **X** | D |
-| T3b | NOT_MINE | I | I | D | D | I | D |
+| T3b | NOT_MINE | I | I | D | D | P | D |
 | T3c | NOT_MINE | I | I | D | D | **X** | **X** |
-| T5 | NOT_MINE | I | I | **X** | D | I | D |
-| T6 | ABSENT | D | I | D | D | I | D |
+| T5 | NOT_MINE | I | I | **X** | D | P | D |
+| T6 | ABSENT | D | I | D | D | P | D |
 | T4 | service objective | not demonstrated | | | | | |
 
-D = discriminated, I = indeterminate, X = misattributed. *(Under strict 4-verdict scoring, `M5a` without read-back yields `I` whenever a probe is rejected because it cannot separate `NOT_MINE` from `ABSENT`; in the frozen C-baseline runs `T0` skipped the post-loss `persist-id` probe (`I`), whereas the updated `o1demo.py` executes it on all runs. Headline comparisons are strictly over the 7 lost-reply fault scenarios `T1–T6`.)*
+D = exact attribution, P = partial ownership (`NOT_MINE_OR_ABSENT` without state read-back), I = indeterminate, X = misattributed, U = unscorable (`0` across all archived runs), N/A = unmeasured control probe (`T0` in archived `v1.0` C captures; `v2.0` `o1demo.py` executes wire probes on `T0` as well and adds `T7` multi-cell noise). Headline comparisons are strictly over the 7 lost-reply fault scenarios (`T1–T6`), verified automatically via `python3 recompute_tables.py --check`.
 
 ## Observations
 
@@ -145,16 +147,16 @@ The same pack was run against **Clixon** (`clicon/clixon` 3dba587, `cligen` d0f9
 | Agent, read-back only | 3/7, 4 wrong credits | 3/7, 4 wrong credits |
 | Agent, both mechanisms must agree | 6/7, 0 wrong, 1 escalation | 2/7, 0 wrong, 5 escalations |
 
-What happens on a direct probe with a persist-id that was never issued: netopeer2 returns `invalid-value` ("Commit does not match pending confirmed commit"); Clixon returns `<ok/>`. RFC 6241 states the `invalid-value` rule for `<cancel-commit>` (§8.4.4.1) but not for `<commit>` (§8.4.5.1), so both behaviours can be read as conformant.
+What happens on a direct probe with a `persist-id` that was never issued when **no confirmed commit is pending** (`T2`, `T3b`, `T5`): `netopeer2` returns `invalid-value` ("Commit does not match pending confirmed commit"); `Clixon` returns `<ok/>`. While `RFC 6241` §8.4.1 and Appendix C specify `invalid-value` when `persist-id` mismatches an *active* confirmed commit (and §8.4.4.1 states it for `<cancel-commit>`), §8.4.5.1 does not specify whether `<commit>` carrying `<persist-id>` in the idle (non-confirmed) phase must be rejected or treated as a plain `<commit/>`.
 
-Decision rule applied to two implementations:
-- **Clarification candidate (rule 2):** confirmed commit with a persist-id. Two implementations differ on the same test, and the text permits both readings.
-- **No mechanism scored D with zero X in both implementations.** Session-keyed RFC 6470 worked on one server and is absent from the other because it is optional. This meets the first condition of rule 3 (consider a new requirement). The second condition, a documented operator need, is supported by NGMN Phase III and the UK Telecommunications Security Code of Practice. The candidate requirement is that O1 mandate a writer-identifying change notification, such as session-bound RFC 6470 `changed-by` or an authenticated requester in notifyMOIChanges.
-- These are still **two open-source C NETCONF servers, not commercial O-RAN O1 products**.
+Version-pinned decision rule (`DECISION_RULE.md` v2.0 / `DECISION_RULE_v1.md`) applied to two implementations:
+- **Clarification candidate (rule 2):** idle-phase `persist-id` handling on `<commit>` (`RFC 6241` §8.4.5.1 vs. §8.4.1 / Appendix C), plus `changed-by` reporting on server-initiated restart rollbacks (`RFC 6470`).
+- **Multi-vendor O1 interoperability experiment (rule 3):** Because `O1 V11.0.0` §6.1.1 (`REQ-GNC-FUN-8`) already addresses persistence of provisioning results across reset while leaving `RFC 6470` notifications and confirmed commit optional, the actionable RRSA experiment is testing **post-reconnect retrieval and operation correlation** across independent O-RAN O1 implementations with operator participation.
+- **Simulation vs. protocol boundary (rule 4):** Controlled bandit simulation (`ml_impact.py`, verified against archived JSONs with fixed-remediation ablation) bounds downstream sensitivity (`>6x` higher pure policy-learning regret under `S1` false credits) without making a normative standards claim.
 
-## Constructive GPU-ready sidecar architecture: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)
+## Author-built Rust reference server: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs) (commit `31760cf`)
 
-To prove that both failure classes (`netopeer2`'s post-restart stale `persist-id` and `Clixon`'s unissued `persist-id` acceptance) can be eliminated cleanly on the wire—and deployed inside GPU `O-CU`/`O-DU` pods without POSIX `/dev/shm` contention against CUDA IPC, NCCL, or DPDK—we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**: a zero-C-dependency Rust NETCONF-over-SSH sidecar (`tokio` + `russh` + `quick-xml`, native `aarch64` Grace/BlueField-3 DPU and `x86_64`) with a SHA-256 hash-chained WAL (`Idle | PendingConfirmed`) and durable RFC 6470/5277 replay (`<changed-by><server/></changed-by>` on rollback). Driven by `o1demo.py` (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **7/7 `D` with `0 X`** across all seven lost-reply fault scenarios on `M4b` and `M5b` (`0 X` on `M5a`), and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`.
+To show constructively that a session-bound profile is achievable—and deployable inside GPU `O-CU`/`O-DU` pods without POSIX `/dev/shm` contention against CUDA IPC, NCCL, or DPDK—we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**: a zero-C-dependency Rust NETCONF-over-SSH server (`tokio` + `russh` + `quick-xml`, native `aarch64` Grace/BlueField-3 DPU and `x86_64`) with an authoritative single-transaction `redb` ACID store (`state_meta` + SHA-256 `audit_wal`), write-before-notify ordering, and WAL lag recovery. Driven by `o1demo.py` (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **7/7 `D` with `0 X`** across all seven lost-reply fault scenarios on `M4b` and `M5b` (`1 D, 6 P, 0 X` on `M5a` alone), and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`. Excluded from Rule 1 because it is author-built.
 
 ## Lab evidence and paper
 

@@ -1,7 +1,8 @@
 {
-  "experiment": "AI-RAN Label-Noise, Closed-Loop Regret, and MDA Outcome Attribution",
+  "experiment": "Synthetic Closed-Loop Bandit & MDA Label-Noise Sensitivity Analysis",
   "config": {
     "base_seed": 42,
+    "seed_formula": "trial_seed = base_seed + p_index * 1000 + seed_index",
     "num_seeds": 20,
     "episodes_per_trial": 1000,
     "collision_rates": [
@@ -11,23 +12,120 @@
       0.2,
       0.3
     ],
-    "numpy_available": false,
-    "c_baseline_mix": "50% netopeer2/sysrepo + 50% Clixon (from results/scores.md and results/clixon/scores.md)",
-    "rust_reference": "o1-netconfd-rs (from results/rust/scores.md)"
+    "scenario_weights": {
+      "T1": 0.142857,
+      "T2": 0.142857,
+      "T3a": 0.142857,
+      "T3b": 0.142857,
+      "T3c": 0.142857,
+      "T5": 0.142857,
+      "T6": 0.142857
+    },
+    "c_stack_weights": {
+      "netopeer2": 0.5,
+      "clixon": 0.5
+    },
+    "derived_fault_truth": {
+      "T1": "MINE",
+      "T2": "NOT_MINE",
+      "T3a": "ABSENT",
+      "T3b": "NOT_MINE",
+      "T3c": "NOT_MINE",
+      "T5": "NOT_MINE",
+      "T6": "ABSENT"
+    },
+    "derived_regime_actions": {
+      "S1_readback": {
+        "netopeer2": {
+          "T1": "CREDIT",
+          "T2": "CREDIT",
+          "T3a": "RETRY",
+          "T3b": "CREDIT",
+          "T3c": "CREDIT",
+          "T5": "CREDIT",
+          "T6": "RETRY"
+        },
+        "clixon": {
+          "T1": "CREDIT",
+          "T2": "CREDIT",
+          "T3a": "RETRY",
+          "T3b": "CREDIT",
+          "T3c": "CREDIT",
+          "T5": "CREDIT",
+          "T6": "RETRY"
+        }
+      },
+      "S3_c_baseline": {
+        "netopeer2": {
+          "T1": "CREDIT",
+          "T2": "ALERT",
+          "T3a": "RETRY",
+          "T3b": "ALERT",
+          "T3c": "CREDIT",
+          "T5": "ALERT",
+          "T6": "RETRY"
+        },
+        "clixon": {
+          "T1": "CREDIT",
+          "T2": "CREDIT",
+          "T3a": "RETRY",
+          "T3b": "CREDIT",
+          "T3c": "CREDIT",
+          "T5": "CREDIT",
+          "T6": "RETRY"
+        }
+      },
+      "S4_c_agree": {
+        "netopeer2": {
+          "T1": "CREDIT",
+          "T2": "ALERT",
+          "T3a": "RETRY",
+          "T3b": "ALERT",
+          "T3c": "ESCALATE",
+          "T5": "ALERT",
+          "T6": "RETRY"
+        },
+        "clixon": {
+          "T1": "ESCALATE",
+          "T2": "ESCALATE",
+          "T3a": "RETRY",
+          "T3b": "ESCALATE",
+          "T3c": "ESCALATE",
+          "T5": "ESCALATE",
+          "T6": "RETRY"
+        }
+      },
+      "Rust_provenance": {
+        "rust": {
+          "T1": "CREDIT",
+          "T2": "ALERT",
+          "T3a": "RETRY",
+          "T3b": "ALERT",
+          "T3c": "ALERT",
+          "T5": "ALERT",
+          "T6": "RETRY"
+        }
+      }
+    },
+    "transfer_limits": "Synthetic contextual-bandit simulation parameterized by the archived 7-scenario verdict tables. Bounds sensitivity to false-credit label noise under stated reward and shock assumptions; does not measure live RF KPIs or commercial SMO policies."
   },
   "results": {
     "0.00": {
       "collision_rate": 0.0,
       "regimes": {
         "S1_readback": {
-          "label": "S1_readback (M1 read-back only)",
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
           "cumulative_regret": {
-            "mean": 9.1525,
-            "std": 0.7858
+            "mean": 6.7905,
+            "std": 1.0511
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -38,23 +136,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.02455,
-            "std": 0.00235
+            "mean": 0.02505,
+            "std": 0.005236
           },
           "mda_effect_rmse": {
-            "mean": 0.048238,
-            "std": 0.025799
+            "mean": 0.053971,
+            "std": 0.021969
           }
         },
         "S3_c_baseline": {
-          "label": "S3_c_baseline (M5b persist-id + read-back on C stacks)",
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
           "cumulative_regret": {
-            "mean": 9.1525,
-            "std": 0.7858
+            "mean": 6.7905,
+            "std": 1.0511
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -65,23 +167,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.02455,
-            "std": 0.00235
+            "mean": 0.02505,
+            "std": 0.005236
           },
           "mda_effect_rmse": {
-            "mean": 0.048238,
-            "std": 0.025799
+            "mean": 0.053971,
+            "std": 0.021969
           }
         },
         "S4_c_agree": {
-          "label": "S4_c_agree (M4b & M5b agree on C stacks)",
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
           "cumulative_regret": {
-            "mean": 9.1525,
-            "std": 0.7858
+            "mean": 6.7905,
+            "std": 1.0511
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -92,23 +198,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.02455,
-            "std": 0.00235
+            "mean": 0.02505,
+            "std": 0.005236
           },
           "mda_effect_rmse": {
-            "mean": 0.048238,
-            "std": 0.025799
+            "mean": 0.053971,
+            "std": 0.021969
           }
         },
         "Rust_provenance": {
-          "label": "Rust_provenance (o1-netconfd-rs M4b + M5b)",
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
           "cumulative_regret": {
-            "mean": 9.1525,
-            "std": 0.7858
+            "mean": 6.7905,
+            "std": 1.0511
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -119,12 +229,12 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.02455,
-            "std": 0.00235
+            "mean": 0.02505,
+            "std": 0.005236
           },
           "mda_effect_rmse": {
-            "mean": 0.048238,
-            "std": 0.025799
+            "mean": 0.053971,
+            "std": 0.021969
           }
         }
       }
@@ -133,14 +243,18 @@
       "collision_rate": 0.05,
       "regimes": {
         "S1_readback": {
-          "label": "S1_readback (M1 read-back only)",
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
           "false_credit_rate": {
             "mean": 0.02835,
             "std": 0.0069
           },
+          "policy_learning_regret": {
+            "mean": 53.308,
+            "std": 126.0927
+          },
           "cumulative_regret": {
-            "mean": 79.1543,
-            "std": 15.6705
+            "mean": 54.3225,
+            "std": 125.4225
           },
           "mda_attribution_f1": {
             "mean": 0.957694,
@@ -151,23 +265,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.03165,
-            "std": 0.010184
+            "mean": 0.0935,
+            "std": 0.144861
           },
           "mda_effect_rmse": {
-            "mean": 0.188207,
-            "std": 0.234721
+            "mean": 0.316215,
+            "std": 0.357552
           }
         },
         "S3_c_baseline": {
-          "label": "S3_c_baseline (M5b persist-id + read-back on C stacks)",
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
           "false_credit_rate": {
             "mean": 0.0177,
             "std": 0.005182
           },
+          "policy_learning_regret": {
+            "mean": 11.467,
+            "std": 11.3896
+          },
           "cumulative_regret": {
-            "mean": 57.3369,
-            "std": 12.9059
+            "mean": 12.7269,
+            "std": 11.4244
           },
           "mda_attribution_f1": {
             "mean": 0.978108,
@@ -178,23 +296,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.03155,
-            "std": 0.008935
+            "mean": 0.0506,
+            "std": 0.067044
           },
           "mda_effect_rmse": {
-            "mean": 0.138413,
-            "std": 0.230521
+            "mean": 0.176913,
+            "std": 0.259476
           }
         },
         "S4_c_agree": {
-          "label": "S4_c_agree (M4b & M5b agree on C stacks)",
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 6.926,
+            "std": 0.9247
+          },
           "cumulative_regret": {
-            "mean": 30.8315,
-            "std": 4.8285
+            "mean": 8.2144,
+            "std": 1.0504
           },
           "mda_attribution_f1": {
             "mean": 0.985318,
@@ -205,23 +327,27 @@
             "std": 0.005699
           },
           "wrong_arm_rate": {
-            "mean": 0.027,
-            "std": 0.004
+            "mean": 0.0259,
+            "std": 0.004855
           },
           "mda_effect_rmse": {
-            "mean": 0.051552,
-            "std": 0.02326
+            "mean": 0.051991,
+            "std": 0.023619
           }
         },
         "Rust_provenance": {
-          "label": "Rust_provenance (o1-netconfd-rs M4b + M5b)",
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 6.6875,
+            "std": 0.6349
+          },
           "cumulative_regret": {
-            "mean": 21.0145,
-            "std": 2.6331
+            "mean": 7.9759,
+            "std": 0.8149
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -232,12 +358,12 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.02685,
-            "std": 0.003183
+            "mean": 0.02455,
+            "std": 0.003103
           },
           "mda_effect_rmse": {
-            "mean": 0.052275,
-            "std": 0.023318
+            "mean": 0.052143,
+            "std": 0.023084
           }
         }
       }
@@ -246,14 +372,18 @@
       "collision_rate": 0.1,
       "regimes": {
         "S1_readback": {
-          "label": "S1_readback (M1 read-back only)",
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
           "false_credit_rate": {
             "mean": 0.05835,
             "std": 0.007883
           },
+          "policy_learning_regret": {
+            "mean": 85.4085,
+            "std": 97.6604
+          },
           "cumulative_regret": {
-            "mean": 176.4326,
-            "std": 47.8293
+            "mean": 87.49,
+            "std": 96.8259
           },
           "mda_attribution_f1": {
             "mean": 0.913397,
@@ -264,23 +394,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.10825,
-            "std": 0.134937
+            "mean": 0.22785,
+            "std": 0.197315
           },
           "mda_effect_rmse": {
-            "mean": 0.329483,
-            "std": 0.282063
+            "mean": 0.49064,
+            "std": 0.348574
           }
         },
         "S3_c_baseline": {
-          "label": "S3_c_baseline (M5b persist-id + read-back on C stacks)",
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
           "false_credit_rate": {
             "mean": 0.03695,
             "std": 0.007423
           },
+          "policy_learning_regret": {
+            "mean": 38.8055,
+            "std": 45.6403
+          },
           "cumulative_regret": {
-            "mean": 121.5649,
-            "std": 45.7753
+            "mean": 41.1684,
+            "std": 45.0208
           },
           "mda_attribution_f1": {
             "mean": 0.954628,
@@ -291,23 +425,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.07645,
-            "std": 0.114713
+            "mean": 0.12805,
+            "std": 0.151696
           },
           "mda_effect_rmse": {
-            "mean": 0.340146,
-            "std": 0.285791
+            "mean": 0.383929,
+            "std": 0.308088
           }
         },
         "S4_c_agree": {
-          "label": "S4_c_agree (M4b & M5b agree on C stacks)",
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 7.074,
+            "std": 1.0869
+          },
           "cumulative_regret": {
-            "mean": 53.8896,
-            "std": 5.8588
+            "mean": 9.7934,
+            "std": 1.2583
           },
           "mda_attribution_f1": {
             "mean": 0.969459,
@@ -318,23 +456,27 @@
             "std": 0.007097
           },
           "wrong_arm_rate": {
-            "mean": 0.027,
-            "std": 0.003325
+            "mean": 0.0261,
+            "std": 0.00523
           },
           "mda_effect_rmse": {
-            "mean": 0.050622,
-            "std": 0.032278
+            "mean": 0.052722,
+            "std": 0.032099
           }
         },
         "Rust_provenance": {
-          "label": "Rust_provenance (o1-netconfd-rs M4b + M5b)",
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 7.15,
+            "std": 1.1075
+          },
           "cumulative_regret": {
-            "mean": 32.9476,
-            "std": 3.0582
+            "mean": 9.872,
+            "std": 1.4054
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -345,12 +487,12 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.0268,
-            "std": 0.003002
+            "mean": 0.0266,
+            "std": 0.005623
           },
           "mda_effect_rmse": {
-            "mean": 0.050405,
-            "std": 0.031733
+            "mean": 0.052662,
+            "std": 0.031191
           }
         }
       }
@@ -359,14 +501,18 @@
       "collision_rate": 0.2,
       "regimes": {
         "S1_readback": {
-          "label": "S1_readback (M1 read-back only)",
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
           "false_credit_rate": {
             "mean": 0.11245,
             "std": 0.007729
           },
+          "policy_learning_regret": {
+            "mean": 55.119,
+            "std": 88.7884
+          },
           "cumulative_regret": {
-            "mean": 294.0954,
-            "std": 50.9877
+            "mean": 59.1863,
+            "std": 87.2584
           },
           "mda_attribution_f1": {
             "mean": 0.834907,
@@ -377,23 +523,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.0945,
-            "std": 0.141826
+            "mean": 0.1818,
+            "std": 0.198858
           },
           "mda_effect_rmse": {
-            "mean": 0.608912,
-            "std": 0.314869
+            "mean": 0.783448,
+            "std": 0.353979
           }
         },
         "S3_c_baseline": {
-          "label": "S3_c_baseline (M5b persist-id + read-back on C stacks)",
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
           "false_credit_rate": {
             "mean": 0.0702,
             "std": 0.00674
           },
+          "policy_learning_regret": {
+            "mean": 56.7965,
+            "std": 85.3343
+          },
           "cumulative_regret": {
-            "mean": 211.429,
-            "std": 43.3598
+            "mean": 60.7551,
+            "std": 83.8793
           },
           "mda_attribution_f1": {
             "mean": 0.915158,
@@ -404,23 +554,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.0936,
-            "std": 0.11991
+            "mean": 0.18115,
+            "std": 0.153881
           },
           "mda_effect_rmse": {
-            "mean": 0.481141,
-            "std": 0.313223
+            "mean": 0.598853,
+            "std": 0.368159
           }
         },
         "S4_c_agree": {
-          "label": "S4_c_agree (M4b & M5b agree on C stacks)",
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 7.8795,
+            "std": 1.2302
+          },
           "cumulative_regret": {
-            "mean": 95.5221,
-            "std": 6.7028
+            "mean": 12.7031,
+            "std": 1.5122
           },
           "mda_attribution_f1": {
             "mean": 0.94158,
@@ -431,23 +585,27 @@
             "std": 0.00847
           },
           "wrong_arm_rate": {
-            "mean": 0.02905,
-            "std": 0.004513
+            "mean": 0.02895,
+            "std": 0.004796
           },
           "mda_effect_rmse": {
-            "mean": 0.043787,
-            "std": 0.020873
+            "mean": 0.046962,
+            "std": 0.017987
           }
         },
         "Rust_provenance": {
-          "label": "Rust_provenance (o1-netconfd-rs M4b + M5b)",
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 7.82,
+            "std": 1.8899
+          },
           "cumulative_regret": {
-            "mean": 54.6291,
-            "std": 3.2049
+            "mean": 12.628,
+            "std": 2.0118
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -458,12 +616,12 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.0284,
-            "std": 0.004173
+            "mean": 0.0286,
+            "std": 0.006747
           },
           "mda_effect_rmse": {
-            "mean": 0.044424,
-            "std": 0.02135
+            "mean": 0.045072,
+            "std": 0.016771
           }
         }
       }
@@ -472,14 +630,18 @@
       "collision_rate": 0.3,
       "regimes": {
         "S1_readback": {
-          "label": "S1_readback (M1 read-back only)",
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
           "false_credit_rate": {
             "mean": 0.1734,
             "std": 0.016775
           },
+          "policy_learning_regret": {
+            "mean": 70.9265,
+            "std": 90.0666
+          },
           "cumulative_regret": {
-            "mean": 471.6189,
-            "std": 75.1929
+            "mean": 76.2952,
+            "std": 87.6083
           },
           "mda_attribution_f1": {
             "mean": 0.74907,
@@ -490,23 +652,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.18065,
-            "std": 0.19867
+            "mean": 0.22585,
+            "std": 0.16664
           },
           "mda_effect_rmse": {
-            "mean": 0.962993,
-            "std": 0.336991
+            "mean": 1.100938,
+            "std": 0.37207
           }
         },
         "S3_c_baseline": {
-          "label": "S3_c_baseline (M5b persist-id + read-back on C stacks)",
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
           "false_credit_rate": {
             "mean": 0.1074,
             "std": 0.010995
           },
+          "policy_learning_regret": {
+            "mean": 68.4,
+            "std": 109.9638
+          },
           "cumulative_regret": {
-            "mean": 302.8179,
-            "std": 54.3
+            "mean": 73.9223,
+            "std": 106.926
           },
           "mda_attribution_f1": {
             "mean": 0.872103,
@@ -517,23 +683,27 @@
             "std": 0.0
           },
           "wrong_arm_rate": {
-            "mean": 0.05425,
-            "std": 0.087087
+            "mean": 0.2058,
+            "std": 0.258971
           },
           "mda_effect_rmse": {
-            "mean": 0.715392,
-            "std": 0.425973
+            "mean": 0.881447,
+            "std": 0.488322
           }
         },
         "S4_c_agree": {
-          "label": "S4_c_agree (M4b & M5b agree on C stacks)",
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 9.5265,
+            "std": 1.7892
+          },
           "cumulative_regret": {
-            "mean": 141.3779,
-            "std": 11.4156
+            "mean": 16.5643,
+            "std": 2.1193
           },
           "mda_attribution_f1": {
             "mean": 0.910705,
@@ -544,23 +714,27 @@
             "std": 0.011553
           },
           "wrong_arm_rate": {
-            "mean": 0.03185,
-            "std": 0.004557
+            "mean": 0.03465,
+            "std": 0.007336
           },
           "mda_effect_rmse": {
-            "mean": 0.042842,
-            "std": 0.020392
+            "mean": 0.044662,
+            "std": 0.030889
           }
         },
         "Rust_provenance": {
-          "label": "Rust_provenance (o1-netconfd-rs M4b + M5b)",
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
           "false_credit_rate": {
             "mean": 0.0,
             "std": 0.0
           },
+          "policy_learning_regret": {
+            "mean": 9.1135,
+            "std": 1.8681
+          },
           "cumulative_regret": {
-            "mean": 79.8094,
-            "std": 6.4325
+            "mean": 16.182,
+            "std": 2.4257
           },
           "mda_attribution_f1": {
             "mean": 1.0,
@@ -572,11 +746,658 @@
           },
           "wrong_arm_rate": {
             "mean": 0.03185,
-            "std": 0.005842
+            "std": 0.007506
           },
           "mda_effect_rmse": {
-            "mean": 0.040722,
-            "std": 0.019752
+            "mean": 0.045969,
+            "std": 0.030975
+          }
+        }
+      }
+    }
+  },
+  "ablation_joint_remediation": {
+    "0.00": {
+      "collision_rate": 0.0,
+      "regimes": {
+        "S1_readback": {
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "cumulative_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.02505,
+            "std": 0.005236
+          },
+          "mda_effect_rmse": {
+            "mean": 0.053971,
+            "std": 0.021969
+          }
+        },
+        "S3_c_baseline": {
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "cumulative_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.02505,
+            "std": 0.005236
+          },
+          "mda_effect_rmse": {
+            "mean": 0.053971,
+            "std": 0.021969
+          }
+        },
+        "S4_c_agree": {
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "cumulative_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.02505,
+            "std": 0.005236
+          },
+          "mda_effect_rmse": {
+            "mean": 0.053971,
+            "std": 0.021969
+          }
+        },
+        "Rust_provenance": {
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "cumulative_regret": {
+            "mean": 6.7905,
+            "std": 1.0511
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.02505,
+            "std": 0.005236
+          },
+          "mda_effect_rmse": {
+            "mean": 0.053971,
+            "std": 0.021969
+          }
+        }
+      }
+    },
+    "0.05": {
+      "collision_rate": 0.05,
+      "regimes": {
+        "S1_readback": {
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
+          "false_credit_rate": {
+            "mean": 0.02835,
+            "std": 0.0069
+          },
+          "policy_learning_regret": {
+            "mean": 53.308,
+            "std": 126.0927
+          },
+          "cumulative_regret": {
+            "mean": 127.989,
+            "std": 122.8433
+          },
+          "mda_attribution_f1": {
+            "mean": 0.957694,
+            "std": 0.010233
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.0935,
+            "std": 0.144861
+          },
+          "mda_effect_rmse": {
+            "mean": 0.316215,
+            "std": 0.357552
+          }
+        },
+        "S3_c_baseline": {
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0177,
+            "std": 0.005182
+          },
+          "policy_learning_regret": {
+            "mean": 11.467,
+            "std": 11.3896
+          },
+          "cumulative_regret": {
+            "mean": 63.0811,
+            "std": 18.2207
+          },
+          "mda_attribution_f1": {
+            "mean": 0.978108,
+            "std": 0.006976
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.0506,
+            "std": 0.067044
+          },
+          "mda_effect_rmse": {
+            "mean": 0.176913,
+            "std": 0.259476
+          }
+        },
+        "S4_c_agree": {
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 6.926,
+            "std": 0.9247
+          },
+          "cumulative_regret": {
+            "mean": 29.2419,
+            "std": 4.7779
+          },
+          "mda_attribution_f1": {
+            "mean": 0.985318,
+            "std": 0.004697
+          },
+          "escalation_rate": {
+            "mean": 0.0208,
+            "std": 0.005699
+          },
+          "wrong_arm_rate": {
+            "mean": 0.0259,
+            "std": 0.004855
+          },
+          "mda_effect_rmse": {
+            "mean": 0.051991,
+            "std": 0.023619
+          }
+        },
+        "Rust_provenance": {
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 6.6875,
+            "std": 0.6349
+          },
+          "cumulative_regret": {
+            "mean": 19.0259,
+            "std": 2.4856
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.02455,
+            "std": 0.003103
+          },
+          "mda_effect_rmse": {
+            "mean": 0.052143,
+            "std": 0.023084
+          }
+        }
+      }
+    },
+    "0.10": {
+      "collision_rate": 0.1,
+      "regimes": {
+        "S1_readback": {
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
+          "false_credit_rate": {
+            "mean": 0.05835,
+            "std": 0.007883
+          },
+          "policy_learning_regret": {
+            "mean": 85.4085,
+            "std": 97.6604
+          },
+          "cumulative_regret": {
+            "mean": 238.8223,
+            "std": 96.4387
+          },
+          "mda_attribution_f1": {
+            "mean": 0.913397,
+            "std": 0.01157
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.22785,
+            "std": 0.197315
+          },
+          "mda_effect_rmse": {
+            "mean": 0.49064,
+            "std": 0.348574
+          }
+        },
+        "S3_c_baseline": {
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.03695,
+            "std": 0.007423
+          },
+          "policy_learning_regret": {
+            "mean": 38.8055,
+            "std": 45.6403
+          },
+          "cumulative_regret": {
+            "mean": 145.2685,
+            "std": 50.4859
+          },
+          "mda_attribution_f1": {
+            "mean": 0.954628,
+            "std": 0.010234
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.12805,
+            "std": 0.151696
+          },
+          "mda_effect_rmse": {
+            "mean": 0.383929,
+            "std": 0.308088
+          }
+        },
+        "S4_c_agree": {
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 7.074,
+            "std": 1.0869
+          },
+          "cumulative_regret": {
+            "mean": 53.5408,
+            "std": 5.8694
+          },
+          "mda_attribution_f1": {
+            "mean": 0.969459,
+            "std": 0.006481
+          },
+          "escalation_rate": {
+            "mean": 0.04345,
+            "std": 0.007097
+          },
+          "wrong_arm_rate": {
+            "mean": 0.0261,
+            "std": 0.00523
+          },
+          "mda_effect_rmse": {
+            "mean": 0.052722,
+            "std": 0.032099
+          }
+        },
+        "Rust_provenance": {
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 7.15,
+            "std": 1.1075
+          },
+          "cumulative_regret": {
+            "mean": 32.5718,
+            "std": 3.3961
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.0266,
+            "std": 0.005623
+          },
+          "mda_effect_rmse": {
+            "mean": 0.052662,
+            "std": 0.031191
+          }
+        }
+      }
+    },
+    "0.20": {
+      "collision_rate": 0.2,
+      "regimes": {
+        "S1_readback": {
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
+          "false_credit_rate": {
+            "mean": 0.11245,
+            "std": 0.007729
+          },
+          "policy_learning_regret": {
+            "mean": 55.119,
+            "std": 88.7884
+          },
+          "cumulative_regret": {
+            "mean": 350.722,
+            "std": 89.5034
+          },
+          "mda_attribution_f1": {
+            "mean": 0.834907,
+            "std": 0.011096
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.1818,
+            "std": 0.198858
+          },
+          "mda_effect_rmse": {
+            "mean": 0.783448,
+            "std": 0.353979
+          }
+        },
+        "S3_c_baseline": {
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0702,
+            "std": 0.00674
+          },
+          "policy_learning_regret": {
+            "mean": 56.7965,
+            "std": 85.3343
+          },
+          "cumulative_regret": {
+            "mean": 259.1203,
+            "std": 91.423
+          },
+          "mda_attribution_f1": {
+            "mean": 0.915158,
+            "std": 0.009203
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.18115,
+            "std": 0.153881
+          },
+          "mda_effect_rmse": {
+            "mean": 0.598853,
+            "std": 0.368159
+          }
+        },
+        "S4_c_agree": {
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 7.8795,
+            "std": 1.2302
+          },
+          "cumulative_regret": {
+            "mean": 97.525,
+            "std": 7.0113
+          },
+          "mda_attribution_f1": {
+            "mean": 0.94158,
+            "std": 0.00694
+          },
+          "escalation_rate": {
+            "mean": 0.08455,
+            "std": 0.00847
+          },
+          "wrong_arm_rate": {
+            "mean": 0.02895,
+            "std": 0.004796
+          },
+          "mda_effect_rmse": {
+            "mean": 0.046962,
+            "std": 0.017987
+          }
+        },
+        "Rust_provenance": {
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 7.82,
+            "std": 1.8899
+          },
+          "cumulative_regret": {
+            "mean": 56.3584,
+            "std": 3.8803
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.0286,
+            "std": 0.006747
+          },
+          "mda_effect_rmse": {
+            "mean": 0.045072,
+            "std": 0.016771
+          }
+        }
+      }
+    },
+    "0.30": {
+      "collision_rate": 0.3,
+      "regimes": {
+        "S1_readback": {
+          "label": "S1 policy (M1 read-back + optimistic fallback)",
+          "false_credit_rate": {
+            "mean": 0.1734,
+            "std": 0.016775
+          },
+          "policy_learning_regret": {
+            "mean": 70.9265,
+            "std": 90.0666
+          },
+          "cumulative_regret": {
+            "mean": 527.2099,
+            "std": 92.5948
+          },
+          "mda_attribution_f1": {
+            "mean": 0.74907,
+            "std": 0.023357
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.22585,
+            "std": 0.16664
+          },
+          "mda_effect_rmse": {
+            "mean": 1.100938,
+            "std": 0.37207
+          }
+        },
+        "S3_c_baseline": {
+          "label": "S3 policy (M5b persist-id + read-back on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.1074,
+            "std": 0.010995
+          },
+          "policy_learning_regret": {
+            "mean": 68.4,
+            "std": 109.9638
+          },
+          "cumulative_regret": {
+            "mean": 378.9532,
+            "std": 108.3908
+          },
+          "mda_attribution_f1": {
+            "mean": 0.872103,
+            "std": 0.013208
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.2058,
+            "std": 0.258971
+          },
+          "mda_effect_rmse": {
+            "mean": 0.881447,
+            "std": 0.488322
+          }
+        },
+        "S4_c_agree": {
+          "label": "S4 policy (M4b & M5b consensus + escalate on C baselines)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 9.5265,
+            "std": 1.7892
+          },
+          "cumulative_regret": {
+            "mean": 146.3675,
+            "std": 12.2998
+          },
+          "mda_attribution_f1": {
+            "mean": 0.910705,
+            "std": 0.00875
+          },
+          "escalation_rate": {
+            "mean": 0.1299,
+            "std": 0.011553
+          },
+          "wrong_arm_rate": {
+            "mean": 0.03465,
+            "std": 0.007336
+          },
+          "mda_effect_rmse": {
+            "mean": 0.044662,
+            "std": 0.030889
+          }
+        },
+        "Rust_provenance": {
+          "label": "Rust provenance (o1-netconfd-rs M4b & M5b)",
+          "false_credit_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "policy_learning_regret": {
+            "mean": 9.1135,
+            "std": 1.8681
+          },
+          "cumulative_regret": {
+            "mean": 83.8192,
+            "std": 7.2021
+          },
+          "mda_attribution_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "escalation_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "wrong_arm_rate": {
+            "mean": 0.03185,
+            "std": 0.007506
+          },
+          "mda_effect_rmse": {
+            "mean": 0.045969,
+            "std": 0.030975
           }
         }
       }

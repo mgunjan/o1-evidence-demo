@@ -229,20 +229,20 @@ When an O1 connection drops mid-operation, how does an AI agent know whether its
              "Independent Research",
              "• Conducted solely in the author's personal capacity as an Independent Researcher.\n\n• All views, code, findings, and recommendations are strictly the author's own and do not represent the views or positions of any employer or organization.",
              border_color=NAVY, body_size=14.0)
-    add_card(s, 4.77, 1.85, 3.78, 4.75, "2 · STANDARDS & PRODUCT SCOPE",
-             "No Commercial Product Claims",
-             "• Empirical tests evaluate pinned open-source C servers (netopeer2, Clixon) plus an author-built Rust reference server (o1-netconfd-rs).\n\n• Per Decision Rule 4, we make zero claims about commercial O1 products prior to multi-vendor lab testing.",
+    add_card(s, 4.77, 1.85, 3.78, 4.75, "2 · TESTBED SCOPE",
+             "Open-Source vs. Commercial Gear",
+             "• Empirical tests evaluate pinned open-source C servers (netopeer2, Clixon) plus an author-built Rust reference server (o1-netconfd-rs).\n\n• Findings apply strictly to the tested open-source stacks—not to commercial vendor O1 products until tested in a multi-vendor lab.",
              border_color=AMBER, body_size=14.0)
     add_card(s, 8.79, 1.85, 3.78, 4.75, "3 · SIMULATION BOUNDARY",
              "Protocol Evidence vs. RF KPIs",
              "• Wire NETCONF tests measure exact protocol evidence after lost replies and process restarts.\n\n• Downstream AI/ML regret plots (ml_impact.py) are controlled Monte Carlo sensitivity bounds, not live RF field measurements.",
              border_color=TEAL, body_size=14.0)
-    add_footer(s, "Main Deck · Slide 2 of 12 · Full pre-registered rules in DECISION_RULE.md v2.0")
+    add_footer(s, "Main Deck · Slide 2 of 12 · Scope & research boundaries")
     add_notes(s, """
 [TIMING: 0:30 - 0:55]
 Before diving in, one quick 20-second disclaimer on scope:
 First, this is strictly independent personal research—the views and code are solely my own and do not represent any employer.
-Second, our wire experiments test two widely used open-source C NETCONF servers—netopeer2 and Clixon—plus an author-built Rust reference server. Under our pre-registered decision rule, we make no claims about commercial vendor O1 stacks; in fact, testing commercial stacks is our exact invitation to RRSA at the end.
+Second, our wire experiments test two widely used open-source C NETCONF servers—netopeer2 and Clixon—plus an author-built Rust reference server. We make zero claims about commercial vendor O1 equipment from open-source tests alone; in fact, inviting commercial vendors to run this same suite is our closing call to action.
 Third, we strictly separate live wire protocol measurements from our downstream Monte Carlo ML sensitivity simulation.
 """)
 
@@ -317,15 +317,15 @@ Third, operators and regulators—from NGMN's August 2026 paper to the UK Teleco
              border_color=AMBER, body_size=13.5, compact_head=True)
     add_card(s, 8.45, 5.25, 4.15, 1.55, "Q3 · RADIO KPI HEALTH",
              "Did RF / throughput recover?",
-             "Needs live RAN PM counters (test T4; paired CQR gate).",
+             "Needs live RAN PM counters (throughput, BLER, cell state) after the edit.",
              border_color=TEAL, body_size=13.5, compact_head=True)
-    add_footer(s, "Main Deck · Slide 5 of 12 · Proposition 1 in paper: no state-only check (Q1) can answer causal authorship (Q2)")
+    add_footer(s, "Main Deck · Slide 5 of 12 · Key insight: no state-only snapshot (Q1) can ever prove who authored a change (Q2)")
     add_notes(s, """
 [TIMING: 3:50 - 5:15]
-To make this crisp for standardization, our paper separates post-reconnect verification into three distinct questions:
-Q1 is Current State: "What is cell-1 set to right now?" <get-config> answers Q1, and Proposition 1 in the paper proves formally that Q1 alone can never distinguish your write from a competing write to the same target value.
-Q2—the focus of this talk—is Change Provenance: "Did MY specific session and operation cause that transition?" Answering Q2 requires a durable, retrievable tuple binding principal, session-id, operation reference, and target leaf across session drops and process restarts.
-And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughput actually recover?" Config logs cannot see RF hardware faults—so Q2 must ultimately pair with Q3 PM monitoring, which we track as boundary case T4.
+To make this crisp for standardization, we separate post-reconnect verification into three distinct questions:
+Q1 is Current State: "What is cell-1 set to right now?" <get-config> answers Q1, and Q1 alone can never distinguish your write from a competing write to the same target value.
+Q2—the focus of this talk—is Change Provenance: "Did MY specific session and operation cause that transition?" Answering Q2 requires a durable, retrievable record binding principal, session-id, operation reference, and target leaf across session drops and process restarts.
+And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughput actually recover?" Config logs cannot see RF hardware faults—so Q2 must ultimately pair with Q3 live KPI monitoring.
 """)
 
     # ---------------- Slide 6: Where T1-T6 Come From (5:15 - 6:45) ----------------
@@ -344,7 +344,7 @@ And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughpu
              "Why no T0 or T4 in the 7 fault totals?\n"
              "• T0 = healthy no-fault baseline; T4 = RF KPI failure (Q3); T7 = cell-2 noise.",
              border_color=AMBER, body_size=13.2)
-    add_footer(s, "Main Deck · Slide 6 of 12 · Pre-registered scoring rule (DECISION_RULE.md v2.0) hashed before every run")
+    add_footer(s, "Main Deck · Slide 6 of 12 · Automated SSH2 fault-injection suite in github.com/mgunjan/o1-evidence-demo")
     add_notes(s, """
 [TIMING: 5:15 - 6:45]
 How do we test this reproducibly? In o1demo.py, we built an automated fault-injection harness with 7 lost-reply fault scenarios, labeled T1 through T6:
@@ -420,7 +420,7 @@ And across every single server, plain <get-config> read-back caused 4 out of 7 w
              border_color=AMBER, body_size=14.0)
     add_card(s, 8.79, 1.85, 3.78, 4.75, "3 · SELF-CONTAINED RUST",
              "Zero External C Libraries",
-             "• Pure async Rust (tokio, russh, quick-xml, redb) with 35/35 CI tests passing.\n\n• Non-standard provenance extensions isolated in urn:mgunjan:*; excluded from Rule 1 because it is author-built.",
+             "• Pure async Rust (tokio, russh, quick-xml, redb) with 35/35 CI tests passing.\n\n• Custom provenance extensions use an explicit author namespace (urn:mgunjan:*); built as a reference server, not counted as an independent vendor stack.",
              border_color=NAVY, body_size=14.0)
     add_footer(s, "Main Deck · Slide 9 of 12 · Tested across SIGKILL process restarts, injected I/O faults & L4 TCP drops")
     add_notes(s, """
@@ -452,7 +452,7 @@ Now let's switch to the terminal and watch this happen live over real SSH2 NETCO
                fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=16.5, mono=True)
     add_text(s, 0.95, 4.40, 11.4, 1.05,
              "Executes live fault injection including SIGKILL server crash/restart (T3c) and shared-account contention (T5):\n"
-             "-> Hashes DECISION_RULE.md upfront, prints live wire verdicts, and outputs the agent decision ledger (S1 = wrong credit vs. S2/S3/S4 = 100% exact).",
+             "-> Compares a State Read-Back agent (takes wrong credit) against a Session-Replay agent (100% accurate, 0 wrong credits).",
              size=14.0, color=LIGHT_TEXT)
     add_banner(s, 0.85, 5.65, 11.62, 0.88,
                "What to Watch For on Screen:  T2 & T3c both show read-back = UNLOCKED, yet session-keyed replay & atomic persist-id reset catch ops2's write with 0 wrong credits.",
@@ -516,8 +516,8 @@ And on the right, feeding those exact empirical false-credit rates into a 1,000-
          "Require session-bound RFC 6470 + RFC 5277 replay, per-agent NACM identity, and restart-safe persist-id clearing on autonomous O1 nodes."),
         ("2", "Clarify Idle-Phase persist-id in IETF RFC 6241 §8.4.5.1",
          "Close the clause gap where Clixon accepts never-issued confirmation tokens as plain commits."),
-        ("3", "Active Follow-Ups in Our Open Repos (#27 & #28)",
-         "Pre-commit rApp conflict prevention via IETF transaction-id If-Match (#27) + live OCUDU/OAI gNB southbound KPI rollback closing T4 (#28)."),
+        ("3", "Next Steps Under Active Development in Our Open Repos",
+         "Pre-commit rApp conflict prevention via IETF transaction-id conditional writes + live OCUDU/OAI gNB southbound KPI rollback."),
     ]
     for idx, (num, hd, desc) in enumerate(asks):
         yy = 2.95 + idx * 1.12
@@ -530,10 +530,10 @@ And on the right, feeding those exact empirical false-credit rates into a 1,000-
     add_notes(s, """
 [TIMING: 14:45 - 16:00 — STOP HERE FOR Q&A (APPENDIX SLIDES 13-20 FOLLOW FOR DEEP-DIVE QUESTIONS)]
 So I want to leave the O-RAN, 3GPP, and IETF leaders in this room with one concrete, actionable request during the Release 20 study window before Release 21 freezes schemas in 2027:
-Will two independent O-RAN O1 implementers run these same 7 lost-reply and process-restart cases under the version-pinned decision rule, and show what evidence their SMO can recover?
+Will two independent O-RAN O1 implementers run these same 7 lost-reply and process-restart cases, and show what evidence their SMO can recover?
 1. We don't need a 4-year new protocol—WG10 can profile existing RFC 6470 + 5277 session-ID replay and per-agent NACM identities as mandatory for autonomous O1 nodes.
 2. IETF NETCONF can clarify the 1-sentence idle-phase persist-id omission in RFC 6241 Section 8.4.5.1.
-3. And in our open-source repos, we are already building the next two steps: pre-commit If-Match rApp conflict prevention (Issue #27) and live OCUDU/OAI gNB KPI rollback to close T4 in hardware-in-the-loop (Issue #28).
+3. And in our open-source repos, we are already building the next two steps: pre-commit conditional rApp conflict prevention and live OCUDU/OAI gNB KPI rollback in hardware-in-the-loop.
 Everything is open source and one command to reproduce—thank you, and I welcome your questions!
 """)
 
@@ -636,10 +636,10 @@ Cite exact operator and government reports: NGMN Phase III (August 2026), UK DSI
 Use this slide if a 3GPP SA5, O-RAN WG10, or IETF delegate asks about RFC 8342 NMDA origin, RFC 6241 Erratum 5790, or ETSI GR ZSM 020 workload identities.
 """)
 
-    # ---------------- Slide 17 (Appendix A4): Pre-Registered Methodology & Decision Rules ----------------
+    # ---------------- Slide 17 (Appendix A4): Author's Evaluation Rubric in Paper ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A4 · Pre-Registered Methodology",
-               "Five-Outcome Grading (D / P / I / X / U) & Decision Rules 1–4")
+    add_header(s, "Appendix A4 · Author's Evaluation Rubric (Defined in Our Paper)",
+               "Five-Outcome Grading (D / P / I / X / U) & Self-Imposed Claim Rules")
     add_card(s, 0.75, 1.90, 5.45, 4.75, "THREE-STEP REPRODUCIBLE PROTOCOL",
              "Every Table Generated from Archived JSONs",
              "1. Paired Fault Cases (T1–T6 + T0 Control + T7 Multi-Cell):\nH1 (SMO applied, reply lost) vs. H2 (SMO dropped, ops2 wrote identical UNLOCKED state), process restarts (T3a–T3c), shared account (T5), cross-principal cancel (T6), and cell-2 noise (T7).\n\n2. Strict 5-Outcome Grading (DECISION_RULE.md v2.0):\nD = exact match, P = partial ownership (NOT_MINE_OR_ABSENT without read-back), I = indeterminate, X = misattributed, U = unscorable oracle.\n\n3. SHA-256 Rule Digest Stored in Every Run Envelope.",

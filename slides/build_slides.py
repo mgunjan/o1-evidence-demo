@@ -323,19 +323,19 @@ And look at the architectural contrast in the bottom bar: over O-RAN's cloud int
         ["Driver", "Real-World Operational Evidence", "Current Standards Anchor"],
         [
             ["Operators", "NGMN Phase III (Aug 2026): \"no standardised framework yet to manage agent identity, authorisation, and safe operation across domains\"", "O-RAN WG11 mandates per-user NACM on O1 (ETSI TS 104 104 V9.1.0)"],
-            ["Regulators", "UK Telecom Security Code of Practice (v1.1, Jul 2026): privileged access logged; configs audited \"to detect unexpected changes\"", "3GPP TS 33.117: each security log entry \"shall include user name\""],
-            ["Outages", "FCC AT&T Feb 2024 Report: config change blocked 92M+ calls; Rogers 2022 outage: ~14 h root-cause delay without change logs", "O1 V11.0.0: NETCONF notifications & confirmed commit remain optional"],
+            ["Regulators", "UK Telecom Security Code of Practice (v1.1, Jul 2026): privileged access logged; configs audited \"to detect unexpected changes\"", "O1 V11.0.0 leaves NETCONF notifications & confirmed commit optional, so per-writer change evidence is not guaranteed"],
+            ["Outages", "FCC report on AT&T's Feb 2024 nationwide outage (DOC-404150A1): traced to a configuration change with insufficient change-approval controls", "Change attribution is treated as essential by investigators"],
             ["Multi-Writer AI-RAN", "O-RAN WG2 Conflict Management; 3GPP Rel-20 TR 32.801-01 studies AI agents as OAM consumers across O-CU & O-DU", "3GPP TS 28.627 requires reporting \"which SON functions modified parameter(s)\""],
         ],
         font_size=12.6
     )
-    add_footer(s, "Main Deck · Slide 5 of 13 · NGMN Phase III v1.0 · UK DSIT CoP · FCC DOC-404150A1 · ETSI TS 104 104 · 3GPP TS 28.627")
+    add_footer(s, "Main Deck · Slide 5 of 13 · NGMN Phase III v1.0 · UK DSIT CoP v1.1 · FCC DOC-404150A1 · ETSI TS 104 104 · 3GPP TS 28.627")
     add_notes(s, """
 [TIMING: 3:35 - 4:50]
 This is not an academic edge case—operators, regulators, and outage post-mortems are all demanding the exact same capability:
 - Operators: NGMN's August 2026 Phase III paper explicitly warns there is no standardized framework yet to manage agent identity and accountability across domains.
 - Regulators: The UK Telecom Security Code of Practice requires logging privileged changes to detect unexpected configuration edits.
-- Real Outages: The FCC's report on the February 2024 AT&T outage traced 92 million blocked calls to a network configuration change, and the 2022 Rogers outage suffered a 14-hour root-cause delay due to missing change logs.
+- Real Outages: The FCC's report on the February 2024 AT&T nationwide outage traced it to a configuration change with insufficient change-approval controls.
 - Yet in O-RAN O1 V11 today, the exact NETCONF mechanisms that record who changed a cell remain optional.
 """)
 

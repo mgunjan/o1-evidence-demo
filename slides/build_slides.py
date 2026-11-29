@@ -198,7 +198,7 @@ def build():
              "Milind Gunjan · Independent Researcher (milindgunjan@gmail.com)",
              size=16.5, color=WHITE, bold=True)
     add_text(s, 0.85, 5.95, 11.6, 0.7,
-             "Independent research; views are solely the author's own and do not represent any employer.\nPinned artifacts: o1-evidence-demo · o1-netconfd-rs (83f8a49) · autonomous-ran-assurance (683abc7)",
+             "Independent research; views are solely the author's own and do not represent any employer.\nPinned artifacts: o1-evidence-demo · o1-netconfd-rs (578e091) · autonomous-ran-assurance (683abc7)",
              size=12.5, color=LIGHT_TEXT)
 
     # ---------------- Slide 2: Standalone Architectural Thesis ----------------
@@ -374,7 +374,7 @@ def build():
 
     # ---------------- Slide 12: Author-Built Rust Reference Server (o1-netconfd-rs) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Author-Built Rust Reference Server · mgunjan/o1-netconfd-rs (83f8a49)",
+    add_header(s, "Author-Built Rust Reference Server · mgunjan/o1-netconfd-rs (578e091)",
                "Demonstrating Process-Restart Consistency & Session-Bound Replay")
     add_card(s, 0.75, 1.90, 3.78, 4.70, "1 · AUTHORITATIVE redb COMMIT",
              "Write-Before-Notify Guarantee",
@@ -388,7 +388,7 @@ def build():
              "32/32 Locked CI Tests Passing",
              "• PendingCommitState (Idle | PendingConfirmed): atomic restart reset + <server/> rollback\n• RFC 6470 + RFC 5277 replay & optional per-leaf provenance\n• Strict persist-id validation in idle & post-restart states\n• Excluded from Rule 1 (author-built reference)",
              border_color=AMBER)
-    add_footer(s, "Tested commit: mgunjan/o1-netconfd-rs@83f8a49 · Scope: server-process restart & injected I/O/TCP faults (not host power loss)")
+    add_footer(s, "Tested commit: mgunjan/o1-netconfd-rs@578e091 · Scope: server-process restart & injected I/O/TCP faults (not host power loss)")
 
     # ---------------- Slide 13: Live Stage Demo Cue ----------------
     s = prs.slides.add_slide(blank)
@@ -413,7 +413,7 @@ def build():
     add_styled_table(
         s, 0.75, 1.82, 11.83, 4.85,
         [2.83, 3.0, 3.0, 3.0],
-        ["Criterion (N=7, U=0)", "netopeer2 f196f34 (C)", "Clixon 3dba587 (C)", "o1-netconfd-rs 83f8a49 (Ref.)"],
+        ["Criterion (N=7, U=0)", "netopeer2 f196f34 (C)", "Clixon 3dba587 (C)", "o1-netconfd-rs 578e091 (Ref.)"],
         [
             ["M1 Read-back (get-config)", "2 D (T3a, T6), 5 I, 0 X", "2 D (T3a, T6), 5 I, 0 X", "2 D (T3a, T6), 5 I, 0 X"],
             ["M4a RFC 6470 (username)", ("6 D, 0 I, 1 X (T5)", "bad"), "Unsupported (2 D, 5 I)", ("6 D, 0 I, 1 X (T5)", "bad")],
@@ -448,7 +448,7 @@ def build():
              "• Separates target-version replacement from service-epoch advance (autonomous-ran-assurance#1)\n• Mitigates T5 shared logins & T6 token hijack (--strict-persist-owner)\n\nSDO Context:\n• 3GPP SA3 TR 33.801-01 · WG11 · ZSM 020")
     add_card(s, 4.77, 1.95, 3.78, 4.65, "Q2 · O1 CHANGE PROVENANCE",
              "o1-evidence-demo & o1-netconfd-rs",
-             "• 7 lost-reply/restart fault cases + version-pinned DECISION_RULE.md v2.0\n• Author-built Rust reference server (83f8a49, 32/32 tests)\n\nSDO Context:\n• O-RAN WG10 · 3GPP SA5 TR 32.801-01 · IETF NETCONF",
+             "• 7 lost-reply/restart fault cases + version-pinned DECISION_RULE.md v2.0\n• Author-built Rust reference server (578e091, 32/32 tests)\n\nSDO Context:\n• O-RAN WG10 · 3GPP SA5 TR 32.801-01 · IETF NETCONF",
              border_color=AMBER)
     add_card(s, 8.79, 1.95, 3.78, 4.65, "Q3 · SERVICE SLA VERIFICATION",
              "autonomous-ran-assurance (683abc7)",
@@ -474,7 +474,7 @@ def build():
         add_text(s, 1.45, yy, 11.0, 0.40, hd, size=17, color=WHITE, bold=True)
         add_text(s, 1.45, yy + 0.38, 11.0, 0.50, desc, size=13.5, color=LIGHT_TEXT)
     add_text(s, 0.85, 6.78, 11.6, 0.4,
-             "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (83f8a49)  ·  github.com/mgunjan/autonomous-ran-assurance (683abc7)",
+             "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (578e091)  ·  github.com/mgunjan/autonomous-ran-assurance (683abc7)",
              size=11.8, color=GOLD, bold=True)
 
     # ---------------- Slide 18: Backup (Scope, Audit Hygiene & Limits) ----------------

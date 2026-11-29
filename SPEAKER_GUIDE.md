@@ -78,8 +78,8 @@
     ../o1-netconfd-rs/target/release/o1-netconfd-rs --fleet 36 --dashboard 127.0.0.1:8090 --listen 127.0.0.1:18900
     ```
   - Switch to Browser `http://127.0.0.1:8090` (zoom `125%`):
-    1. Point at the top KPI bar: **`36 Live O1 SSH Servers` running in `<25 MB RAM` (`-99.4% RAM` vs `4,320 MB` in `netopeer2`, `0 /dev/shm`)** across **LEO NTN**, **GPU AI-RAN**, and **6G ISAC**.
-    2. Click **`⚡ 1. Inject Paired H1 vs H2 Multi-Writer Storm`** -> watch `Q1 Read-Back` turn coral (`WRONG CREDIT!`) while `Q2+Q3 Rust` stays emerald (`100% Exact`).
+    1. Frame explicitly for 3GPP/O-RAN Chairs: *"While our 7-case benchmark tests O1 today, this 36-node single-process Rust sandbox (`urn:o1-6g-sandbox:*`) shows why 3GPP Release-20 6G OAM (`TR 32.801-01`) must solve causal provenance before Release-21 schemas freeze—across GPU AI-RAN, regenerative LEO NTN feeder-link blackouts, and 6G ISAC (`TR 22.837`) sensing guardrails."*
+    2. Click **`⚡ 1. Inject Paired H1 vs H2 Multi-Writer Storm`** -> watch `Q1 Read-Back` turn coral (`WRONG CREDIT!`) while `Q2+Q3 Rust` proves `EXACT: NOT_MINE`.
     3. Click **`🛰️ 2. Simulate LEO NTN Eclipse (sat-obc) & AOS Pass`** and **`📡 3. Inject T4 Southbound Radio Fault (Q3 NMDA)`** -> click any node card to display its live `o1p:owner`, `o1p:writer-origin`, `operationalState`, and SHA-256 `entry_hash` XML!
 - **Optional Full 8-Test CLI Suite (Track B 30-Min Slot, ~40s):** `./run_rust_demo.sh --narrate 3`
 

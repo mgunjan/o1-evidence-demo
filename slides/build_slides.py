@@ -198,7 +198,7 @@ def build():
              "Milind Gunjan · Independent Researcher (milindgunjan@gmail.com)",
              size=16.5, color=WHITE, bold=True)
     add_text(s, 0.85, 5.95, 11.6, 0.7,
-             "Independent research; views are solely the author's own and do not represent any employer.\nPinned artifacts: o1-evidence-demo · o1-netconfd-rs (578e091) · autonomous-ran-assurance (683abc7)",
+             "Independent research; views are solely the author's own and do not represent any employer.\nPinned artifacts: o1-evidence-demo · o1-netconfd-rs (578e091) · autonomous-ran-assurance (fa13ebc)",
              size=12.5, color=LIGHT_TEXT)
 
     # ---------------- Slide 2: Standalone Architectural Thesis ----------------
@@ -451,7 +451,7 @@ def build():
              "• 7 lost-reply/restart fault cases + version-pinned DECISION_RULE.md v2.0\n• Author-built Rust reference server (578e091, 32/32 tests)\n\nSDO Context:\n• O-RAN WG10 · 3GPP SA5 TR 32.801-01 · IETF NETCONF",
              border_color=AMBER)
     add_card(s, 8.79, 1.95, 3.78, 4.65, "Q3 · SERVICE SLA VERIFICATION",
-             "autonomous-ran-assurance (683abc7)",
+             "autonomous-ran-assurance (fa13ebc)",
              "• IEEE CQR (RTC 2026, Chicago)\n• 15 scenarios across 5G Core & O1 with cryptographic verification-policy digest binding (#2, #4)\n\nSDO Context:\n• 3GPP TS 28.100 & SA5 · ETSI ZSM",
              border_color=TEAL)
     add_footer(s, "All three repositories run automated pull-request CI checks on GitHub Actions")
@@ -474,7 +474,7 @@ def build():
         add_text(s, 1.45, yy, 11.0, 0.40, hd, size=17, color=WHITE, bold=True)
         add_text(s, 1.45, yy + 0.38, 11.0, 0.50, desc, size=13.5, color=LIGHT_TEXT)
     add_text(s, 0.85, 6.78, 11.6, 0.4,
-             "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (578e091)  ·  github.com/mgunjan/autonomous-ran-assurance (683abc7)",
+             "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (578e091)  ·  github.com/mgunjan/autonomous-ran-assurance (fa13ebc)",
              size=11.8, color=GOLD, bold=True)
 
     # ---------------- Slide 18: Backup (Scope, Audit Hygiene & Limits) ----------------

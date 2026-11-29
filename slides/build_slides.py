@@ -412,7 +412,7 @@ def build():
     add_header(s, "Open-Source Adoption Wedge · Single-Process 6G O1 Fleet Simulator & Visualizer",
                "100 Isolated O1 Nodes in <50 MB RAM Across AI-RAN, LEO NTN & 6G ISAC")
     fleet_viz_jpg = os.path.join(PAPER, "fig_6g_fleet_visualizer.jpg")
-    s.shapes.add_picture(fleet_viz_jpg, Inches(0.85), Inches(1.82), width=Inches(11.63))
+    s.shapes.add_picture(fleet_viz_jpg, Inches(2.31), Inches(1.92), height=Inches(4.90))
     add_footer(s, "Run locally in 1 command: cargo run --release -- --fleet 36 --dashboard 127.0.0.1:8090 · Embed in Rust via O1ServerBuilder (12 lines)")
 
     # ---------------- Slide 14: 3-Server Comparison Table ----------------

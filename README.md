@@ -19,7 +19,7 @@ This test pack checks whether standardized NETCONF mechanisms let an SMO (or any
 ./run_demo.sh --tests T1,T2,T3c   # run selected tests only
 ./run_demo.sh --narrate 4          # live-demo mode: plain-language caption + 4 s pause before each test
 
-./run_rust_demo.sh                 # Isolated zero-Docker run against o1-netconfd-rs (commit 578e091)
+./run_rust_demo.sh                 # Isolated zero-Docker run against o1-netconfd-rs (commit 14686f9)
 python3 demo_two_histories.py      # <90s side-by-side live stage demo (H1 vs. H2 recovered records)
 python3 recompute_tables.py --check # Regenerate & verify all tables from archived JSON records
 python3 -m unittest discover -s tests -v
@@ -154,7 +154,7 @@ Version-pinned decision rule (`DECISION_RULE.md` v2.0 / `DECISION_RULE_v1.md`) a
 - **Multi-vendor O1 interoperability experiment (rule 3):** Because `O1 V11.0.0` §6.1.1 (`REQ-GNC-FUN-8`) already addresses persistence of provisioning results across reset while leaving `RFC 6470` notifications and confirmed commit optional, the actionable RRSA experiment is testing **post-reconnect retrieval and operation correlation** across independent O-RAN O1 implementations with operator participation.
 - **Simulation vs. protocol boundary (rule 4):** Controlled bandit simulation (`ml_impact.py`, verified against archived JSONs with fixed-remediation ablation) bounds downstream sensitivity (`>6x` higher pure policy-learning regret under `S1` false credits) without making a normative standards claim.
 
-## Author-built Rust reference server: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs) (commit `578e091`)
+## Author-built Rust reference server: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs) (commit `14686f9`)
 
 To show constructively that a session-bound profile is achievable in a self-contained implementation, we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**: a zero-C-dependency Rust NETCONF-over-SSH server (`tokio` + `russh` + `quick-xml`) with an authoritative single-transaction `redb` ACID store (`state_meta` + SHA-256 `audit_wal`), write-before-notify ordering, WAL lag recovery, and explicit author-namespaced provenance extensions (`urn:mgunjan:o1-netconfd-rs:*`). Driven by `o1demo.py` (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **7/7 `D` with `0 X`** across all seven lost-reply fault scenarios on `M4b` and `M5b` (`1 D, 6 P, 0 X` on `M5a` alone), and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`. Excluded from Rule 1 because it is author-built.
 

@@ -214,7 +214,7 @@ def build():
              "Milind Gunjan · Independent Researcher (milindgunjan@gmail.com)",
              size=17, color=WHITE, bold=True)
     add_text(s, 0.85, 6.00, 11.6, 0.65,
-             "Open-source artifacts: github.com/mgunjan/o1-evidence-demo · o1-netconfd-rs (14686f9) · autonomous-ran-assurance (7a9af72)",
+             "Open-source benchmarks & reference server: github.com/mgunjan/o1-evidence-demo",
              size=12.5, color=LIGHT_TEXT)
     add_notes(s, """
 [TIMING: 0:00 - 0:30]
@@ -233,11 +233,11 @@ When an O1 session drops mid-operation, how does an AI agent know whether its ow
              border_color=NAVY, body_size=14.0)
     add_card(s, 4.77, 1.85, 3.78, 4.75, "2 · TESTBED SCOPE",
              "Open-Source vs. Commercial Gear",
-             "• Empirical tests evaluate pinned open-source C servers (netopeer2, Clixon) plus an author-built Rust reference server (o1-netconfd-rs).\n\n• Findings apply strictly to the tested open-source stacks—not to commercial vendor O1 products until tested in a multi-vendor lab.",
+             "• Empirical tests evaluate two widely used open-source C NETCONF servers (netopeer2, Clixon) plus an author-built Rust reference server.\n\n• Findings apply strictly to the tested open-source stacks—not to commercial vendor O1 products until tested in a multi-vendor lab.",
              border_color=AMBER, body_size=14.0)
     add_card(s, 8.79, 1.85, 3.78, 4.75, "3 · SIMULATION BOUNDARY",
              "Protocol Evidence vs. RF KPIs",
-             "• Wire NETCONF tests measure exact protocol evidence after lost replies and process restarts.\n\n• Downstream AI/ML regret plots (ml_impact.py) are controlled Monte Carlo sensitivity bounds, not live RF field measurements.",
+             "• Wire NETCONF tests measure exact protocol evidence after lost replies and process restarts.\n\n• Downstream AI/ML regret plots are controlled Monte Carlo sensitivity bounds, not live RF field measurements.",
              border_color=TEAL, body_size=14.0)
     add_footer(s, "Main Deck · Slide 2 of 13 · Scope & research boundaries")
     add_notes(s, """
@@ -368,7 +368,7 @@ And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughpu
 
     # ---------------- Slide 7: How We Derived Our 7 Fault Cases (5:55 - 7:10) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "5 · Systematic Fault Test Design (o1demo.py)",
+    add_header(s, "5 · Systematic Fault Test Design",
                "7 Fault Scenarios Derived from 3 Real-World O1 Failure Axes")
     s.shapes.add_picture(os.path.join(PAPER, "fig_paired_histories.png"),
                          Inches(0.65), Inches(1.82), width=Inches(6.25))
@@ -446,62 +446,60 @@ And across every single server, plain <get-config> read-back caused 4 out of 7 w
 
     # ---------------- Slide 10: Rust Reference Server (9:50 - 10:50) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "8 · Constructive Reference Server · mgunjan/o1-netconfd-rs (14686f9)",
-               "Proving Both C Bugs Are Fixable Cleanly in One Binary")
-    add_card(s, 0.75, 1.85, 3.78, 4.75, "1 · SINGLE ACID redb COMMIT",
+    add_header(s, "8 · Constructive Reference Implementation",
+               "Proving Both C-Server Bugs Are Fixable Cleanly")
+    add_card(s, 0.75, 1.85, 3.78, 4.75, "1 · ATOMIC PERSISTENCE",
              "Write-Before-Notify",
-             "• Commits datastore state + SHA-256 hash-chained audit WAL in one ACID redb transaction BEFORE updating memory or notifying subscribers.\n\n• Lagging RFC 5277 clients recover missed events from the WAL.",
+             "• Commits configuration state and tamper-evident audit log in one atomic transaction BEFORE updating memory or notifying subscribers.\n\n• Reconnecting clients never miss an edit during replay.",
              border_color=TEAL, body_size=14.0)
     add_card(s, 4.77, 1.85, 3.78, 4.75, "2 · RESTART STATE MACHINE",
              "Zero Stale or Unissued IDs",
-             "• Algebraic state (Idle | PendingConfirmed): startup recovery restores pre-commit state and resets to Idle in one transaction.\n\n• Emits RFC 6470 <server/> on rollback and rejects both unissued & rolled-back tokens (7/7 exact).",
+             "• Explicit confirmed-commit state machine: on server restart, recovery restores pre-commit config and clears pending tokens atomically.\n\n• Logs RFC 6470 <server/> on rollback and achieves 7/7 exact on both replay & probe.",
              border_color=AMBER, body_size=14.0)
-    add_card(s, 8.79, 1.85, 3.78, 4.75, "3 · SELF-CONTAINED RUST",
-             "Zero External C Libraries",
-             "• Pure async Rust (tokio, russh, quick-xml, redb) with 35/35 CI tests passing.\n\n• Custom provenance extensions use an explicit author namespace (urn:mgunjan:*); built as a reference server, not counted as an independent vendor stack.",
+    add_card(s, 8.79, 1.85, 3.78, 4.75, "3 · SELF-CONTAINED REFERENCE",
+             "Open-Source Reference Server",
+             "• Lightweight single-binary Rust NETCONF server with zero external C library dependencies.\n\n• Built solely to demonstrate that the session-bound profile is cleanly implementable (not counted as an independent vendor stack).",
              border_color=NAVY, body_size=14.0)
-    add_footer(s, "Main Deck · Slide 10 of 13 · Tested across SIGKILL process restarts, injected I/O faults & L4 TCP drops")
+    add_footer(s, "Main Deck · Slide 10 of 13 · Verified across live server restarts, write failures, and transport drops")
     add_notes(s, """
 [TIMING: 9:50 - 10:50]
-To prove constructively that both C failure modes can be eliminated cleanly, I built o1-netconfd-rs in pure async Rust.
-Every mutation commits datastore state and a SHA-256 hash-chained notification record in a single ACID redb transaction BEFORE updating in-memory state or emitting live notifications.
-Confirmed commit is modeled as an explicit Idle-or-Pending state machine: on process restart, recovery restores the pre-commit config, clears the dead persist-id back to Idle, and logs RFC 6470 <changed-by><server/></changed-by>—scoring 7 out of 7 exact on both session replay and persist-id probing.
-Now let's watch two live AI-RAN agents run against this server over real SSH2 NETCONF!
+To prove constructively that both C failure modes can be eliminated cleanly, I built a lightweight open-source Rust reference O1 server.
+First, every mutation commits configuration state and a hash-chained audit record atomically BEFORE updating in-memory state or emitting live notifications.
+Second, confirmed commit uses an explicit restart-safe state machine: on server restart, recovery restores the pre-commit config, clears dead confirmation tokens, and logs RFC 6470 <changed-by><server/></changed-by>—achieving 7 out of 7 exact on both session replay and token probing.
+Now let's switch to a live demonstration and watch both agents face these exact failures over real SSH2 NETCONF!
 """)
 
     # ---------------- Slide 11: DEDICATED LIVE STAGE DEMO SLIDE (10:50 - 13:20) ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 0.48, 11.6, 0.35,
-             "9 · LIVE STAGE DEMO · REAL SSH2 NETCONF ON LOOPBACK (127.0.0.1 · ZERO WI-FI REQUIRED)",
+    add_text(s, 0.85, 0.50, 11.6, 0.35,
+             "9 · LIVE STAGE DEMONSTRATION · REAL SSH2 NETCONF (LOCAL LOOPBACK · ZERO WI-FI)",
              size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 0.88, 11.6, 0.72,
-             "Live AI-RAN Agent Arena: Watching False Credit Poison Policy",
-             size=26.5, color=WHITE, bold=True)
-    add_banner(s, 0.85, 1.78, 11.62, 0.72,
-               "Visual Arena:  .venv/bin/python live_agent_arena.py  ->  http://127.0.0.1:8088",
-               fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=15.8, mono=True)
-    add_text(s, 0.95, 2.58, 11.4, 0.88,
-             "Two live AI-RAN bandit agents share 4 cells on o1-netconfd-rs over real SSH2 NETCONF (ncclient):\n"
-             "-> Watch Left Agent (<get-config>) ingest poisoned rewards on T2, T5 & real SIGKILL T3c until its learned Q-table inverts,\n"
-             "   while Right Agent (RFC 6470 + 5277 replay) blocks every spoofed update and stays converged (0 wrong credits).",
-             size=13.8, color=LIGHT_TEXT)
-    add_banner(s, 0.85, 3.68, 11.62, 0.72,
-               "CLI Proof:     .venv/bin/python demo_two_histories.py  &&  ./run_rust_demo.sh",
-               fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=15.8, mono=True)
-    add_text(s, 0.95, 4.48, 11.4, 0.85,
-             "Reproducible 1-command terminal proof printing identical UNLOCKED read-back side-by-side with exact RFC 6470 session-ID records and live SIGKILL recovery.",
-             size=13.8, color=LIGHT_TEXT)
-    add_banner(s, 0.85, 5.62, 11.62, 0.88,
-               "100% Real Wire Traffic: Bottom XML pane displays live <get-config> & <netconf-config-change> frames captured over SSH2 (no hardcoded verdicts).",
-               fill_color=TEAL, text_color=WHITE, size=14.5)
-    add_footer(s, "Main Deck · Slide 11 of 13 · Local loopback execution on macOS/Linux · Synthetic bandit reward model on real SSH2 wire evidence", dark=True)
+    add_text(s, 0.85, 0.90, 11.6, 0.72,
+             "Live Demo: Same Cell State, Opposite Ground Truth",
+             size=28, color=WHITE, bold=True)
+    add_card(s, 0.85, 1.85, 3.72, 3.35, "STEP 1 · REPLY LOST VS. COMPETING APP",
+             "Identical UNLOCKED State",
+             "We run two live SSH2 scenarios back-to-back:\n• Agent unlocks cell, reply drops\n• Agent drops; competing app unlocks cell\n\nBoth agents read the exact same UNLOCKED state.",
+             border_color=GOLD, body_size=13.5)
+    add_card(s, 4.80, 1.85, 3.72, 3.35, "STEP 2 · LIVE SERVER CRASH",
+             "Restart Mid-Commit",
+             "We kill and restart the live O1 server mid-commit, then a competing app unlocks the cell.\n\nWatch Today's Agent take false credit while Session Replay catches the rollback & override.",
+             border_color=RED, body_size=13.5)
+    add_card(s, 8.75, 1.85, 3.72, 3.35, "STEP 3 · LIVE WIRE PROOF",
+             "Real NETCONF Packets",
+             "Every verdict is computed live from real SSH2 NETCONF replies:\n• <get-config> read-back\n• RFC 6470 session-ID log\n• Confirmed-commit probe",
+             border_color=TEAL, body_size=13.5)
+    add_banner(s, 0.85, 5.55, 11.62, 0.92,
+               "Switching to Live Local Demo -> Watch Today's Read-Back Agent (Red: Wrong Credit) vs. Causal-Provenance Agent (Green: Exact Attribution)",
+               fill_color=TEAL, text_color=WHITE, size=15.0)
+    add_footer(s, "Main Deck · Slide 11 of 13 · 100% live local SSH2 NETCONF sessions (zero pre-recorded outputs)", dark=True)
     add_notes(s, """
 [TIMING: 10:50 - 13:20 — SWITCH TO BROWSER AT http://127.0.0.1:8088]
-Let's watch this happen live over real SSH2 NETCONF on localhost—zero Wi-Fi required!
-1. Click "1. Run 3 Healthy Episodes": Both agents run real SSH2 <edit-config> + <commit> sessions and learn the optimal WAKE policy together (0 errors).
-2. Click "2. Inject Lost-Reply + Competing ops2 (T1 / T2 / T5)": Point at the Left Agent (<get-config>)—its Wrong Credits jump, and its Q(WAKE) bar drops! Point at the Right Agent (RFC 6470 + 5277)—0 wrong credits, poisoned updates blocked!
-3. Click "3. Inject REAL SIGKILL Crash + ops2 Override (T3c)": Notice the server PID changes in the top bar (real SIGKILL + restart!), the Left Agent's policy INVERTS to SLEEP (INVERTED!), and point at the bottom-right XML inspector showing the real RFC 6470 <netconf-config-change> from ops2 alongside identical UNLOCKED <get-config> on the left.
+Let's run this live over real SSH2 NETCONF right here on my laptop—zero Wi-Fi, nothing pre-recorded.
+1. Click "1. Reply Lost (Agent Succeeded)": Tower 1 is UNLOCKED. Both agents say success—but read-back is only right by luck.
+2. Click "2. Competing App Acted": Tower 2 is ALSO UNLOCKED! Point at the giant RED card on the left: Today's Read-Back Agent says "My Change Worked!" (WRONG CREDIT). Point at the giant GREEN card on the right: Session Replay catches that 'ops2' made the edit!
+3. Click "3. Server Crash & Restart": Notice the live server PID changes in the top bar. Read-Back gets fooled again; Session Replay catches both the server rollback and 'ops2' override, with the live SSH2 wire evidence right below.
 Switch back to Slide 12.
 """)
 
@@ -523,10 +521,10 @@ Switch back to Slide 12.
     )
     s.shapes.add_picture(ml_png, Inches(7.50), Inches(1.82), width=Inches(5.08))
     add_card(s, 7.50, 4.38, 5.08, 2.29, "MONTE CARLO BANDIT SIMULATION",
-             "ml_impact.py (1,000 Episodes × 20 Seeds)",
+             "1,000 Episodes × 20 Seeds",
              "• At 10% fault rate, read-back's 4/7 false credits raise pure arm-selection regret from 7.2 to 85.4 (>6x in joint ablation).\n• Synthetic sensitivity bound (not live RF data).",
              border_color=TEAL, body_size=13.0, compact_head=True)
-    add_footer(s, "Main Deck · Slide 12 of 13 · All tables auto-verified from archived JSONs via python3 recompute_tables.py --check")
+    add_footer(s, "Main Deck · Slide 12 of 13 · All results fully reproducible from archived wire traces")
     add_notes(s, """
 [TIMING: 13:20 - 14:40]
 Stepping back from the live demo, this table summarizes all 3 servers in plain English:
@@ -560,8 +558,8 @@ And on the right, running 1,000-episode Monte Carlo bandit simulations confirms 
         add_text(s, 1.45, yy, 11.0, 0.40, hd, size=17.2, color=WHITE, bold=True)
         add_text(s, 1.45, yy + 0.39, 11.0, 0.56, desc, size=13.8, color=LIGHT_TEXT)
     add_text(s, 0.85, 6.72, 11.8, 0.4,
-             "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (14686f9)  ·  github.com/mgunjan/autonomous-ran-assurance (7a9af72)",
-             size=11.2, color=GOLD, bold=True)
+             "Open-Source Code & Benchmarks:  github.com/mgunjan/o1-evidence-demo   ·   github.com/mgunjan/o1-netconfd-rs",
+             size=12.0, color=GOLD, bold=True)
     add_notes(s, """
 [TIMING: 14:40 - 16:00 — STOP HERE FOR Q&A (APPENDIX SLIDES 14-19 FOLLOW FOR DEEP-DIVE QUESTIONS)]
 So I want to leave the O-RAN, 3GPP, and IETF leaders in this room with one concrete, actionable request during the Release 20 study window before Release 21 freezes schemas in 2027:

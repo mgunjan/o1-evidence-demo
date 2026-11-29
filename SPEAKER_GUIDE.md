@@ -27,17 +27,17 @@
 
 ## 1. Dual Pacing Tracks (Minute-by-Minute Run-of-Show)
 
-### Track A: 20-Minute Slot (`5:00–5:20 PM` · 11 Slides · `15:30` Talk + Demo / `4:30` Q&A)
+### Track A: 20-Minute Slot (`5:00–5:20 PM` · 12 Main Slides + 8 Appendix Backup Slides · `15:30` Talk + Demo / `4:30` Q&A)
 
 | Clock Time | Slides | Segment | Key Beat & Stage Action |
 | :--- | :--- | :--- | :--- |
-| **`5:00:00–5:02:30`** | **Slides 1–2** | **1. Set the Stage in Plain English** | Walk the 3-step story: an rApp sends *"UNLOCK `cell-1`"*, SSH drops, another controller touches `cell-1`, and `<get-config>` read-back takes false credit (`WHAT` vs `WHO`). |
-| **`5:02:30–5:05:30`** | **Slides 3–4** | **2. Why It Matters & `Q1 / Q2 / Q3`** | Contrast Kubernetes O2 `managedFields` vs O1 YANG, AI reward poisoning, and separate `Q1` (state), `Q2` (provenance — this talk), and `Q3` (radio KPIs). |
-| **`5:05:30–5:07:30`** | **Slides 5–6** | **3. Fault Suite (`T1–T6`) & Spec Gap** | Explain our 7 lost-reply test cases (`T1` reply drop, `T2` competing `ops2`, `T3a–c` restart, `T5` shared login, `T6` cancel; plus `T0` baseline & `T4` RF KPI control) and why O1 leaves replay optional. |
-| **`5:07:30–5:10:00`** | **Slide 7** | **4. Two C Stacks (`netopeer2` & `Clixon`)** | Plain read-back causes `4/7` wrong credits on every server. `netopeer2` accepts a dead `persist-id` after restart (`T3c`) while its `RFC 6470+5277` session-ID replay gets `7/7` exact; `Clixon` accepts never-issued tokens (`4/7` wrong credits). |
-| **`5:10:00–5:13:00`** | **Slide 8** | **5. `o1-netconfd-rs` + Live SSH2 Demo** | Show `o1-netconfd-rs` (`14686f9`, single ACID `redb` transaction + restart reset -> `7/7` exact), then switch to Terminal and run `python3 demo_two_histories.py` or `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3`. |
-| **`5:13:00–5:15:30`** | **Slides 9–11** | **6. Scorecard, Roadmap & RRSA Ask** | Show the 3-server plain-English scorecard + `>6x` simulated policy regret, active issues (`#27` `If-Match`, `#28` `OCUDU` HIL), and the 1-sentence multi-vendor O1 experiment ask. |
-| **`5:15:30–5:20:00`** | **Q&A** | **7. Anchor Q&A** | Take 3–4 questions using crisp 2-sentence answers (Section 5). Yield floor cleanly at `5:20:00 PM`. |
+| **`5:00:00–5:02:25`** | **Slides 1–3** | **1. Title, Disclaimer & Plain-English Story** | State personal-capacity & open-source scope disclaimer (Slide 2), then walk the 3-step story (Slide 3): rApp sends *"UNLOCK `cell-1`"*, SSH drops, another controller touches `cell-1`, and `<get-config>` takes false credit (`WHAT` vs `WHO`). |
+| **`5:02:25–5:05:15`** | **Slides 4–5** | **2. Cloud (`O2`) vs Radio (`O1`) & `Q1/Q2/Q3`** | Contrast Kubernetes O2 `managedFields` vs O1 YANG blindness, AI reward poisoning, and separate `Q1` (state), `Q2` (provenance — this talk), and `Q3` (radio KPIs). |
+| **`5:05:15–5:08:00`** | **Slides 6–7** | **3. Fault Suite (`T1–T6`) & Spec Gap** | Explain our 7 lost-reply test cases (`T1` reply drop, `T2` competing `ops2`, `T3a–c` restart, `T5` shared login, `T6` cancel; plus `T0` baseline & `T4` RF KPI control) and why O1 leaves replay optional. |
+| **`5:08:00–5:11:00`** | **Slides 8–9** | **4. Two C Stacks & Rust Reference Fix** | Plain read-back causes `4/7` wrong credits on every server. `netopeer2` accepts a dead `persist-id` after restart (`T3c`) while its `RFC 6470+5277` session-ID replay gets `7/7` exact; `Clixon` accepts never-issued tokens (`4/7` wrong credits). `o1-netconfd-rs` (`14686f9`) fixes both (`7/7` exact). |
+| **`5:11:00–5:13:30`** | **Slide 10** | **5. Dedicated Live Stage Demo (`127.0.0.1`)** | Switch to Terminal: run `.venv/bin/python demo_two_histories.py` (`~15s`) and `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3` (`~35s`). Point at identical `UNLOCKED` read-back vs exact `MINE` / `NOT_MINE` session-ID replay. |
+| **`5:13:30–5:16:00`** | **Slides 11–12** | **6. Scorecard, Roadmap & RRSA Ask** | Show the 3-server plain-English scorecard + `>6x` simulated policy regret, active issues (`#27` `If-Match`, `#28` `OCUDU` HIL), and the 1-sentence multi-vendor O1 experiment ask. |
+| **`5:16:00–5:20:00`** | **Slides 13–20** | **7. Anchor Q&A (With Appendix A1–A7)** | Take 3–4 questions; flip to **Appendix Slides 14–20** if asked for exact clause audits or per-scenario `D/P/I/X` matrices. |
 
 ---
 

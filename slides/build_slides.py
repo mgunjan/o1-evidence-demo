@@ -254,16 +254,16 @@ Third, we strictly separate live wire protocol measurements from our downstream 
                "What Happens When an AI Agent Loses Its O1 Reply?")
     add_card(s, 0.75, 1.85, 3.78, 3.65, "STEP 1 · IN-FLIGHT DROP",
              "Agent Sends Edit, Reply Is Lost",
-             "An Energy-Saving rApp sends \"UNLOCK cell-1\" over O1 (NETCONF/SSH).\n\nBefore <ok/> comes back, the SSH session drops or times out.",
-             border_color=AMBER, body_size=14.8)
+             "An Energy-Saving rApp (an AI app in the SMO, O-RAN's management system) sends \"UNLOCK cell-1\" (turn the cell on) over O-RAN's O1 management interface (NETCONF over SSH).\n\nBefore the <ok/> reply comes back, the SSH session drops.",
+             border_color=AMBER, body_size=13.4)
     add_card(s, 4.77, 1.85, 3.78, 3.65, "STEP 2 · SHARED CELL REALITY",
              "Other Writers Touch cell-1 Too",
-             "On a real RAN, that agent is not alone.\n\nWhile it reconnects, a Mobility rApp, a SON controller, or a pod restart can change cell-1.",
-             border_color=TEAL, body_size=14.8)
+             "On a real RAN, that agent is not alone.\n\nWhile it reconnects, a Mobility rApp, a Self-Organizing Network (SON) controller, or a pod restart can change cell-1.",
+             border_color=TEAL, body_size=14.2)
     add_card(s, 8.79, 1.85, 3.78, 3.65, "STEP 3 · TODAY'S SHORTCUT",
              "Read-Back Takes False Credit",
-             "Today's controllers reconnect, run <get-config>, see cell-1 = UNLOCKED, and mark the job \"Success\"—even when another app made the change!",
-             border_color=RED, body_size=14.8)
+             "Today's controllers reconnect, run <get-config> (read the cell's current setting), see cell-1 = UNLOCKED (on), and mark the job \"Success\"—falsely claiming credit even when another app made the change!",
+             border_color=RED, body_size=13.6)
     add_banner(s, 0.75, 5.80, 11.83, 0.92,
                "Core Problem: Reading current state (<get-config>) tells an agent WHAT the cell looks like right now — never WHO caused the change.",
                fill_color=NAVY, text_color=GOLD, size=15.8)
@@ -289,9 +289,9 @@ That shortcut confuses WHAT the state is right now with WHO caused the transitio
         ("1 · O1 MANAGEMENT", "SMO & AI rApps",
          "Provision cell admin state, handover policies, and slice parameters over O1 NETCONF/YANG + 3GPP TS 28.532."),
         ("2 · RADIO CONTROL", "SON & Near-RT RIC",
-         "Modify overlapping cell and RRM parameters concurrently while O1 edits or confirmed commits are in flight (TS 28.627)."),
+         "Modify overlapping cell and radio-resource (RRM) parameters concurrently while O1 edits or confirmed commits (changes that auto-roll back unless confirmed) are in flight (TS 28.627)."),
         ("3 · PARALLEL OAM", "EMS & Shared Scripts",
-         "Multiple automation workflows acting concurrently—often sharing static service logins or tokens."),
+         "Element Management (EMS) and parallel automation workflows acting concurrently—often sharing static service logins or tokens."),
         ("4 · CLOUD PLATFORM", "Pod Restarts & Drops",
          "Managed-node restarts roll back unconfirmed commits and drop in-flight RPC replies before the SMO reconnects."),
     ]
@@ -322,7 +322,7 @@ And look at the architectural contrast in the bottom bar: over O-RAN's cloud int
         [2.1, 5.33, 4.4],
         ["Driver", "Real-World Operational Evidence", "Current Standards Anchor"],
         [
-            ["Operators", "NGMN Phase III (Aug 2026): \"no standardised framework yet to manage agent identity, authorisation, and safe operation across domains\"", "O-RAN WG11 mandates per-user NACM on O1 (ETSI TS 104 104 V9.1.0)"],
+            ["Operators", "NGMN Phase III (Aug 2026): \"no standardised framework yet to manage agent identity, authorisation, and safe operation across domains\"", "O-RAN WG11 mandates per-user access control (NACM) on O1 (ETSI TS 104 104 V9.1.0)"],
             ["Regulators", "UK Telecom Security Code of Practice (v1.1, Jul 2026): privileged access logged; configs audited \"to detect unexpected changes\"", "O1 V11.0.0 leaves NETCONF notifications & confirmed commit optional, so per-writer change evidence is not guaranteed"],
             ["Outages", "FCC report on AT&T's Feb 2024 nationwide outage (DOC-404150A1): traced to a configuration change with insufficient change-approval controls", "Change attribution is treated as essential by investigators"],
             ["Multi-Writer AI-RAN", "O-RAN WG2 Conflict Management; 3GPP Rel-20 TR 32.801-01 studies AI agents as OAM consumers across O-CU & O-DU", "3GPP TS 28.627 requires reporting \"which SON functions modified parameter(s)\""],
@@ -372,6 +372,9 @@ And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughpu
                "Seven Lost-Reply Scenarios Chosen From Situations Operators Hit")
     s.shapes.add_picture(os.path.join(PAPER, "fig_paired_histories.png"),
                          Inches(0.65), Inches(1.82), width=Inches(6.25))
+    add_banner(s, 0.65, 6.12, 6.25, 0.78,
+               "Diagram key: H1 / H2 = the two possible histories · MINE = the agent's own change · NOT MINE = another app's change · S1 = today's read-back recovery",
+               fill_color=NAVY, text_color=WHITE, size=11.0)
     add_card(s, 7.10, 1.82, 5.48, 4.92, "TEST IDs ARE THE AUTHOR'S OWN LABELS",
              "7 Scenarios Grouped Into 3 Situations",
              "1. Network Drop & Contention (2 cases):\n"
@@ -433,7 +436,7 @@ Meanwhile, row 4 is the good news: IETF RFC 6470 plus RFC 5277 replay already re
              "• Missing Replay: Does not implement optional RFC 6470 config-change notifications, leaving reconnecting agents blind.",
              border_color=RED, body_size=13.8)
     add_banner(s, 0.75, 5.88, 11.83, 0.86,
-               "Bottom Line Across Both C Stacks: Plain <get-config> read-back caused 4/7 WRONG CREDITS on every server. Session-ID Replay (RFC 6470 + 5277) achieved 7/7 EXACT on netopeer2.",
+               "Bottom Line: Plain <get-config> read-back made 4 of 7 WRONG-CREDIT decisions (claiming another app's change as its own) on every server. Session-ID Replay (RFC 6470 + 5277) was exact in 7 of 7 on netopeer2.",
                fill_color=NAVY, text_color=WHITE, size=14.5)
     add_footer(s, "Main Deck · Slide 9 of 13 · Full per-scenario matrices preserved in Appendix Slides 17 & 18")
     add_notes(s, """
@@ -524,7 +527,7 @@ Switch back to Slide 12.
              "1,000 Episodes × 20 Seeds",
              "• At 10% fault rate, read-back's 4/7 false credits raise pure arm-selection regret from 7.2 to 85.4 (>6x in joint ablation).\n• Synthetic sensitivity bound (not live RF data).",
              border_color=TEAL, body_size=13.0, compact_head=True)
-    add_footer(s, "Main Deck · Slide 12 of 13 · All results fully reproducible from archived wire traces")
+    add_footer(s, "Main Deck · Slide 12 of 13 · \"wrong\" = agent wrongly claims another app's change as its own · reproducible from archived wire traces")
     add_notes(s, """
 [TIMING: 13:20 - 14:40]
 Stepping back from the live demo, this table summarizes all 3 servers in plain English:
@@ -665,7 +668,7 @@ Explain our self-imposed 5-outcome grading scale (D, P, I, X, U) and why M5a (pe
     add_banner(s, 0.75, 5.92, 11.83, 0.82,
                "10/10 Repeat Runs Identical: Median loopback retrieval latency = 104 ms (read-back), 204 ms (persist-id probe), 317 ms (RFC 5277 replay); 0 session-ID collisions.",
                fill_color=NAVY, text_color=WHITE, size=13.5)
-    add_footer(s, "Appendix A3 (Slide 17) · netopeer2 f196f34 · sysrepo 64d9a3a · libnetconf2 33056f7 · libyang bb0d55f")
+    add_footer(s, "Key: M1 read-back · M4a/b replay by username / session-id · M5a/b token probe alone / + read-back · D exact · P partial · I indeterminate · X wrong")
     add_notes(s, """
 [APPENDIX A3 — Q&A BACKUP FOR EXACT NETOPEER2 SCORES & LATENCY]
 Full cell-by-cell breakdown on netopeer2/sysrepo. Highlight M4b = 7/7 D, M5a = 2 X (T3a, T3c), M5b = 1 X (T3c), and the 317 ms vs 104 ms loopback replay overhead across 10 repeat runs.
@@ -691,7 +694,7 @@ Full cell-by-cell breakdown on netopeer2/sysrepo. Highlight M4b = 7/7 D, M5a = 2
         ],
         font_size=11.5
     )
-    add_footer(s, "Appendix A4 (Slide 18) · Exact match to Table VI in paper/paper.pdf · Verified by python3 recompute_tables.py --check")
+    add_footer(s, "Key: M-rows as in Slide 17 · S1 read-back agent · S3 token probe + read-back · S4 requires S2 (replay) and S3 to agree, else escalates to a human · esc. = escalation")
     add_notes(s, """
 [APPENDIX A4 — Q&A BACKUP FOR TABLE VI IN THE PAPER]
 This is the exact Table VI from the IEEE paper, including S4 (dual-agreement strategy requiring both replay S2 and persist-id S3 to agree, escalating otherwise: 1 escalation on netopeer2, 5 escalations on Clixon, 0 escalations on o1-netconfd-rs).

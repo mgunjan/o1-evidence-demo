@@ -57,6 +57,6 @@ As O-RAN evolves toward multi-writer AI-RAN (`O-CU` / `O-DU`), configuration rea
 ## Pinned Reproducible Revisions (Audited Suite)
 
 - **Test Pack, Scorer & Paper:** `https://github.com/mgunjan/o1-evidence-demo` (`python3 recompute_tables.py --check`)
-- **Rust Reference Server:** `https://github.com/mgunjan/o1-netconfd-rs` (commit `31760cf`, `23/23` `cargo test --locked` passing)
+- **Rust Reference Server:** `https://github.com/mgunjan/o1-netconfd-rs` (commit `83f8a49`, `32/32` `cargo test --locked` passing)
 - **Cross-Layer CQR Service Assurance:** `https://github.com/mgunjan/autonomous-ran-assurance` (commit `683abc7`, `15/15` scenarios + CI passing)
 - **Third-Party Baselines:** `netopeer2 f196f34` / `sysrepo 64d9a3a` and `Clixon 3dba587` / `cligen d0f96b3`

@@ -35,7 +35,7 @@
 | **`5:01:30–5:04:00`** | `1:30–4:00` | **2. Formal Problem (`Q1 ≠ Q2 ≠ Q3`)** | Contrast `H1` (commit applied, reply lost) vs. `H2` (request dropped, `ops2` wrote same `UNLOCKED` state). State **Proposition 1** and minimal tuple $\tau = (\texttt{principal}, \texttt{session\_id}, \texttt{op\_ref}, \texttt{target})$. Why `O1 V11.0.0` optionality + 3GPP `notifyMOIChanges` + `TS 28.104/28.105/23.288` leave `Q2` open. |
 | **`5:04:00–5:05:30`** | `4:00–5:30` | **3. Pre-Registered Method** | Paired-history fault injection (`T0–T6`) + `D / I / X` scoring (`X` worse than `I`) + SHA-256 frozen `DECISION_RULE.md` (Rules 1–4). |
 | **`5:05:30–5:08:30`** | **Hard Gate** | **4. C Baselines (`netopeer2` & `Clixon`)** | Read-back gets `4/7` wrong credits on both. `netopeer2` passes `M4b` (`7/7 D`, `317 ms` median replay vs `104 ms` read-back) but accepts **stale rolled-back `persist-id`** in `T3a/T3c` (`X`) and logs rollback as `root / session 0`. `Clixon` lacks RFC 6470 and **accepts never-issued `persist-id` with `<ok/>` (`6/7 X` on `M5a`, `4/7 X` on `M5b`)** due to `RFC 6241 §8.4.4.1` vs `§8.4.5.1` asymmetry. **Zero mechanisms pass both.** |
-| **`5:08:30–5:10:00`** | `8:30–10:00` | **5. GPU AI-RAN Sidecar (`o1-netconfd-rs`)** | Show how GPU `O-CU`/`O-DU` pods face 4-loop contention (`O1`, `E2`, `<1 ms` GPU dApps, `O2` restarts) and `5.3x–5.9x` regret—and how `o1-netconfd-rs` (`Zero /dev/shm`, `aarch64` Grace/BlueField-3 DPU + `x86_64`, hash-chained WAL) eliminates both C failure classes (`7/7` lost-reply `D`, `0` wrong credit). |
+| **`5:08:30–5:10:00`** | `8:30–10:00` | **5. Rust Reference Server (`o1-netconfd-rs`)** | Show how competing management apps, radio controllers, and cloud restarts create `>6x` policy-learning regret under read-back—and how `o1-netconfd-rs` (`83f8a49`, single ACID `redb` transaction + hash-chained WAL + `<server/>` rollback) eliminates both C failure classes (`7/7` lost-reply `D`, `0` wrong credit). |
 | **`5:10:00–5:13:00`** | **Hard Gate** | **6. Live Mac Terminal Demo** | Switch to Terminal. Run surgical 4-test cut: `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3` (~30s). Point at `scores.md` and `agent_ledger.md`. |
 | **`5:13:00–5:15:30`** | `13:00–15:30` | **7. Rel-20 → Rel-21 RRSA Ask** | Present the 4-SDO roadmap (O-RAN WG10/WG11, 3GPP SA5/SA2/SA3 Rel-20 studies, ETSI ZSM, IETF NETCONF/NMOP) and closing call-to-action. |
 | **`5:15:30–5:20:00`** | `15:30–20:00` | **8. Anchor Q&A** | Take 3–4 questions using crisp 2-sentence answers (Section 5). Yield floor cleanly at `5:20:00 PM`. |
@@ -61,27 +61,19 @@
 
 > "Good evening everyone. Every management interface we rely on in Open RAN today—O1 over NETCONF and the 3GPP Provisioning MnS—was designed for **state-centric** supervision: *what is the configuration value right now?*
 >
-> As we move from O-RAN toward GPU-accelerated AI-RAN and 6G autonomous networks—where `O-CU` and `O-DU` pods share `NRCellCU` and `NRCellDU` state across SMO rApps on O1, Near-RT RIC xApps on E2, sub-millisecond on-GPU dApps, and Kubernetes O2 pod restarts—state-centric management breaks down. Autonomous control loops and 3GPP analytics and ML pipelines do not just read state; they assign credit and train models on *which actor and operation caused a state transition*, and misattributing competing writes inflates closed-loop policy regret more than fivefold.
+> As we move from O-RAN toward AI-RAN and 6G autonomous networks—where management applications on O1, radio and SON controllers, and cloud platform restarts operate on the same cells—state-centric management breaks down. Autonomous control loops and 3GPP analytics and ML pipelines do not just read state; they assign credit and train models on *which actor and operation caused a state transition*, and misattributing competing writes raises simulated policy-learning regret more than sixfold.
 >
 > Look at the architectural gap in our stack today. On the cloud-native **O2** layer, Kubernetes Server-Side Apply and Nephio track per-field controller ownership right inside every object via `managedFields`, so one controller cannot silently claim another controller's write. Yet the instant management crosses the **O1** boundary into NETCONF, YANG, and 3GPP MnS, that writer provenance vanishes: YANG NMDA `origin` only says `intended` or `system`, and `notifyMOIChanges` only says `Management_operation`.
 >
-> For the record, this is independent research and solely my own view. Using an open observational-equivalence benchmark across seven lost-reply fault scenarios on two independent C NETCONF stacks—**`netopeer2`** and **`Clixon`**—I found that **zero** standardized mechanisms passed both, state read-back misattributed **four out of seven** recovery episodes, and `RFC 6241` contains an unstated token-validation gap. To close that gap constructively for GPU `O-CU` and `O-DU` pods without `/dev/shm` shared-memory contention, I built **`o1-netconfd-rs`**, a zero-C-dependency Rust O1 sidecar running on this Mac right now that scores **seven out of seven** across `SIGKILL` restarts with zero misattributions—and in a few minutes, we will test it live on stage."
+> For the record, this is independent research and solely my own view. Using an open observational-equivalence benchmark across seven lost-reply fault scenarios on two independent C NETCONF stacks—**`netopeer2`** and **`Clixon`**—I found that **zero** standardized mechanisms passed both, state read-back misattributed **four out of seven** recovery episodes, and `RFC 6241` contains an unstated idle-phase token gap. To show constructively that a session-bound profile is cleanly implementable, I built **`o1-netconfd-rs`**, a zero-C-dependency Rust O1 reference server running on this Mac right now that scores **seven out of seven** across `SIGKILL` restarts with zero misattributions—and in a few minutes, we will test it live on stage."
 
 ---
 
-## 3. Live Mac Terminal + 6G Fleet Mission-Control Visualizer Cue Sheet
+## 3. Live Mac Terminal Stage Cue Sheet (`127.0.0.1` Loopback SSH2)
 
-- **Part 1 — `<60s` Side-by-Side CLI Proof:** `.venv/bin/python demo_two_histories.py` *(shows `H1` vs `H2` side-by-side: identical `UNLOCKED` read-back, and the exact recovered `RFC 6470` / `persist-id` record that flips `MINE -> CREDIT` to `NOT_MINE -> ALERT`)*
-- **Part 2 — Visual Finale (`http://127.0.0.1:8090` Live 36-Node 6G Fleet Mission Control):**
-  - Pre-start in background tab before walking on stage (zero Wi-Fi required):
-    ```bash
-    ../o1-netconfd-rs/target/release/o1-netconfd-rs --fleet 36 --dashboard 127.0.0.1:8090 --listen 127.0.0.1:18900
-    ```
-  - Switch to Browser `http://127.0.0.1:8090` (zoom `125%`):
-    1. Frame explicitly for 3GPP/O-RAN Chairs: *"While our 7-case benchmark tests O1 today, this 36-node single-process Rust sandbox (`urn:o1-6g-sandbox:*`) shows why 3GPP Release-20 6G OAM (`TR 32.801-01`) must solve causal provenance before Release-21 schemas freeze—across GPU AI-RAN, regenerative LEO NTN feeder-link blackouts, and 6G ISAC (`TR 22.837`) sensing guardrails."*
-    2. Click **`⚡ 1. Inject Paired H1 vs H2 Multi-Writer Storm`** -> watch `Q1 Read-Back` turn coral (`WRONG CREDIT!`) while `Q2+Q3 Rust` proves `EXACT: NOT_MINE`.
-    3. Click **`🛰️ 2. Simulate LEO NTN Eclipse (sat-obc) & AOS Pass`** and **`📡 3. Inject T4 Southbound Radio Fault (Q3 NMDA)`** -> click any node card to display its live `o1p:owner`, `o1p:writer-origin`, `operationalState`, and SHA-256 `entry_hash` XML!
-- **Optional Full 8-Test CLI Suite (Track B 30-Min Slot, ~40s):** `./run_rust_demo.sh --narrate 3`
+- **Part 1 — `<60s` Side-by-Side CLI Proof:** `.venv/bin/python demo_two_histories.py` *(opens real `ncclient` SSH2 sessions for `H1` vs `H2` side-by-side: identical `UNLOCKED` read-back, and the exact recovered `RFC 6470` / `persist-id` record that flips `MINE -> CREDIT` to `NOT_MINE -> ALERT`)*
+- **Part 2 — Live Fault & Restart Suite (`~30s` Track A):** `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3`
+- **Optional Full 8-Test CLI Suite (`~60s` Track B 30-Min Slot):** `./run_rust_demo.sh --narrate 3`
 
 | Screen Moment | Point At | Spoken Cue |
 | :--- | :--- | :--- |

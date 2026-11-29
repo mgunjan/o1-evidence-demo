@@ -192,13 +192,13 @@ def build():
              "From State Management to Causal Provenance:\nVerifying AI Agent Actions over O1,\nfrom O-RAN to AI-RAN",
              size=35, color=WHITE, bold=True)
     add_text(s, 0.85, 4.15, 11.4, 0.9,
-             "Fault test cases, version-pinned decision rule, and multi-server evidence across SMO rApps, E2 xApps, on-GPU dApps, and pod restarts",
+             "Fault test cases, version-pinned scoring rule, and multi-server evidence across management apps, radio controllers, and server restarts",
              size=18.5, color=GOLD)
     add_text(s, 0.85, 5.45, 11.4, 0.45,
              "Milind Gunjan · Independent Researcher (milindgunjan@gmail.com)",
              size=16.5, color=WHITE, bold=True)
     add_text(s, 0.85, 5.95, 11.6, 0.7,
-             "Independent research; views are solely the author's own and do not represent any employer.\nPinned artifacts: o1-evidence-demo · o1-netconfd-rs (31760cf) · autonomous-ran-assurance (683abc7)",
+             "Independent research; views are solely the author's own and do not represent any employer.\nPinned artifacts: o1-evidence-demo · o1-netconfd-rs (83f8a49) · autonomous-ran-assurance (683abc7)",
              size=12.5, color=LIGHT_TEXT)
 
     # ---------------- Slide 2: Standalone Architectural Thesis ----------------
@@ -212,38 +212,38 @@ def build():
              "Autonomous AI-RAN loops and 3GPP analytics/ML pipelines do not learn from static snapshots—they assign credit to causal state transitions.",
              size=18.5, color=LIGHT_TEXT)
 
-    # ---------------- Slide 3: GPU AI-RAN & O-CU / O-DU Multi-Loop Contention ----------------
+    # ---------------- Slide 3: Multi-Controller AI-RAN Contention ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "GPU-Accelerated AI-RAN (O-CU & O-DU)",
-               "Same O1 Boundary, Four Multi-Timescale Loops on GPU RAN Pods")
+    add_header(s, "From O-RAN to Multi-Controller AI-RAN",
+               "Same O1 Boundary, Competing Writers & Restarts on Shared RAN Cells")
     cw = 2.82
     gap = 0.18
     x0 = 0.75
     cards = [
-        ("1 · O1 (s – min)", "SMO & Non-RT RIC rApps",
-         "Manage both NRCellCU (O-CU-CP AI-RRM, GPU/DPU O-CU-UP PDCP/IPsec) and NRCellDU (cuBB L1) over O1 NETCONF/YANG + 3GPP TS 28.541 + VES."),
-        ("2 · E2 (10 ms – 1 s)", "Near-RT RIC xApps",
-         "Steer handover margins, slice RRM, and QoS parameters on overlapping O-CU and O-DU objects while O1 commits are in flight."),
-        ("3 · On-GPU (< 1 ms)", "CUDA dApps & Schedulers",
-         "Adapt slot-level MIMO, PRB blanking, and carrier sleep directly inside GPU-accelerated O-DU / O-CU containers."),
-        ("4 · O2 (Pod Lifecycle)", "Kubernetes / DMS Restarts",
-         "GPU container restarts roll back unconfirmed state (T3a–T3c) and erase volatile session context across reconnections."),
+        ("1 · O1 Management", "SMO & Management Apps (rApps)",
+         "Provision cell administrative state, handover policies, and slice parameters over O1 NETCONF/YANG + 3GPP TS 28.532 / TS 28.541."),
+        ("2 · Radio Control", "SON & Near-RT RIC Controllers",
+         "Modify overlapping cell and RRM parameters concurrently while O1 provisioning operations or confirmed commits are in flight (TS 28.627)."),
+        ("3 · Parallel OAM", "EMS & Shared-Account Sessions",
+         "Multiple management workflows or automation scripts acting concurrently—sometimes sharing static credentials (T5) or tokens (T6)."),
+        ("4 · Cloud Platform", "Process Restarts & Session Drops",
+         "Managed-node restarts roll back unconfirmed commits (T3a–T3c) and drop in-flight RPC replies before the SMO reconnects."),
     ]
     for i, (k, h, b) in enumerate(cards):
         add_card(s, x0 + i * (cw + gap), 1.95, cw, 3.55, k, h, b,
-                 border_color=(TEAL if i in (0, 2) else CARD_BORDER))
+                 border_color=(TEAL if i in (0, 1) else CARD_BORDER))
     add_banner(s, 0.75, 5.75, 11.83, 0.92,
-               "AI-RAN Consequence: Without O1 causal provenance, 3GPP TS 28.104 (MDA) & TS 28.105 (AI/ML) pipelines mislabel competing writes and GPU pod restarts as outcomes of the agent's own policy — inflating cumulative regret 5.3x–5.9x.",
+               "AI-RAN Consequence: Without O1 change provenance, 3GPP TS 28.104 (MDA) & TS 28.105 (AI/ML) pipelines mislabel competing writes and restart rollbacks as outcomes of the agent's own action — raising simulated policy-learning regret >6x.",
                fill_color=NAVY, text_color=WHITE, size=14)
-    add_footer(s, "3GPP TS 28.541 NRM (NRCellCU / NRCellDU) · AI-RAN Alliance · NVIDIA Aerial / Grace-Hopper / BlueField-3 DPU architectures")
+    add_footer(s, "O-RAN O1 (ETSI TS 104 043 V11.0.0) · 3GPP TS 28.532, TS 28.627 & Rel-20 TR 32.801-01 · AI-RAN Alliance")
 
-    # ---------------- Slide 4: PaperBanana GPU AI-RAN Architecture Diagram ----------------
+    # ---------------- Slide 4: Architecture Diagram ----------------
     s = prs.slides.add_slide(blank)
     add_header(s, "End-to-End Architecture",
-               "GPU-Accelerated O-CU & O-DU Causal Provenance Stack")
-    s.shapes.add_picture(os.path.join(PAPER, "fig_airan_architecture.png"),
-                         Inches(2.22), Inches(1.72), height=Inches(5.00))
-    add_footer(s, "Figure 1 in IEEE RRSA paper · Bridges O2 managedFields to O1 NETCONF/YANG and 3GPP TS 28.104 / 28.105 / 23.288 pipelines")
+               "Competing Writers, O1 Stacks & Post-Reconnect Verification")
+    s.shapes.add_picture(os.path.join(PAPER, "fig_o1_architecture.jpg"),
+                         Inches(2.38), Inches(1.62), height=Inches(5.05))
+    add_footer(s, "Figure 1 in IEEE RRSA paper · Separating state read-back (Q1), change provenance (Q2), and service verification (Q3)")
 
     # ---------------- Slide 5: Problem Formulation (Q1 != Q2 != Q3 + Proposition 1) ----------------
     s = prs.slides.add_slide(blank)
@@ -254,7 +254,7 @@ def build():
              "Answered by get-config read-back.\n\nProposition 1: Mathematically incapable of separating H1 (mine) from H2 (competing writer) whenever both reach s1.")
     add_card(s, 4.77, 1.90, 3.78, 2.55, "QUESTION Q2 · THIS TALK",
              "Did my operation cause it?",
-             "Requires persistent, retrievable causal binding:\nτ = (principal, session_id, op_ref, target)\nsurviving session drops and pod restarts.",
+             "Requires persistent, retrievable causal binding:\nτ = (principal, session_id, op_ref, target)\nsurviving session drops and server restarts.",
              border_color=AMBER, fill_color=WHITE)
     add_card(s, 8.79, 1.90, 3.78, 2.55, "QUESTION Q3 · SERVICE SLA",
              "Did the service recover?",
@@ -264,7 +264,7 @@ def build():
                "get-config(running) -> administrativeState = UNLOCKED   [identical in H1 (MINE) and H2 (NOT_MINE)]",
                fill_color=NAVY, text_color=GOLD, size=14.5, mono=True)
     add_text(s, 0.75, 5.68, 11.83, 1.0,
-             "Three orthogonal properties often conflated in specifications:\n• Persistence (survives session loss & pod restart)   • Retrievability (pull/replay after reconnect)   • Granularity (principal + session + operation)",
+             "Three orthogonal properties often conflated in specifications:\n• Persistence (survives session loss & restart)   • Retrievability (pull/replay after reconnect)   • Granularity (principal + session + operation)",
              size=14.5, color=INK)
     add_footer(s, "Proposition 1 & minimal attribution tuple τ formalized in Section III of paper/paper.pdf")
 
@@ -274,7 +274,7 @@ def build():
                "Paired Histories (H1 vs. H2) & 7-Scenario Verdict Summary")
     s.shapes.add_picture(os.path.join(PAPER, "fig_paired_histories.png"),
                          Inches(2.90), Inches(1.72), height=Inches(5.00))
-    add_footer(s, "Figure 2 in IEEE RRSA paper · Audited strict 4-verdict scoring over the 7 lost-reply fault scenarios (T1–T6)")
+    add_footer(s, "Figure 2 in IEEE RRSA paper · Audited 5-outcome grading over the 7 lost-reply fault scenarios (T1–T6)")
 
     # ---------------- Slide 7: Industry, Regulatory & Outage Drivers ----------------
     s = prs.slides.add_slide(blank)
@@ -374,46 +374,37 @@ def build():
 
     # ---------------- Slide 12: Author-Built Rust Reference Server (o1-netconfd-rs) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Author-Built Rust Reference Server · mgunjan/o1-netconfd-rs (31760cf)",
-               "Demonstrating Process-Restart Consistency & GPU AI-RAN Pod Fit")
+    add_header(s, "Author-Built Rust Reference Server · mgunjan/o1-netconfd-rs (83f8a49)",
+               "Demonstrating Process-Restart Consistency & Session-Bound Replay")
     add_card(s, 0.75, 1.90, 3.78, 4.70, "1 · AUTHORITATIVE redb COMMIT",
              "Write-Before-Notify Guarantee",
              "Single ACID redb transaction commits state_meta + SHA-256 audit_wal BEFORE swapping in-memory running state or broadcasting live notifications (o1-netconfd-rs#12).\n\nTested across injected snapshot & redb write failures, L4 TCP reply drops, and WAL lag recovery (#13).",
              border_color=TEAL)
-    add_card(s, 4.77, 1.90, 3.78, 4.70, "2 · ZERO /dev/shm FOR GPU PODS",
-             "~3 MB Native ARM64 / x86_64",
-             "Zero C dependencies and zero POSIX /dev/shm locks—avoiding contention with K8s GPU pod /dev/shm budgets (CUDA IPC, NCCL, DPDK).\n\nCompiles natively to aarch64 (NVIDIA Grace CPU & BlueField-3 DPU) and x86_64.",
+    add_card(s, 4.77, 1.90, 3.78, 4.70, "2 · PURE-RUST SINGLE BINARY",
+             "Zero External C Dependencies",
+             "Implemented in safe async Rust (tokio, russh, quick-xml, redb) with zero external C libraries.\n\nAll author-defined provenance capabilities and stand-in schemas use explicit non-SDO namespaces (urn:mgunjan:o1-netconfd-rs:*).",
              border_color=TEAL)
     add_card(s, 8.79, 1.90, 3.78, 4.70, "3 · SESSION-BOUND PROFILE",
-             "23/23 Locked CI Tests Passing",
-             "• PendingCommitState (Idle | PendingConfirmed): atomic restart reset + <server/> rollback\n• Per-leaf RFC 7952 ownership + IETF tx-id & W3C traceparent\n• 3GPP TS 28.532 VES notifyMOIChanges & NRCellCU/NRCellDU\n• Excluded from Rule 1 (author-built reference)",
+             "32/32 Locked CI Tests Passing",
+             "• PendingCommitState (Idle | PendingConfirmed): atomic restart reset + <server/> rollback\n• RFC 6470 + RFC 5277 replay & optional per-leaf provenance\n• Strict persist-id validation in idle & post-restart states\n• Excluded from Rule 1 (author-built reference)",
              border_color=AMBER)
-    add_footer(s, "Tested commit: mgunjan/o1-netconfd-rs@31760cf · Scope: server-process restart & injected I/O/TCP faults (not host power loss)")
+    add_footer(s, "Tested commit: mgunjan/o1-netconfd-rs@83f8a49 · Scope: server-process restart & injected I/O/TCP faults (not host power loss)")
 
     # ---------------- Slide 13: Live Stage Demo Cue ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 1.15, 11.4, 0.4, "LIVE STAGE DEMO · CLI PROOF + INTERACTIVE 6G MULTI-WRITER VISUALIZER (127.0.0.1)", size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 1.62, 11.6, 0.85, "o1-netconfd-rs --fleet 36 --dashboard 127.0.0.1:8090", size=31, color=WHITE, bold=True, font=MONO)
+    add_text(s, 0.85, 1.15, 11.4, 0.4, "LIVE STAGE DEMO · LOOPBACK SSH2 NETCONF HARNESS (127.0.0.1, ZERO WI-FI)", size=12.5, color=GOLD, bold=True)
+    add_text(s, 0.85, 1.62, 11.6, 0.85, "python3 demo_two_histories.py  &&  ./run_rust_demo.sh", size=29, color=WHITE, bold=True, font=MONO)
     steps = [
-        ("1", "Paired Histories CLI (<60s)", "python3 demo_two_histories.py — identical UNLOCKED read-back vs. exact RFC 6470 session/token separation."),
-        ("2", "Live 36-Node 6G Sandbox", "http://127.0.0.1:8090 — 36 isolated O1 SSH servers in 1 Rust process (measured live RSS · zero /dev/shm)."),
-        ("3", "AI-RAN, LEO NTN & ISAC Contention", "Interactive H1 vs. H2 storm, LEO NTN sat-obc eclipse pass (urn:o1-6g-sandbox:*), and T4 NMDA <operational> fault."),
-        ("4", "Independent Table Verification", "python3 recompute_tables.py --check regenerates every paper & slide score directly from archived JSONs."),
+        ("1", "Paired Histories CLI (<60s)", "python3 demo_two_histories.py — real ncclient SSH2 sessions showing identical UNLOCKED read-back vs. RFC 6470 session separation."),
+        ("2", "Live Crash & Contention Suite", "./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3 — executes lost replies, SIGKILL server restarts, and shared-account writes."),
+        ("3", "Independent Table Check", "python3 recompute_tables.py --check — regenerates every published score table and agent ledger directly from archived JSONs."),
     ]
     for idx, (num, hd, desc) in enumerate(steps):
-        yy = 2.95 + idx * 0.92
+        yy = 3.00 + idx * 1.12
         add_text(s, 0.85, yy, 0.55, 0.6, num, size=24, color=GOLD, bold=True)
         add_text(s, 1.45, yy, 3.85, 0.45, hd, size=16.5, color=WHITE, bold=True)
         add_text(s, 5.40, yy, 7.05, 0.65, desc, size=14.0, color=LIGHT_TEXT)
-
-    # ---------------- Slide 14: Visual 6G Rel-20/21 Sandbox & Mission-Control Architecture ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "From O-RAN to 6G Rel-20/21 Candidate Sandbox · Live Multi-Node Visualizer",
-               "Why 6G (AI-RAN, Regenerative NTN & ISAC) Amplifies Q2 Across 36 Live O1 Nodes")
-    fleet_viz_jpg = os.path.join(PAPER, "fig_6g_fleet_visualizer.jpg")
-    s.shapes.add_picture(fleet_viz_jpg, Inches(2.31), Inches(1.92), height=Inches(4.90))
-    add_footer(s, "NTN & ISAC schemas (urn:o1-6g-sandbox:*) are Rel-20/21 research sandboxes (not normative 3GPP SA5 modules); core 7-case table uses audited T1–T6 runs")
 
     # ---------------- Slide 14: 3-Server Comparison Table ----------------
     s = prs.slides.add_slide(blank)
@@ -422,7 +413,7 @@ def build():
     add_styled_table(
         s, 0.75, 1.82, 11.83, 4.85,
         [2.83, 3.0, 3.0, 3.0],
-        ["Criterion (N=7, U=0)", "netopeer2 f196f34 (C)", "Clixon 3dba587 (C)", "o1-netconfd-rs 31760cf (Ref.)"],
+        ["Criterion (N=7, U=0)", "netopeer2 f196f34 (C)", "Clixon 3dba587 (C)", "o1-netconfd-rs 83f8a49 (Ref.)"],
         [
             ["M1 Read-back (get-config)", "2 D (T3a, T6), 5 I, 0 X", "2 D (T3a, T6), 5 I, 0 X", "2 D (T3a, T6), 5 I, 0 X"],
             ["M4a RFC 6470 (username)", ("6 D, 0 I, 1 X (T5)", "bad"), "Unsupported (2 D, 5 I)", ("6 D, 0 I, 1 X (T5)", "bad")],
@@ -457,7 +448,7 @@ def build():
              "• Separates target-version replacement from service-epoch advance (autonomous-ran-assurance#1)\n• Mitigates T5 shared logins & T6 token hijack (--strict-persist-owner)\n\nSDO Context:\n• 3GPP SA3 TR 33.801-01 · WG11 · ZSM 020")
     add_card(s, 4.77, 1.95, 3.78, 4.65, "Q2 · O1 CHANGE PROVENANCE",
              "o1-evidence-demo & o1-netconfd-rs",
-             "• 7 lost-reply/restart fault cases + version-pinned DECISION_RULE.md v2.0\n• Author-built zero-/dev/shm Rust reference server (31760cf, 23/23 tests)\n\nSDO Context:\n• O-RAN WG10 · 3GPP SA5 TR 32.801-01 · IETF NETCONF",
+             "• 7 lost-reply/restart fault cases + version-pinned DECISION_RULE.md v2.0\n• Author-built Rust reference server (83f8a49, 32/32 tests)\n\nSDO Context:\n• O-RAN WG10 · 3GPP SA5 TR 32.801-01 · IETF NETCONF",
              border_color=AMBER)
     add_card(s, 8.79, 1.95, 3.78, 4.65, "Q3 · SERVICE SLA VERIFICATION",
              "autonomous-ran-assurance (683abc7)",
@@ -468,22 +459,22 @@ def build():
     # ---------------- Slide 17: Closing RRSA Interoperability Request ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 1.15, 11.4, 0.4, "THE REQUEST TO IEEE RRSA · MULTI-VENDOR O1 INTEROPERABILITY EXPERIMENT", size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 1.65, 11.6, 1.45,
+    add_text(s, 0.85, 1.05, 11.4, 0.4, "THE REQUEST TO IEEE RRSA · MULTI-VENDOR O1 INTEROPERABILITY EXPERIMENT", size=12.5, color=GOLD, bold=True)
+    add_text(s, 0.85, 1.52, 11.6, 1.45,
              "\"Will two independent O-RAN O1 implementers run these same lost-reply\nand restart cases, and show what evidence their SMO can recover?\"",
-             size=28.5, color=WHITE, bold=True)
+             size=26.5, color=WHITE, bold=True)
     asks = [
         ("1", "Same Scenarios, Version-Pinned Rule, Existing Mechanisms", "O1 V11 (§6.1.1 REQ-GNC-FUN-8) already requires persistence across reset; test post-reconnect retrieval & correlation across T1–T7."),
         ("2", "Valuable Whichever Way the Evidence Goes", "If both O1 products succeed -> publish operator deployment guidance (Rule 1). If they diverge -> concrete case for clarification (Rule 2/3)."),
         ("3", "Independent One-Command Reproducibility Today", "Clone o1-evidence-demo, run python3 recompute_tables.py --check or ./run_rust_demo.sh—every table and trace is regenerable."),
     ]
     for idx, (num, hd, desc) in enumerate(asks):
-        yy = 3.45 + idx * 1.02
+        yy = 3.55 + idx * 1.00
         add_text(s, 0.85, yy, 0.55, 0.55, num, size=24, color=GOLD, bold=True)
         add_text(s, 1.45, yy, 11.0, 0.40, hd, size=17, color=WHITE, bold=True)
         add_text(s, 1.45, yy + 0.38, 11.0, 0.50, desc, size=13.5, color=LIGHT_TEXT)
     add_text(s, 0.85, 6.78, 11.6, 0.4,
-             "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (31760cf)  ·  github.com/mgunjan/autonomous-ran-assurance (683abc7)",
+             "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (83f8a49)  ·  github.com/mgunjan/autonomous-ran-assurance (683abc7)",
              size=11.8, color=GOLD, bold=True)
 
     # ---------------- Slide 18: Backup (Scope, Audit Hygiene & Limits) ----------------
@@ -492,7 +483,7 @@ def build():
                "Scope Boundaries, Audit Fixes, and Threat Model")
     add_card(s, 0.75, 1.90, 5.75, 4.70, "PROTOCOL & BENCHMARK BOUNDARIES",
              "What Is Tested vs. Excluded",
-             "• Two third-party C NETCONF baselines (netopeer2, Clixon) + one author Rust sidecar (o1-netconfd-rs); commercial O1 products are the RRSA ask (Rule 4).\n• Strict 4-verdict scoring: M5a without get-config read-back scores I on rejected probes (cannot separate NOT_MINE vs. ABSENT); headline totals strictly report the 7 lost-reply cases (T1–T6).\n• Updated o1demo.py executes wire persist-id probes on T0 as well.")
+             "• Two third-party C NETCONF baselines (netopeer2, Clixon) + one author Rust reference server (o1-netconfd-rs); commercial O1 products are the RRSA ask (Rule 4).\n• Five-outcome grading (D / P / I / X / U): M5a without get-config read-back scores P (partial ownership, NOT_MINE_OR_ABSENT) on rejected probes; headline totals strictly report the 7 lost-reply cases (T1–T6).\n• Updated o1demo.py executes wire persist-id probes on T0 and adds T7 multi-cell noise.")
     add_card(s, 6.83, 1.90, 5.75, 4.70, "SYSTEMS & SECURITY VERIFICATION",
              "Closing Emulation Residuals",
              "• Client-emulated drops in Python harness complemented by L4 TCP SSH byte-stream drop proxy (fault_proxy.rs) in o1-netconfd-rs.\n• T6 cross-principal cancel mitigated and verified via --strict-persist-owner (returns access-denied).\n• Closed-loop regret curves (ml_impact.py) use empirical Table VI verdict rates in controlled Monte Carlo simulation to bound TS 28.104/28.105 sensitivity.")

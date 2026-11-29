@@ -19,7 +19,7 @@ This test pack checks whether standardized NETCONF mechanisms let an SMO (or any
 ./run_demo.sh --tests T1,T2,T3c   # run selected tests only
 ./run_demo.sh --narrate 4          # live-demo mode: plain-language caption + 4 s pause before each test
 
-./run_rust_demo.sh                 # Isolated zero-Docker run against o1-netconfd-rs (commit 31760cf)
+./run_rust_demo.sh                 # Isolated zero-Docker run against o1-netconfd-rs (commit 83f8a49)
 python3 demo_two_histories.py      # <90s side-by-side live stage demo (H1 vs. H2 recovered records)
 python3 recompute_tables.py --check # Regenerate & verify all tables from archived JSON records
 python3 -m unittest discover -s tests -v
@@ -122,9 +122,9 @@ Results from the same run, over the 7 lost-reply cases:
 
 An agent relying on read-back credits itself with another writer's change in every case where someone else made it. Requiring two independent mechanisms to agree turns the restart misattribution into a safe escalation. The full per-test ledger is in `results/agent_ledger.md`.
 
-## Why this matters for GPU-Accelerated AI-RAN (`O-CU` & `O-DU`) and the O2-to-O1 Gap
+## Why this matters for Multi-Controller AI-RAN and the O2-to-O1 Gap
 
-In GPU-accelerated **AI-RAN** pods—where `O-DU` L1 (`cuBB`), `O-CU-CP` (RRC/handover/AI-RRM), and GPU/DPU-offloaded `O-CU-UP` (PDCP/IPsec) expose shared `NRCellCU` and `NRCellDU` objects over **O1** (`3GPP TS 28.541`)—four concurrent control loops touch overlapping state across timescales: (1) **SMO / rApps** over **O1** (`s`–`min`), (2) **Near-RT RIC xApps** over **E2** (`10 ms`–`1 s`), (3) **on-GPU dApps / AI schedulers** (`<1 ms`), and (4) **Kubernetes / O2 DMS** reconciling GPU pod lifecycles and restarts. While Kubernetes Server-Side Apply (`managedFields`) tracks per-field controller ownership on **O2**, that writer ownership vanishes across **O1** (`RFC 8342` `origin` records only `intended` / `system`). Consequently, state read-back misattributes competing updates and GPU container-restart rollbacks (`T3a`–`T3c`), inducing **$5.3\times$–$5.9\times$ higher closed-loop policy regret** (`ml_impact.py`) in `3GPP TS 28.104` / `TS 28.105` / `TS 23.288` pipelines.
+As **AI-RAN** deployments bring **SMO management applications (rApps)** over **O1** (`3GPP TS 28.532` / `TS 28.541`), **SON and Near-RT RIC radio controllers** (`TS 28.627`), parallel element-management sessions, and **cloud platform process restarts** onto the same cells, multiple controllers touch overlapping state across timescales. While Kubernetes Server-Side Apply (`managedFields`) tracks per-field controller ownership on **O2**, that writer ownership vanishes across **O1** (`RFC 8342` `origin` records only `intended` / `system`). Consequently, state read-back misattributes competing updates and restart rollbacks (`T3a`–`T3c`), inducing **$>6\times$ higher simulated policy-learning regret** (`ml_impact.py`) in `3GPP TS 28.104` / `TS 28.105` / `TS 23.288` pipelines.
 
 ### Alignment with Active 6G Standardization (Release-20 Study → Release-21 Normative Window)
 
@@ -154,9 +154,9 @@ Version-pinned decision rule (`DECISION_RULE.md` v2.0 / `DECISION_RULE_v1.md`) a
 - **Multi-vendor O1 interoperability experiment (rule 3):** Because `O1 V11.0.0` §6.1.1 (`REQ-GNC-FUN-8`) already addresses persistence of provisioning results across reset while leaving `RFC 6470` notifications and confirmed commit optional, the actionable RRSA experiment is testing **post-reconnect retrieval and operation correlation** across independent O-RAN O1 implementations with operator participation.
 - **Simulation vs. protocol boundary (rule 4):** Controlled bandit simulation (`ml_impact.py`, verified against archived JSONs with fixed-remediation ablation) bounds downstream sensitivity (`>6x` higher pure policy-learning regret under `S1` false credits) without making a normative standards claim.
 
-## Author-built Rust reference server: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs) (commit `31760cf`)
+## Author-built Rust reference server: [`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs) (commit `83f8a49`)
 
-To show constructively that a session-bound profile is achievable—and deployable inside GPU `O-CU`/`O-DU` pods without POSIX `/dev/shm` contention against CUDA IPC, NCCL, or DPDK—we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**: a zero-C-dependency Rust NETCONF-over-SSH server (`tokio` + `russh` + `quick-xml`, native `aarch64` Grace/BlueField-3 DPU and `x86_64`) with an authoritative single-transaction `redb` ACID store (`state_meta` + SHA-256 `audit_wal`), write-before-notify ordering, and WAL lag recovery. Driven by `o1demo.py` (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **7/7 `D` with `0 X`** across all seven lost-reply fault scenarios on `M4b` and `M5b` (`1 D, 6 P, 0 X` on `M5a` alone), and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`. Excluded from Rule 1 because it is author-built.
+To show constructively that a session-bound profile is achievable in a self-contained implementation, we built **[`o1-netconfd-rs`](https://github.com/mgunjan/o1-netconfd-rs)**: a zero-C-dependency Rust NETCONF-over-SSH server (`tokio` + `russh` + `quick-xml`) with an authoritative single-transaction `redb` ACID store (`state_meta` + SHA-256 `audit_wal`), write-before-notify ordering, WAL lag recovery, and explicit author-namespaced provenance extensions (`urn:mgunjan:o1-netconfd-rs:*`). Driven by `o1demo.py` (`./run_rust_demo.sh`, results in `results/rust/`), it achieves **7/7 `D` with `0 X`** across all seven lost-reply fault scenarios on `M4b` and `M5b` (`1 D, 6 P, 0 X` on `M5a` alone), and **7/7 correct agent decisions (`0` wrong credits, `0` escalations)** across `S2`, `S3`, and `S4`. Excluded from Rule 1 because it is author-built.
 
 ## Lab evidence and paper
 

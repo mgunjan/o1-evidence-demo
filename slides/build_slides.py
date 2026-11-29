@@ -368,12 +368,12 @@ And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughpu
 
     # ---------------- Slide 7: How We Derived Our 7 Fault Cases (5:55 - 7:10) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "5 · Systematic Fault Test Design",
-               "7 Fault Scenarios Derived from 3 Real-World O1 Failure Axes")
+    add_header(s, "5 · Our Test Scenarios (Author-Defined, Not From a Standard)",
+               "Seven Lost-Reply Scenarios Chosen From Situations Operators Hit")
     s.shapes.add_picture(os.path.join(PAPER, "fig_paired_histories.png"),
                          Inches(0.65), Inches(1.82), width=Inches(6.25))
-    add_card(s, 7.10, 1.82, 5.48, 4.92, "HOW THE 7 LOST-REPLY TEST CASES ARE DERIVED",
-             "3 Failure Axes = 7 Fault Scenarios",
+    add_card(s, 7.10, 1.82, 5.48, 4.92, "TEST IDs ARE THE AUTHOR'S OWN LABELS",
+             "7 Scenarios Grouped Into 3 Situations",
              "1. Network Drop & Contention (2 cases):\n"
              "   • T1 (Reply Lost — MINE): Edit applied; SSH reply dropped.\n"
              "   • T2 (Competing App — NOT MINE): Request lost; ops2 unlocked cell-1.\n\n"
@@ -386,10 +386,10 @@ And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughpu
     add_footer(s, "Main Deck · Slide 7 of 13 · Plus baseline sanity control (T0), multi-cell noise (T7), and Q3 RF KPI boundary (T4)")
     add_notes(s, """
 [TIMING: 5:55 - 7:10]
-Where do our 7 fault test cases come from? They aren't arbitrary labels—we derived them systematically from the 3 real-world failure axes on a cloud-native O1 RAN cell:
-Axis 1 — Network Drop & Contention (2 cases): T1 where our edit succeeded and only the reply dropped (truth = MINE), paired with T2 where our request never arrived and a competing writer ops2 unlocked cell-1 (truth = NOT MINE). Notice on the left diagram that both produce identical UNLOCKED XML!
-Axis 2 — Cloud Pod Crash & Restart (3 cases: T3a, T3b, T3c): Server restarts right in the middle of a confirmed commit—either rolling back cleanly alone, or followed immediately by ops2 unlocking cell-1.
-Axis 3 — Shared Credentials & Session Isolation (2 cases): T5 where two different apps share the same "smo" login, and T6 where another session cancels a pending commit.
+Where do our 7 fault test cases come from? To be clear: the T-numbers and groupings are my own labels, not from O-RAN, 3GPP, or IETF. I chose these scenarios because they are situations operators actually hit on a cloud-native O1 cell, and I grouped them into three for readability:
+Group 1 — Network Drop & Contention (2 cases): T1 where our edit succeeded and only the reply dropped (truth = MINE), paired with T2 where our request never arrived and a competing writer ops2 unlocked cell-1 (truth = NOT MINE). Notice on the left diagram that both produce identical UNLOCKED XML!
+Group 2 — Cloud Pod Crash & Restart (3 cases: T3a, T3b, T3c): Server restarts right in the middle of a confirmed commit—either rolling back cleanly alone, or followed immediately by ops2 unlocking cell-1.
+Group 3 — Shared Credentials & Session Isolation (2 cases): T5 where two different apps share the same "smo" login, and T6 where another session cancels a pending commit.
 """)
 
     # ---------------- Slide 8: Specification Gap (7:10 - 8:20) ----------------

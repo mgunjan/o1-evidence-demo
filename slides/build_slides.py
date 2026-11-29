@@ -481,7 +481,7 @@ Now let's switch to a live demonstration and watch both agents face these exact 
     add_text(s, 0.85, 0.90, 11.6, 0.72,
              "Live Demo: Same Cell State, Opposite Ground Truth",
              size=28, color=WHITE, bold=True)
-    add_card(s, 0.85, 1.85, 3.72, 3.35, "STEP 1 · REPLY LOST VS. COMPETING APP",
+    add_card(s, 0.85, 1.85, 3.72, 3.35, "STEP 1 · TWO HISTORIES",
              "Identical UNLOCKED State",
              "We run two live SSH2 scenarios back-to-back:\n• Agent unlocks cell, reply drops\n• Agent drops; competing app unlocks cell\n\nBoth agents read the exact same UNLOCKED state.",
              border_color=GOLD, body_size=13.5)

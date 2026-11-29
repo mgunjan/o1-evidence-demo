@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Generate the IEEE RRSA 2026 presentation deck with:
-  - 12 spacious, plain-English Main Talk slides (including Dedicated Disclaimer & Live Demo slides)
-  - 8 Appendix / Backup slides preserving all detailed clause & D/P/I/X matrices for Q&A
+Generate the IEEE RRSA 2026 presentation deck:
+  - 13 Main Talk slides (Title, Disclaimer, Plain-English Stage-Setting, 4 Competing Writers,
+    Operators/Regulators/Outages, Q1/Q2/Q3, 3-Axis Fault Suite, Spec Gap, C Baselines,
+    Rust Reference, Live AI-RAN Agent Arena Demo, Scorecard + Regret, Closing Ask)
+  - 6 Appendix / Backup slides preserving all detailed clause & D/P/I/X matrices for Q&A
   - Embedded Presenter View Speaker Notes on every single slide in Gunjan_RRSA_2026_slides.pptx
   - Gunjan_RRSA_2026_slides.pdf (via LibreOffice /opt/homebrew/bin/soffice)
 """
@@ -193,7 +195,7 @@ def build():
     render_pdf_to_png(os.path.join(PAPER, "fig_ml_impact.pdf"), ml_png, scale=3.2)
 
     # =========================================================================
-    # MAIN TALK DECK: SLIDES 1 - 12 (20-MINUTE SLOT: ~13m SLIDES + 2.5m DEMO + Q&A)
+    # MAIN TALK DECK: SLIDES 1 - 13 (20-MINUTE SLOT: ~13m SLIDES + 2.5m DEMO + Q&A)
     # =========================================================================
 
     # ---------------- Slide 1: Title (0:00 - 0:30) ----------------
@@ -217,8 +219,8 @@ def build():
     add_notes(s, """
 [TIMING: 0:00 - 0:30]
 Good evening everyone, and thank you for staying for the closing technical session.
-My name is Milind Gunjan. Today I am addressing a very practical question that shows up the moment we put autonomous AI agents on top of the O-RAN O1 management interface:
-When an O1 connection drops mid-operation, how does an AI agent know whether its own configuration change succeeded—or whether a competing controller or a server restart acted on that cell instead?
+My name is Milind Gunjan. Today I am addressing a concrete operational problem that surfaces the moment we deploy autonomous AI agents on top of the O-RAN O1 interface:
+When an O1 session drops mid-operation, how does an AI agent know whether its own configuration change succeeded—or whether another controller or a server restart acted on that cell instead?
 """)
 
     # ---------------- Slide 2: Disclaimer & Scope (0:30 - 0:55) ----------------
@@ -237,16 +239,16 @@ When an O1 connection drops mid-operation, how does an AI agent know whether its
              "Protocol Evidence vs. RF KPIs",
              "• Wire NETCONF tests measure exact protocol evidence after lost replies and process restarts.\n\n• Downstream AI/ML regret plots (ml_impact.py) are controlled Monte Carlo sensitivity bounds, not live RF field measurements.",
              border_color=TEAL, body_size=14.0)
-    add_footer(s, "Main Deck · Slide 2 of 12 · Scope & research boundaries")
+    add_footer(s, "Main Deck · Slide 2 of 13 · Scope & research boundaries")
     add_notes(s, """
 [TIMING: 0:30 - 0:55]
 Before diving in, one quick 20-second disclaimer on scope:
 First, this is strictly independent personal research—the views and code are solely my own and do not represent any employer.
-Second, our wire experiments test two widely used open-source C NETCONF servers—netopeer2 and Clixon—plus an author-built Rust reference server. We make zero claims about commercial vendor O1 equipment from open-source tests alone; in fact, inviting commercial vendors to run this same suite is our closing call to action.
+Second, our wire experiments test two widely used open-source C NETCONF servers—netopeer2 and Clixon—plus an author-built Rust reference server. We make zero claims about commercial vendor O1 equipment from open-source tests alone; inviting commercial vendors to run this same suite is our closing call to action.
 Third, we strictly separate live wire protocol measurements from our downstream Monte Carlo ML sensitivity simulation.
 """)
 
-    # ---------------- Slide 3: Setting the Stage in Plain English (0:55 - 2:25) ----------------
+    # ---------------- Slide 3: Setting the Stage in Plain English (0:55 - 2:15) ----------------
     s = prs.slides.add_slide(blank)
     add_header(s, "1 · Setting the Stage",
                "What Happens When an AI Agent Loses Its O1 Reply?")
@@ -265,45 +267,81 @@ Third, we strictly separate live wire protocol measurements from our downstream 
     add_banner(s, 0.75, 5.80, 11.83, 0.92,
                "Core Problem: Reading current state (<get-config>) tells an agent WHAT the cell looks like right now — never WHO caused the change.",
                fill_color=NAVY, text_color=GOLD, size=15.8)
-    add_footer(s, "Main Deck · Slide 3 of 12 · Setting the operational story in plain English")
+    add_footer(s, "Main Deck · Slide 3 of 13 · Setting the operational problem in plain English")
     add_notes(s, """
-[TIMING: 0:55 - 2:25]
+[TIMING: 0:55 - 2:15]
 Let's set the stage with a plain-English story—no RFC numbers yet.
 Imagine an Energy-Saving AI agent—an rApp in the SMO—wants to wake up a sleeping radio cell, cell-1.
 In Step 1, it opens a NETCONF-over-SSH session across O1 and sends "set cell-1 to UNLOCKED." Right at that moment, the TCP or SSH session drops before the <ok/> reply arrives.
-In Step 2, remember that on a real radio network, that rApp is not alone: a Mobility rApp, a SON controller, a human engineer, or an automated container restart may touch cell-1 during that exact window.
+In Step 2, remember that on a real radio network, that rApp is not alone: a Mobility rApp, a SON controller, a human engineer, or a pod restart can touch cell-1 during that exact window.
 In Step 3, how does almost every SMO script or controller recover today? It reconnects, runs <get-config>, sees cell-1 is UNLOCKED, and says "Great, my change worked!"
 That shortcut confuses WHAT the state is right now with WHO caused the transition.
 """)
 
-    # ---------------- Slide 4: Cloud (O2) vs Radio (O1) Ownership Gap (2:25 - 3:50) ----------------
+    # ---------------- Slide 4: 4 Competing Writers + O2-vs-O1 Gap (2:15 - 3:35) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "2 · Why This Matters From O-RAN to AI-RAN",
-               "Cloud (O2) Tracks Field Owners — Radio Config (O1) Does Not")
-    add_card(s, 0.75, 1.85, 3.78, 4.75, "CLOUD O2 VS. RADIO O1 GAP",
-             "Ownership Vanishes at O1",
-             "• Over O2 (Kubernetes), Server-Side Apply stamps which controller owns every field (managedFields).\n\n• Over O1 (NETCONF/YANG), the datastore only stores the current value—writer identity is lost.",
-             border_color=TEAL, body_size=14.3)
-    add_card(s, 4.77, 1.85, 3.78, 4.75, "AI REWARD POISONING",
-             "False Credit Corrupts Learning",
-             "• Closed-loop AI/ML (3GPP TS 28.104 / 28.105) updates policies from (state, my_action -> reward).\n\n• Taking credit for another app's edit poisons training (>6x higher regret in simulation).",
-             border_color=AMBER, body_size=14.3)
-    add_card(s, 8.79, 1.85, 3.78, 4.75, "OPERATOR & SECURITY NEED",
-             "\"Which Agent Changed It?\"",
-             "• NGMN Phase III (Aug 2026) highlights missing multi-agent accountability.\n\n• UK Telecom Security CoP & FCC outage reviews require attributing every config change.",
-             border_color=RED, body_size=14.3)
-    add_footer(s, "Main Deck · Slide 4 of 12 · O-RAN WG2/WG10 · 3GPP Rel-20 TR 32.801-01 · NGMN 2026 · UK DSIT CoP")
+    add_header(s, "2 · Multi-Controller Reality (From O-RAN to AI-RAN)",
+               "Four Competing Actors Touch Shared RAN Cells Over O1")
+    cw = 2.82
+    gap = 0.18
+    x0 = 0.75
+    cards = [
+        ("1 · O1 MANAGEMENT", "SMO & AI rApps",
+         "Provision cell admin state, handover policies, and slice parameters over O1 NETCONF/YANG + 3GPP TS 28.532."),
+        ("2 · RADIO CONTROL", "SON & Near-RT RIC",
+         "Modify overlapping cell and RRM parameters concurrently while O1 edits or confirmed commits are in flight (TS 28.627)."),
+        ("3 · PARALLEL OAM", "EMS & Shared Scripts",
+         "Multiple automation workflows acting concurrently—often sharing static service logins or tokens."),
+        ("4 · CLOUD PLATFORM", "Pod Restarts & Drops",
+         "Managed-node restarts roll back unconfirmed commits and drop in-flight RPC replies before the SMO reconnects."),
+    ]
+    for i, (k, h, b) in enumerate(cards):
+        add_card(s, x0 + i * (cw + gap), 1.88, cw, 3.60, k, h, b,
+                 border_color=(TEAL if i in (0, 1) else CARD_BORDER), body_size=13.2)
+    add_banner(s, 0.75, 5.75, 11.83, 0.95,
+               "Cloud (O2) vs. Radio (O1) Gap: Over O2 (WG6 Kubernetes), Server-Side Apply stamps which controller owns every field (managedFields). Over O1 (WG10 NETCONF/YANG), writer identity vanishes—poisoning 3GPP TS 28.104 / 28.105 AI learning.",
+               fill_color=NAVY, text_color=WHITE, size=13.8)
+    add_footer(s, "Main Deck · Slide 4 of 13 · O-RAN WG6 (O2) vs. WG10 (O1) · 3GPP TS 28.532, TS 28.627 & Rel-20 TR 32.801-01")
     add_notes(s, """
-[TIMING: 2:25 - 3:50]
-Why does this matter right now for O-RAN and AI-RAN? Three reasons.
-First, look at the gap between O-RAN's cloud interface, O2, and its radio management interface, O1. On O2, Kubernetes automatically tracks which controller owns every single field using managedFields. The moment you cross into O1 NETCONF/YANG to configure actual radio cells, that per-field writer ownership disappears—YANG only tells you the current value.
-Second, closed-loop AI and 3GPP MDA/ML pipelines learn from cause and effect: "I took action A and KPI R improved." If your rApp takes false credit when a competing controller actually unlocked the cell, you poison your own training labels.
-Third, operators and regulators—from NGMN's August 2026 paper to the UK Telecom Security Code of Practice—explicitly require knowing which agent changed live configuration.
+[TIMING: 2:15 - 3:35]
+Who are the competing actors touching the exact same radio cell? Four groups:
+1. SMO management apps and AI rApps provisioning cells over O1.
+2. SON and Near-RT RIC radio controllers modifying overlapping RRM parameters concurrently (3GPP TS 28.627).
+3. Parallel EMS scripts and automation workflows—often sharing static service accounts.
+4. Cloud-native platform restarts that roll back unconfirmed commits and drop in-flight replies.
+
+And look at the architectural contrast in the bottom bar: over O-RAN's cloud interface, O2 (WG6 Kubernetes), Server-Side Apply automatically stamps which controller owns every field (managedFields). Yet one layer up on O1 (NETCONF/YANG), writer ownership disappears—causing closed-loop AI/ML pipelines to misattribute competing writes to their own actions.
 """)
 
-    # ---------------- Slide 5: Architecture & 3 Questions (3:50 - 5:15) ----------------
+    # ---------------- Slide 5: Operators, Regulators & Outages (3:35 - 4:50) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "3 · Separating Three Different Questions",
+    add_header(s, "3 · Operational, Regulatory & Outage Urgency",
+               "Operators, Regulators & Outage Reviews All Ask \"Who Changed It?\"")
+    add_styled_table(
+        s, 0.75, 1.88, 11.83, 4.68,
+        [2.1, 5.33, 4.4],
+        ["Driver", "Real-World Operational Evidence", "Current Standards Anchor"],
+        [
+            ["Operators", "NGMN Phase III (Aug 2026): \"no standardised framework yet to manage agent identity, authorisation, and safe operation across domains\"", "O-RAN WG11 mandates per-user NACM on O1 (ETSI TS 104 104 V9.1.0)"],
+            ["Regulators", "UK Telecom Security Code of Practice (v1.1, Jul 2026): privileged access logged; configs audited \"to detect unexpected changes\"", "3GPP TS 33.117: each security log entry \"shall include user name\""],
+            ["Outages", "FCC AT&T Feb 2024 Report: config change blocked 92M+ calls; Rogers 2022 outage: ~14 h root-cause delay without change logs", "O1 V11.0.0: NETCONF notifications & confirmed commit remain optional"],
+            ["Multi-Writer AI-RAN", "O-RAN WG2 Conflict Management; 3GPP Rel-20 TR 32.801-01 studies AI agents as OAM consumers across O-CU & O-DU", "3GPP TS 28.627 requires reporting \"which SON functions modified parameter(s)\""],
+        ],
+        font_size=12.6
+    )
+    add_footer(s, "Main Deck · Slide 5 of 13 · NGMN Phase III v1.0 · UK DSIT CoP · FCC DOC-404150A1 · ETSI TS 104 104 · 3GPP TS 28.627")
+    add_notes(s, """
+[TIMING: 3:35 - 4:50]
+This is not an academic edge case—operators, regulators, and outage post-mortems are all demanding the exact same capability:
+- Operators: NGMN's August 2026 Phase III paper explicitly warns there is no standardized framework yet to manage agent identity and accountability across domains.
+- Regulators: The UK Telecom Security Code of Practice requires logging privileged changes to detect unexpected configuration edits.
+- Real Outages: The FCC's report on the February 2024 AT&T outage traced 92 million blocked calls to a network configuration change, and the 2022 Rogers outage suffered a 14-hour root-cause delay due to missing change logs.
+- Yet in O-RAN O1 V11 today, the exact NETCONF mechanisms that record who changed a cell remain optional.
+""")
+
+    # ---------------- Slide 6: Architecture & 3 Questions (4:50 - 5:55) ----------------
+    s = prs.slides.add_slide(blank)
+    add_header(s, "4 · Separating Three Different Questions",
                "State (Q1), Change Provenance (Q2), and Radio KPIs (Q3)")
     s.shapes.add_picture(os.path.join(PAPER, "fig_o1_architecture.jpg"),
                          Inches(0.65), Inches(1.75), width=Inches(7.55))
@@ -319,44 +357,44 @@ Third, operators and regulators—from NGMN's August 2026 paper to the UK Teleco
              "Did RF / throughput recover?",
              "Needs live RAN PM counters (throughput, BLER, cell state) after the edit.",
              border_color=TEAL, body_size=13.5, compact_head=True)
-    add_footer(s, "Main Deck · Slide 5 of 12 · Key insight: no state-only snapshot (Q1) can ever prove who authored a change (Q2)")
+    add_footer(s, "Main Deck · Slide 6 of 13 · Key insight: no state-only snapshot (Q1) can ever prove who authored a change (Q2)")
     add_notes(s, """
-[TIMING: 3:50 - 5:15]
+[TIMING: 4:50 - 5:55]
 To make this crisp for standardization, we separate post-reconnect verification into three distinct questions:
 Q1 is Current State: "What is cell-1 set to right now?" <get-config> answers Q1, and Q1 alone can never distinguish your write from a competing write to the same target value.
-Q2—the focus of this talk—is Change Provenance: "Did MY specific session and operation cause that transition?" Answering Q2 requires a durable, retrievable record binding principal, session-id, operation reference, and target leaf across session drops and process restarts.
+Q2—the focus of this talk—is Change Provenance: "Did MY specific session and operation cause that transition?" Answering Q2 requires a durable, retrievable record binding principal, session-id, operation reference, and target leaf across drops and restarts.
 And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughput actually recover?" Config logs cannot see RF hardware faults—so Q2 must ultimately pair with Q3 live KPI monitoring.
 """)
 
-    # ---------------- Slide 6: Where T1-T6 Come From (5:15 - 6:45) ----------------
+    # ---------------- Slide 7: How We Derived Our 7 Fault Cases (5:55 - 7:10) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "4 · Our Fault Test Suite (o1demo.py)",
-               "Where T1–T6 Come From: 7 Real-World Lost-Reply Faults")
+    add_header(s, "5 · Systematic Fault Test Design (o1demo.py)",
+               "7 Fault Scenarios Derived from 3 Real-World O1 Failure Axes")
     s.shapes.add_picture(os.path.join(PAPER, "fig_paired_histories.png"),
                          Inches(0.65), Inches(1.82), width=Inches(6.25))
-    add_card(s, 7.10, 1.82, 5.48, 4.92, "PLAIN-ENGLISH GUIDE TO OUR TEST IDs",
-             "7 Fault Cases + 2 Boundary Controls",
-             "• T1 (Reply Lost — MINE): Agent's edit applied; SSH reply dropped.\n"
-             "• T2 (Competing App — NOT MINE): Agent's edit lost; ops2 unlocked cell-1.\n"
-             "• T3a / T3b / T3c (Node Crash & Restart — 3 cases): Server restarts during a confirmed commit (rolls back alone, or ops2 unlocks right after).\n"
-             "• T5 (Shared Login — NOT MINE): Two apps share the same \"smo\" account.\n"
-             "• T6 (Cross-Agent Cancel — ABSENT): Another session cancels the commit.\n\n"
-             "Why no T0 or T4 in the 7 fault totals?\n"
-             "• T0 = healthy no-fault baseline; T4 = RF KPI failure (Q3); T7 = cell-2 noise.",
-             border_color=AMBER, body_size=13.2)
-    add_footer(s, "Main Deck · Slide 6 of 12 · Automated SSH2 fault-injection suite in github.com/mgunjan/o1-evidence-demo")
+    add_card(s, 7.10, 1.82, 5.48, 4.92, "HOW THE 7 LOST-REPLY TEST CASES ARE DERIVED",
+             "3 Failure Axes = 7 Fault Scenarios",
+             "1. Network Drop & Contention (2 cases):\n"
+             "   • T1 (Reply Lost — MINE): Edit applied; SSH reply dropped.\n"
+             "   • T2 (Competing App — NOT MINE): Request lost; ops2 unlocked cell-1.\n\n"
+             "2. Cloud Pod Crash & Restart Mid-Commit (3 cases):\n"
+             "   • T3a / T3b / T3c: Server restarts during a confirmed commit—rolling back alone, or followed by ops2 unlocking cell-1.\n\n"
+             "3. Shared Credentials & Session Hijack (2 cases):\n"
+             "   • T5 (Shared Login): Two apps share one \"smo\" SSH username.\n"
+             "   • T6 (Cross-Session Cancel): Another session cancels the commit.",
+             border_color=AMBER, body_size=13.0)
+    add_footer(s, "Main Deck · Slide 7 of 13 · Plus baseline sanity control (T0), multi-cell noise (T7), and Q3 RF KPI boundary (T4)")
     add_notes(s, """
-[TIMING: 5:15 - 6:45]
-How do we test this reproducibly? In o1demo.py, we built an automated fault-injection harness with 7 lost-reply fault scenarios, labeled T1 through T6:
-Look at the diagram on the left: in T1 (History H1), our SMO agent unlocks cell-1 and only the reply drops—so the truth is MINE. In T2 (History H2), our request drops before reaching the server, and a competing operator ops2 unlocks cell-1—so the truth is NOT MINE, yet <get-config> returns the exact same UNLOCKED XML!
-T3a, T3b, and T3c add a server process crash and restart right in the middle of a confirmed commit—either rolling back alone (T3a) or followed by ops2 re-unlocking cell-1 (T3b and T3c).
-T5 tests two different apps sharing the same "smo" SSH username, and T6 tests cross-session cancel-commit.
-And why aren't T0 and T4 in the 7 fault totals? T0 is our healthy no-fault baseline check, and T4 is the RF KPI boundary control where config succeeds but radio hardware fails.
+[TIMING: 5:55 - 7:10]
+Where do our 7 fault test cases come from? They aren't arbitrary labels—we derived them systematically from the 3 real-world failure axes on a cloud-native O1 RAN cell:
+Axis 1 — Network Drop & Contention (2 cases): T1 where our edit succeeded and only the reply dropped (truth = MINE), paired with T2 where our request never arrived and a competing writer ops2 unlocked cell-1 (truth = NOT MINE). Notice on the left diagram that both produce identical UNLOCKED XML!
+Axis 2 — Cloud Pod Crash & Restart (3 cases: T3a, T3b, T3c): Server restarts right in the middle of a confirmed commit—either rolling back cleanly alone, or followed immediately by ops2 unlocking cell-1.
+Axis 3 — Shared Credentials & Session Isolation (2 cases): T5 where two different apps share the same "smo" login, and T6 where another session cancels a pending commit.
 """)
 
-    # ---------------- Slide 7: Specification Gap (6:45 - 8:00) ----------------
+    # ---------------- Slide 8: Specification Gap (7:10 - 8:20) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "5 · Specification Gap",
+    add_header(s, "6 · Specification Gap",
                "Why Current O-RAN, 3GPP & IETF Specs Leave Attribution Open")
     add_styled_table(
         s, 0.75, 1.88, 11.83, 4.75,
@@ -370,19 +408,19 @@ And why aren't T0 and T4 in the 7 fault totals? T0 is our healthy no-fault basel
         ],
         font_size=13.5
     )
-    add_footer(s, "Main Deck · Slide 7 of 12 · Full 6-row clause audit preserved in Appendix Slide 16")
+    add_footer(s, "Main Deck · Slide 8 of 13 · Full 6-row clause audit preserved in Appendix Slide 15")
     add_notes(s, """
-[TIMING: 6:45 - 8:00]
-Before running code, we audited the specifications to see why this gap exists today.
-In O-RAN O1 (ETSI TS 104 043 V11), basic get-config and edit-config are mandatory, and provisioning state must survive a reset—but NETCONF event notifications and confirmed commit are left optional.
-In 3GPP TS 28.532, notifyMOIChanges has an optional sourceIndicator, but it's coarse: two different SMO rApps both show up identically as "Management_operation."
-In IETF RFC 6241 confirmed commit, a subtle clause asymmetry exists: Section 8.4.4.1 requires an invalid-value error if persist-id mismatches on cancel-commit, but Section 8.4.5.1 omits what happens when a persist-id is sent on <commit> while no confirmed commit is pending!
-Meanwhile, the good news is right on row 4: IETF RFC 6470 plus RFC 5277 replay already records username, session-id, and target XPath—so O1 doesn't need a new protocol, it needs a mandatory profile.
+[TIMING: 7:10 - 8:20]
+Why do current standards leave this open? Four crisp facts:
+In O-RAN O1 V11, basic get-config and edit-config are mandatory, and provisioning state must survive reset—but NETCONF notifications and confirmed commit are optional.
+In 3GPP TS 28.532, notifyMOIChanges only offers a coarse sourceIndicator where two different rApps both look like "Management_operation."
+In IETF RFC 6241 confirmed commit, Section 8.4.4.1 requires an invalid-value error on a mismatched persist-id during cancel-commit, but Section 8.4.5.1 omits what happens when a persist-id is sent on <commit> while no commit is pending!
+Meanwhile, row 4 is the good news: IETF RFC 6470 plus RFC 5277 replay already records username, session-id, and target XPath—so O1 doesn't need a new protocol, it needs a mandatory profile.
 """)
 
-    # ---------------- Slide 8: Empirical Results on 2 C Stacks (8:00 - 9:45) ----------------
+    # ---------------- Slide 9: Empirical Results on 2 C Stacks (8:20 - 9:50) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "6 · Testing Two Production C NETCONF Servers",
+    add_header(s, "7 · Testing Two Production C NETCONF Servers",
                "netopeer2 and Clixon Failed in Opposite Ways")
     add_card(s, 0.75, 1.85, 5.75, 3.80, "C BASELINE 1 · netopeer2 + sysrepo (USED IN O-RAN SC)",
              "Stale Token Bug After Restart (T3c)",
@@ -397,18 +435,18 @@ Meanwhile, the good news is right on row 4: IETF RFC 6470 plus RFC 5277 replay a
     add_banner(s, 0.75, 5.88, 11.83, 0.86,
                "Bottom Line Across Both C Stacks: Plain <get-config> read-back caused 4/7 WRONG CREDITS on every server. Session-ID Replay (RFC 6470 + 5277) achieved 7/7 EXACT on netopeer2.",
                fill_color=NAVY, text_color=WHITE, size=14.5)
-    add_footer(s, "Main Deck · Slide 8 of 12 · Full per-scenario matrices preserved in Appendix Slides 18 & 19")
+    add_footer(s, "Main Deck · Slide 9 of 13 · Full per-scenario matrices preserved in Appendix Slides 17 & 18")
     add_notes(s, """
-[TIMING: 8:00 - 9:45]
-When we ran our 7 fault cases against two independent open-source C NETCONF servers—netopeer2 (which powers O-RAN SC's O-DU O1 stack) and Clixon—both failed on confirmed-commit tokens in opposite ways!
-On netopeer2, look at T3c: our agent started a confirmed commit, the server crashed and rolled it back, and ops2 unlocked cell-1. When our agent reconnected and probed its old, rolled-back persist-id, netopeer2 still returned <ok/>—causing a silent false credit! However, netopeer2's RFC 6470 + 5277 session-ID replay got 7 out of 7 exact with zero errors.
+[TIMING: 8:20 - 9:50]
+When we ran our 7 fault cases against two independent open-source C NETCONF servers—netopeer2 (used in O-RAN SC) and Clixon—both failed on confirmed-commit tokens in opposite ways:
+On netopeer2, in T3c: our agent started a confirmed commit, the server restarted and rolled it back, and ops2 unlocked cell-1. When our agent reconnected and probed its dead persist-id, netopeer2 still returned <ok/>—causing a silent false credit! However, netopeer2's RFC 6470 + 5277 session-ID replay got 7 out of 7 exact with zero errors across 10 repeat runs.
 On Clixon, whenever no confirmed commit was pending (T2, T3b, T5), sending a persist-id that had NEVER been issued was accepted with <ok/> because of that RFC 6241 Section 8.4.5.1 gap—giving 4 out of 7 wrong credits!
 And across every single server, plain <get-config> read-back caused 4 out of 7 wrong credits.
 """)
 
-    # ---------------- Slide 9: Rust Reference Server (9:45 - 11:00) ----------------
+    # ---------------- Slide 10: Rust Reference Server (9:50 - 10:50) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "7 · Constructive Reference Server · mgunjan/o1-netconfd-rs (14686f9)",
+    add_header(s, "8 · Constructive Reference Server · mgunjan/o1-netconfd-rs (14686f9)",
                "Proving Both C Bugs Are Fixable Cleanly in One Binary")
     add_card(s, 0.75, 1.85, 3.78, 4.75, "1 · SINGLE ACID redb COMMIT",
              "Write-Before-Notify",
@@ -422,57 +460,54 @@ And across every single server, plain <get-config> read-back caused 4 out of 7 w
              "Zero External C Libraries",
              "• Pure async Rust (tokio, russh, quick-xml, redb) with 35/35 CI tests passing.\n\n• Custom provenance extensions use an explicit author namespace (urn:mgunjan:*); built as a reference server, not counted as an independent vendor stack.",
              border_color=NAVY, body_size=14.0)
-    add_footer(s, "Main Deck · Slide 9 of 12 · Tested across SIGKILL process restarts, injected I/O faults & L4 TCP drops")
+    add_footer(s, "Main Deck · Slide 10 of 13 · Tested across SIGKILL process restarts, injected I/O faults & L4 TCP drops")
     add_notes(s, """
-[TIMING: 9:45 - 11:00]
-To prove constructively that both C failure modes can be eliminated cleanly without external C dependencies, I built o1-netconfd-rs in Rust.
-First, every mutation commits datastore state and a SHA-256 hash-chained notification record in a single ACID redb transaction BEFORE updating in-memory state or emitting live notifications.
-Second, confirmed commit is modeled as an explicit Idle-or-Pending state machine: on process restart, recovery restores the pre-commit config, clears the dead persist-id back to Idle, and logs RFC 6470 <changed-by><server/></changed-by>—rejecting both unissued and rolled-back tokens and scoring 7 out of 7 exact on both session replay and persist-id probing.
-Now let's switch to the terminal and watch this happen live over real SSH2 NETCONF sessions.
+[TIMING: 9:50 - 10:50]
+To prove constructively that both C failure modes can be eliminated cleanly, I built o1-netconfd-rs in pure async Rust.
+Every mutation commits datastore state and a SHA-256 hash-chained notification record in a single ACID redb transaction BEFORE updating in-memory state or emitting live notifications.
+Confirmed commit is modeled as an explicit Idle-or-Pending state machine: on process restart, recovery restores the pre-commit config, clears the dead persist-id back to Idle, and logs RFC 6470 <changed-by><server/></changed-by>—scoring 7 out of 7 exact on both session replay and persist-id probing.
+Now let's watch two live AI-RAN agents run against this server over real SSH2 NETCONF!
 """)
 
-    # ---------------- Slide 10: DEDICATED LIVE STAGE DEMO SLIDE (11:00 - 13:30) ----------------
+    # ---------------- Slide 11: DEDICATED LIVE STAGE DEMO SLIDE (10:50 - 13:20) ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 0.50, 11.6, 0.35,
-             "8 · LIVE STAGE DEMO · REAL SSH2 NETCONF ON LOOPBACK (127.0.0.1 · ZERO WI-FI REQUIRED)",
+    add_text(s, 0.85, 0.48, 11.6, 0.35,
+             "9 · LIVE STAGE DEMO · REAL SSH2 NETCONF ON LOOPBACK (127.0.0.1 · ZERO WI-FI REQUIRED)",
              size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 0.90, 11.6, 0.72,
-             "Live Demo: Read-Back Fails, Session Replay Succeeds",
-             size=27, color=WHITE, bold=True)
-    add_banner(s, 0.85, 1.82, 11.62, 0.72,
-               "Demo 1 (~15s):  .venv/bin/python demo_two_histories.py",
-               fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=16.5, mono=True)
-    add_text(s, 0.95, 2.62, 11.4, 0.78,
-             "Runs H1 (our edit applied, reply dropped) and H2 (our edit lost, ops2 unlocked cell-1) side-by-side over SSH2:\n"
-             "-> Watch <get-config> return identical UNLOCKED in both, while RFC 6470 session-id flips MINE (CREDIT) vs. NOT_MINE (ALERT).",
-             size=14.0, color=LIGHT_TEXT)
-    add_banner(s, 0.85, 3.60, 11.62, 0.72,
-               "Demo 2 (~35s):  ./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3",
-               fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=16.5, mono=True)
-    add_text(s, 0.95, 4.40, 11.4, 1.05,
-             "Executes live fault injection including SIGKILL server crash/restart (T3c) and shared-account contention (T5):\n"
-             "-> Compares a State Read-Back agent (takes wrong credit) against a Session-Replay agent (100% accurate, 0 wrong credits).",
-             size=14.0, color=LIGHT_TEXT)
-    add_banner(s, 0.85, 5.65, 11.62, 0.88,
-               "What to Watch For on Screen:  T2 & T3c both show read-back = UNLOCKED, yet session-keyed replay & atomic persist-id reset catch ops2's write with 0 wrong credits.",
+    add_text(s, 0.85, 0.88, 11.6, 0.72,
+             "Live AI-RAN Agent Arena: Watching False Credit Poison Policy",
+             size=26.5, color=WHITE, bold=True)
+    add_banner(s, 0.85, 1.78, 11.62, 0.72,
+               "Visual Arena:  .venv/bin/python live_agent_arena.py  ->  http://127.0.0.1:8088",
+               fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=15.8, mono=True)
+    add_text(s, 0.95, 2.58, 11.4, 0.88,
+             "Two live AI-RAN bandit agents share 4 cells on o1-netconfd-rs over real SSH2 NETCONF (ncclient):\n"
+             "-> Watch Left Agent (<get-config>) ingest poisoned rewards on T2, T5 & real SIGKILL T3c until its learned Q-table inverts,\n"
+             "   while Right Agent (RFC 6470 + 5277 replay) blocks every spoofed update and stays converged (0 wrong credits).",
+             size=13.8, color=LIGHT_TEXT)
+    add_banner(s, 0.85, 3.68, 11.62, 0.72,
+               "CLI Proof:     .venv/bin/python demo_two_histories.py  &&  ./run_rust_demo.sh",
+               fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=15.8, mono=True)
+    add_text(s, 0.95, 4.48, 11.4, 0.85,
+             "Reproducible 1-command terminal proof printing identical UNLOCKED read-back side-by-side with exact RFC 6470 session-ID records and live SIGKILL recovery.",
+             size=13.8, color=LIGHT_TEXT)
+    add_banner(s, 0.85, 5.62, 11.62, 0.88,
+               "100% Real Wire Traffic: Bottom XML pane displays live <get-config> & <netconf-config-change> frames captured over SSH2 (no hardcoded verdicts).",
                fill_color=TEAL, text_color=WHITE, size=14.5)
-    add_footer(s, "Main Deck · Slide 10 of 12 · 100% local loopback execution on macOS/Linux · Verify tables anytime with python3 recompute_tables.py --check", dark=True)
+    add_footer(s, "Main Deck · Slide 11 of 13 · Local loopback execution on macOS/Linux · Synthetic bandit reward model on real SSH2 wire evidence", dark=True)
     add_notes(s, """
-[TIMING: 11:00 - 13:30 — SWITCH TO TERMINAL WINDOW]
-Let's run this live right now—everything runs over real SSH2 NETCONF on localhost 127.0.0.1, zero conference Wi-Fi needed.
-First, I'll run `demo_two_histories.py` (~15 seconds):
-- Point at the side-by-side table at the bottom: in Run A (T1) and Run B (T2), NETCONF `<get-config>` read-back is `UNLOCKED` in both! A state-only agent is completely blind.
-- Now point one line down at the recovered RFC 6470 record: Run A matches SMO's session-id 3 (`MINE -> CREDIT`), whereas Run B shows `user=ops2, session-id=9` (`NOT_MINE -> ALERT`).
-
-Second (if on 20-min or 30-min track with time), run `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3` (~35 seconds):
-- Point out `T3c`: `SIGKILL` restarts the server, rollback is recorded as `by: 'server'`, `ops2` unlocks `cell-1`, and the dead `persist-id` is cleanly rejected (`0` wrong credits).
-- Switch back to Slide 11.
+[TIMING: 10:50 - 13:20 — SWITCH TO BROWSER AT http://127.0.0.1:8088]
+Let's watch this happen live over real SSH2 NETCONF on localhost—zero Wi-Fi required!
+1. Click "1. Run 3 Healthy Episodes": Both agents run real SSH2 <edit-config> + <commit> sessions and learn the optimal WAKE policy together (0 errors).
+2. Click "2. Inject Lost-Reply + Competing ops2 (T1 / T2 / T5)": Point at the Left Agent (<get-config>)—its Wrong Credits jump, and its Q(WAKE) bar drops! Point at the Right Agent (RFC 6470 + 5277)—0 wrong credits, poisoned updates blocked!
+3. Click "3. Inject REAL SIGKILL Crash + ops2 Override (T3c)": Notice the server PID changes in the top bar (real SIGKILL + restart!), the Left Agent's policy INVERTS to SLEEP (INVERTED!), and point at the bottom-right XML inspector showing the real RFC 6470 <netconf-config-change> from ops2 alongside identical UNLOCKED <get-config> on the left.
+Switch back to Slide 12.
 """)
 
-    # ---------------- Slide 11: 3-Server Scorecard & AI Regret (13:30 - 14:45) ----------------
+    # ---------------- Slide 12: 3-Server Scorecard & AI Regret (13:20 - 14:40) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "9 · Summary Scorecard & Downstream AI Impact",
+    add_header(s, "10 · Summary Scorecard & Downstream AI Impact",
                "Eliminating False Credits Cuts Simulated Policy Regret >6x")
     add_styled_table(
         s, 0.75, 1.82, 6.55, 4.85,
@@ -491,22 +526,22 @@ Second (if on 20-min or 30-min track with time), run `./run_rust_demo.sh --tests
              "ml_impact.py (1,000 Episodes × 20 Seeds)",
              "• At 10% fault rate, read-back's 4/7 false credits raise pure arm-selection regret from 7.2 to 85.4 (>6x in joint ablation).\n• Synthetic sensitivity bound (not live RF data).",
              border_color=TEAL, body_size=13.0, compact_head=True)
-    add_footer(s, "Main Deck · Slide 11 of 12 · All tables auto-verified from archived JSONs via python3 recompute_tables.py --check")
+    add_footer(s, "Main Deck · Slide 12 of 13 · All tables auto-verified from archived JSONs via python3 recompute_tables.py --check")
     add_notes(s, """
-[TIMING: 13:30 - 14:45]
-Stepping back, this single table summarizes all 3 servers in plain English:
-Row 1: Plain <get-config> read-back makes 4 wrong credit decisions out of 7 on every server.
-Row 2: Replay by username fails T5 whenever two apps share a service login.
-Row 3: Persist-id probing plus read-back fails T3c after restart on netopeer2, and fails 4 cases on Clixon, while our atomic restart state machine in Rust gets 7 out of 7.
-Row 4: Session-ID replay (RFC 6470 + 5277) gets 7 out of 7 exact on both netopeer2 and Rust!
-And on the right, feeding those exact empirical false-credit rates into a 1,000-episode contextual bandit controller shows why this matters for 3GPP TS 28.104 and 28.105: false credits raise policy-learning regret more than sixfold.
+[TIMING: 13:20 - 14:40]
+Stepping back from the live demo, this table summarizes all 3 servers in plain English:
+Plain <get-config> read-back makes 4 wrong credit decisions out of 7 on every server.
+Replay by username fails T5 whenever two apps share a login.
+Persist-id probing fails T3c after restart on netopeer2 and fails 4 cases on Clixon, while our atomic restart state machine in Rust gets 7 out of 7.
+Session-ID replay (RFC 6470 + 5277) gets 7 out of 7 exact on both netopeer2 and Rust!
+And on the right, running 1,000-episode Monte Carlo bandit simulations confirms what you just watched live: false credits raise policy-learning regret more than sixfold.
 """)
 
-    # ---------------- Slide 12: Closing Ask & Active Roadmap (14:45 - 16:00) ----------------
+    # ---------------- Slide 13: Closing Ask & Active Roadmap (14:40 - 16:00) ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
     add_text(s, 0.85, 0.80, 11.4, 0.38,
-             "10 · CLOSING CALL TO ACTION FOR O-RAN WG10, 3GPP SA5 & IETF NETCONF",
+             "11 · CLOSING CALL TO ACTION FOR O-RAN WG10, 3GPP SA5 & IETF NETCONF",
              size=12.5, color=GOLD, bold=True)
     add_text(s, 0.85, 1.28, 11.8, 1.15,
              "\"Will two independent O-RAN O1 implementers run these 7 lost-reply and\nrestart cases, and show what evidence their SMO recovers?\"",
@@ -528,20 +563,20 @@ And on the right, feeding those exact empirical false-credit rates into a 1,000-
              "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (14686f9)  ·  github.com/mgunjan/autonomous-ran-assurance (7a9af72)",
              size=11.2, color=GOLD, bold=True)
     add_notes(s, """
-[TIMING: 14:45 - 16:00 — STOP HERE FOR Q&A (APPENDIX SLIDES 13-20 FOLLOW FOR DEEP-DIVE QUESTIONS)]
+[TIMING: 14:40 - 16:00 — STOP HERE FOR Q&A (APPENDIX SLIDES 14-19 FOLLOW FOR DEEP-DIVE QUESTIONS)]
 So I want to leave the O-RAN, 3GPP, and IETF leaders in this room with one concrete, actionable request during the Release 20 study window before Release 21 freezes schemas in 2027:
 Will two independent O-RAN O1 implementers run these same 7 lost-reply and process-restart cases, and show what evidence their SMO can recover?
-1. We don't need a 4-year new protocol—WG10 can profile existing RFC 6470 + 5277 session-ID replay and per-agent NACM identities as mandatory for autonomous O1 nodes.
+1. We don't need a new protocol—WG10 can profile existing RFC 6470 + 5277 session-ID replay and per-agent NACM identities as mandatory for autonomous O1 nodes.
 2. IETF NETCONF can clarify the 1-sentence idle-phase persist-id omission in RFC 6241 Section 8.4.5.1.
 3. And in our open-source repos, we are already building the next two steps: pre-commit conditional rApp conflict prevention and live OCUDU/OAI gNB KPI rollback in hardware-in-the-loop.
 Everything is open source and one command to reproduce—thank you, and I welcome your questions!
 """)
 
     # =========================================================================
-    # APPENDIX / BACKUP SLIDES: SLIDES 13 - 20 (ALL ORIGINAL DETAILED TABLES PRESERVED)
+    # APPENDIX / BACKUP SLIDES: SLIDES 14 - 19 (ALL DETAILED TABLES PRESERVED)
     # =========================================================================
 
-    # ---------------- Slide 13: Appendix Divider ----------------
+    # ---------------- Slide 14: Appendix Divider ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
     add_text(s, 0.85, 2.25, 11.6, 0.45,
@@ -551,70 +586,19 @@ Everything is open source and one command to reproduce—thank you, and I welcom
              "Backup Slides: Full Clause Audits, Per-Scenario D/P/I/X Matrices & Assurance Architecture",
              size=31, color=WHITE, bold=True)
     add_text(s, 0.85, 4.65, 11.4, 1.2,
-             "A1 (Slide 14): Multi-Controller AI-RAN Contention Pillars\n"
-             "A2 (Slide 15): Operator, Regulatory & Outage Drivers (NGMN, UK CoP, FCC)\n"
-             "A3 (Slide 16): Full 6-Row Clause-by-Clause Specification Audit\n"
-             "A4–A7 (Slides 17–20): Decision Rules 1–4, Full netopeer2 & Clixon Matrices, 3-Repo Program & Hygiene",
+             "A1 (Slide 15): Full 6-Row Clause-by-Clause Specification Audit\n"
+             "A2 (Slide 16): Author's Self-Imposed Evaluation Rubric (D/P/I/X/U & Claim Rules)\n"
+             "A3 (Slide 17): Full netopeer2 Per-Scenario Matrix & 10-Run Latency\n"
+             "A4–A5 (Slides 18–19): Complete Table VI 3-Server Synthesis & 3-Repo Hygiene",
              size=15, color=LIGHT_TEXT)
     add_notes(s, """
 [APPENDIX DIVIDER — DO NOT PRESENT UNLESS ASKED IN Q&A]
-Use Slides 14–20 during Q&A whenever a chair or delegate asks for exact clause numbers, regulatory citations, or the full per-scenario D/P/I/X scoring matrices.
+Use Slides 15–19 during Q&A whenever a chair or delegate asks for exact clause numbers, the paper's scoring rubric, or the full per-scenario D/P/I/X matrices.
 """)
 
-    # ---------------- Slide 14 (Appendix A1): Multi-Controller AI-RAN Contention ----------------
+    # ---------------- Slide 15 (Appendix A1): Full 6-Row Specification Audit ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A1 · Multi-Controller Contention Detail",
-               "Competing Writers & Restarts on Shared RAN Cells")
-    cw = 2.82
-    gap = 0.18
-    x0 = 0.75
-    cards = [
-        ("1 · O1 Management", "SMO & Management Apps (rApps)",
-         "Provision cell administrative state, handover policies, and slice parameters over O1 NETCONF/YANG + 3GPP TS 28.532 / TS 28.541."),
-        ("2 · Radio Control", "SON & Near-RT RIC Controllers",
-         "Modify overlapping cell and RRM parameters concurrently while O1 provisioning operations or confirmed commits are in flight (TS 28.627)."),
-        ("3 · Parallel OAM", "EMS & Shared-Account Sessions",
-         "Multiple management workflows or automation scripts acting concurrently—sometimes sharing static credentials (T5) or tokens (T6)."),
-        ("4 · Cloud Platform", "Process Restarts & Session Drops",
-         "Managed-node restarts roll back unconfirmed commits (T3a–T3c) and drop in-flight RPC replies before the SMO reconnects."),
-    ]
-    for i, (k, h, b) in enumerate(cards):
-        add_card(s, x0 + i * (cw + gap), 1.90, cw, 3.60, k, h, b,
-                 border_color=(TEAL if i in (0, 1) else CARD_BORDER), body_size=13.0)
-    add_banner(s, 0.75, 5.75, 11.83, 0.92,
-               "AI-RAN Consequence: Without O1 change provenance, 3GPP TS 28.104 (MDA) & TS 28.105 (AI/ML) pipelines mislabel competing writes and restart rollbacks as outcomes of the agent's own action.",
-               fill_color=NAVY, text_color=WHITE, size=14)
-    add_footer(s, "Appendix A1 (Slide 14) · O-RAN O1 (ETSI TS 104 043 V11.0.0) · 3GPP TS 28.532, TS 28.627 & Rel-20 TR 32.801-01")
-    add_notes(s, """
-[APPENDIX A1 — Q&A BACKUP FOR MULTI-CONTROLLER CONTENTION]
-Walk through the four concrete writer classes that touch overlapping RAN cell attributes: SMO rApps on O1, SON/Near-RT RIC loops (3GPP TS 28.627), legacy EMS scripts sharing service accounts (T5/T6), and cloud process restarts rolling back unconfirmed commits (T3a-T3c).
-""")
-
-    # ---------------- Slide 15 (Appendix A2): Industry, Regulatory & Outage Drivers ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A2 · Operational & Regulatory Drivers",
-               "Operators, Regulators, and Outage Reviews Ask \"Who Changed It?\"")
-    add_styled_table(
-        s, 0.75, 1.88, 11.83, 4.65,
-        [2.1, 5.33, 4.4],
-        ["Driver", "Operational Evidence", "Current Standards Anchor"],
-        [
-            ["Operators", "NGMN Phase III (Aug 2026): \"no standardised framework yet to manage agent identity, authorisation, and safe operation across domains\"", "O-RAN WG11 mandates per-user NACM on O1 (ETSI TS 104 104 V9.1.0)"],
-            ["Regulators", "UK Telecom Security Code of Practice (v1.1, Jul 2026): privileged access logged; configs audited \"to detect unexpected changes\"", "3GPP TS 33.117: each security log entry \"shall include user name\""],
-            ["Outages", "FCC AT&T Feb 2024 Report: config change blocked 92M+ calls; Rogers 2022 outage: ~14 h root-cause delay without change logs", "O1 V11.0.0: NETCONF notifications & confirmed commit remain optional"],
-            ["Multi-Writer AI-RAN", "O-RAN WG2 Conflict Management; 3GPP Rel-20 TR 32.801-01 studies AI agents as OAM consumers across O-CU & O-DU", "3GPP TS 28.627 requires reporting \"which SON functions modified parameter(s)\""],
-        ],
-        font_size=12.5
-    )
-    add_footer(s, "Appendix A2 (Slide 15) · NGMN Phase III v1.0 · UK DSIT CoP · FCC DOC-404150A1 · ETSI TS 104 104 · 3GPP TS 28.627")
-    add_notes(s, """
-[APPENDIX A2 — Q&A BACKUP FOR OPERATOR & REGULATORY MOTIVATION]
-Cite exact operator and government reports: NGMN Phase III (August 2026), UK DSIT Telecom Security Code of Practice v1.1 (July 2026), FCC's report on the Feb 2024 AT&T outage (92M+ blocked calls from a network configuration change), and the Rogers 2022 outage (~14 hours root-cause delay).
-""")
-
-    # ---------------- Slide 16 (Appendix A3): Full 6-Row Specification Audit ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A3 · Complete Clause Audit",
+    add_header(s, "Appendix A1 · Complete Clause Audit",
                "Detailed O-RAN, 3GPP, IETF & ETSI Specification Comparison")
     add_styled_table(
         s, 0.75, 1.85, 11.83, 4.75,
@@ -630,15 +614,15 @@ Cite exact operator and government reports: NGMN Phase III (August 2026), UK DSI
         ],
         font_size=11.8
     )
-    add_footer(s, "Appendix A3 (Slide 16) · Verified against ETSI TS 104 043 V11.0.0, 3GPP TS 28.532 V18.5.0, RFC 6241, RFC 6470, RFC 8342")
+    add_footer(s, "Appendix A1 (Slide 15) · Verified against ETSI TS 104 043 V11.0.0, 3GPP TS 28.532 V18.5.0, RFC 6241, RFC 6470, RFC 8342")
     add_notes(s, """
-[APPENDIX A3 — Q&A BACKUP FOR CLAUSE-BY-CLAUSE STANDARDS AUDIT]
+[APPENDIX A1 — Q&A BACKUP FOR CLAUSE-BY-CLAUSE STANDARDS AUDIT]
 Use this slide if a 3GPP SA5, O-RAN WG10, or IETF delegate asks about RFC 8342 NMDA origin, RFC 6241 Erratum 5790, or ETSI GR ZSM 020 workload identities.
 """)
 
-    # ---------------- Slide 17 (Appendix A4): Author's Evaluation Rubric in Paper ----------------
+    # ---------------- Slide 16 (Appendix A2): Author's Evaluation Rubric in Paper ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A4 · Author's Evaluation Rubric (Defined in Our Paper)",
+    add_header(s, "Appendix A2 · Author's Evaluation Rubric (Defined in Our Paper)",
                "Five-Outcome Grading (D / P / I / X / U) & Self-Imposed Claim Rules")
     add_card(s, 0.75, 1.90, 5.45, 4.75, "THREE-STEP REPRODUCIBLE PROTOCOL",
              "Every Table Generated from Archived JSONs",
@@ -656,15 +640,15 @@ Use this slide if a 3GPP SA5, O-RAN WG10, or IETF delegate asks about RFC 8342 N
         ],
         font_size=12.2
     )
-    add_footer(s, "Appendix A4 (Slide 17) · DECISION_RULE_v1.md & DECISION_RULE.md v2.0 tracked in git · Verified by CI")
+    add_footer(s, "Appendix A2 (Slide 16) · Author's self-imposed anti-overclaiming rubric in paper Section IV (not an external SDO rule)")
     add_notes(s, """
-[APPENDIX A4 — Q&A BACKUP FOR SCORING FORMALISM & ANTI-CHERRY-PICKING RULES]
-Explain the 5-outcome grading scale (D, P, I, X, U) and why M5a (persist-id probe alone without read-back) is graded P (partial ownership: NOT_MINE_OR_ABSENT) rather than D when rejected, because rejecting a token proves the pending commit isn't yours, not whether cell-1 is LOCKED or UNLOCKED.
+[APPENDIX A2 — Q&A BACKUP FOR SCORING FORMALISM & ANTI-CHERRY-PICKING RUBRIC]
+Explain our self-imposed 5-outcome grading scale (D, P, I, X, U) and why M5a (persist-id probe alone without read-back) is graded P (partial ownership) rather than D when rejected.
 """)
 
-    # ---------------- Slide 18 (Appendix A5): Full netopeer2 Matrix ----------------
+    # ---------------- Slide 17 (Appendix A3): Full netopeer2 Matrix ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A5 · Full netopeer2 Matrix (f196f34)",
+    add_header(s, "Appendix A3 · Full netopeer2 Matrix (f196f34)",
                "Per-Scenario D / P / I / X Scores & 10-Run Retrieval Latency")
     add_styled_table(
         s, 0.75, 1.85, 11.83, 3.85,
@@ -683,15 +667,15 @@ Explain the 5-outcome grading scale (D, P, I, X, U) and why M5a (persist-id prob
     add_banner(s, 0.75, 5.92, 11.83, 0.82,
                "10/10 Repeat Runs Identical: Median loopback retrieval latency = 104 ms (read-back), 204 ms (persist-id probe), 317 ms (RFC 5277 replay); 0 session-ID collisions.",
                fill_color=NAVY, text_color=WHITE, size=13.5)
-    add_footer(s, "Appendix A5 (Slide 18) · netopeer2 f196f34 · sysrepo 64d9a3a · libnetconf2 33056f7 · libyang bb0d55f")
+    add_footer(s, "Appendix A3 (Slide 17) · netopeer2 f196f34 · sysrepo 64d9a3a · libnetconf2 33056f7 · libyang bb0d55f")
     add_notes(s, """
-[APPENDIX A5 — Q&A BACKUP FOR EXACT NETOPEER2 SCORES & LATENCY]
+[APPENDIX A3 — Q&A BACKUP FOR EXACT NETOPEER2 SCORES & LATENCY]
 Full cell-by-cell breakdown on netopeer2/sysrepo. Highlight M4b = 7/7 D, M5a = 2 X (T3a, T3c), M5b = 1 X (T3c), and the 317 ms vs 104 ms loopback replay overhead across 10 repeat runs.
 """)
 
-    # ---------------- Slide 19 (Appendix A6): Full 3-Server D/P/I/X Synthesis Table ----------------
+    # ---------------- Slide 18 (Appendix A4): Full 3-Server D/P/I/X Synthesis Table ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A6 · Complete Three-Server Synthesis",
+    add_header(s, "Appendix A4 · Complete Three-Server Synthesis",
                "Full D / P / I / X & Agent Strategy S1–S4 Comparison (Table VI)")
     add_styled_table(
         s, 0.75, 1.82, 11.83, 4.85,
@@ -709,15 +693,15 @@ Full cell-by-cell breakdown on netopeer2/sysrepo. Highlight M4b = 7/7 D, M5a = 2
         ],
         font_size=11.5
     )
-    add_footer(s, "Appendix A6 (Slide 19) · Exact match to Table VI in paper/paper.pdf · Verified by python3 recompute_tables.py --check")
+    add_footer(s, "Appendix A4 (Slide 18) · Exact match to Table VI in paper/paper.pdf · Verified by python3 recompute_tables.py --check")
     add_notes(s, """
-[APPENDIX A6 — Q&A BACKUP FOR TABLE VI IN THE PAPER]
+[APPENDIX A4 — Q&A BACKUP FOR TABLE VI IN THE PAPER]
 This is the exact Table VI from the IEEE paper, including S4 (dual-agreement strategy requiring both replay S2 and persist-id S3 to agree, escalating otherwise: 1 escalation on netopeer2, 5 escalations on Clixon, 0 escalations on o1-netconfd-rs).
 """)
 
-    # ---------------- Slide 20 (Appendix A7): 3-Repo Assurance Program & Hygiene ----------------
+    # ---------------- Slide 19 (Appendix A5): 3-Repo Assurance Program & Hygiene ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A7 · Cross-Layer Program & Test Hygiene",
+    add_header(s, "Appendix A5 · Cross-Layer Program & Test Hygiene",
                "AuthZ + Q1 + Q2 + Q3 Architecture & Threat-Model Boundaries")
     add_card(s, 0.75, 1.88, 5.75, 4.72, "THREE-REPOSITORY OPEN-SOURCE PROGRAM",
              "End-to-End Autonomous Assurance",
@@ -731,9 +715,9 @@ This is the exact Table VI from the IEEE paper, including S4 (dual-agreement str
              "• Namespace Isolation: All non-standard capabilities & schemas isolated in urn:mgunjan:* (zero unapproved 3GPP/O-RAN/IETF URNs).\n\n"
              "• Persistence Scope: Tested across SIGKILL process restarts and injected snapshot/redb write failures (host power-loss out of scope).",
              border_color=AMBER, body_size=13.0)
-    add_footer(s, "Appendix A7 (Slide 20) · All three repositories run automated CI checks on GitHub Actions")
+    add_footer(s, "Appendix A5 (Slide 19) · All three repositories run automated CI checks on GitHub Actions")
     add_notes(s, """
-[APPENDIX A7 — Q&A BACKUP FOR SECURITY, CQR Q3 TIE-IN & SYSTEMS HYGIENE]
+[APPENDIX A5 — Q&A BACKUP FOR SECURITY, CQR Q3 TIE-IN & SYSTEMS HYGIENE]
 Use this slide if asked about Nokia Bell Labs EvidenceNet, IEEE CQR Q3 cross-layer assurance, L4 TCP fault injection vs client-side drop emulation, or T6 cross-principal persist-id hijacking.
 """)
 

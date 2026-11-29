@@ -393,19 +393,27 @@ def build():
     # ---------------- Slide 13: Live Stage Demo Cue ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 1.25, 11.4, 0.4, "LIVE STAGE DEMO · ISOLATED LOOPBACK · Pinned Commit 31760cf", size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 1.75, 11.5, 0.9, "python3 demo_two_histories.py", size=38, color=WHITE, bold=True, font=MONO)
+    add_text(s, 0.85, 1.15, 11.4, 0.4, "LIVE STAGE DEMO · CLI PROOF + INTERACTIVE 6G FLEET VISUALIZER (127.0.0.1)", size=12.5, color=GOLD, bold=True)
+    add_text(s, 0.85, 1.62, 11.6, 0.85, "o1-netconfd-rs --fleet 36 --dashboard 127.0.0.1:8090", size=31, color=WHITE, bold=True, font=MONO)
     steps = [
-        ("1", "Run A (H1) vs. Run B (H2) Side-by-Side", "Both runs end with out-of-band oracle = UNLOCKED and NETCONF get-config = UNLOCKED."),
-        ("2", "Exact Recovered RFC 6470 Record", "Shows user=smo session-id=3 (Run A) vs. user=ops2 session-id=9 (Run B) on NRCellDU[id='cell-1']."),
-        ("3", "Full 7-Case + Restart Suite", "./run_rust_demo.sh exercises T3a–T3c SIGKILL rollbacks (<server/>) and T6 cross-principal cancel."),
-        ("4", "Independent Table Verification", "python3 recompute_tables.py --check regenerates every slide & paper total directly from JSONs."),
+        ("1", "Paired Histories CLI (<60s)", "python3 demo_two_histories.py — identical UNLOCKED read-back vs. exact RFC 6470 session/token separation."),
+        ("2", "Live 36-Node 6G Mission Control", "http://127.0.0.1:8090 — 36 isolated O1 SSH servers in 1 Rust process (<25 MB RAM vs. ~4.3 GB netopeer2)."),
+        ("3", "Interactive Contention & T4 Storms", "One-click H1 vs. H2 multi-writer storm, LEO NTN sat-obc eclipse pass, and T4 NMDA <operational> fault."),
+        ("4", "Independent Table Verification", "python3 recompute_tables.py --check regenerates every paper & slide score directly from archived JSONs."),
     ]
     for idx, (num, hd, desc) in enumerate(steps):
-        yy = 3.05 + idx * 0.90
+        yy = 2.95 + idx * 0.92
         add_text(s, 0.85, yy, 0.55, 0.6, num, size=24, color=GOLD, bold=True)
-        add_text(s, 1.45, yy, 3.8, 0.45, hd, size=17, color=WHITE, bold=True)
-        add_text(s, 5.35, yy, 7.1, 0.65, desc, size=14.5, color=LIGHT_TEXT)
+        add_text(s, 1.45, yy, 3.85, 0.45, hd, size=16.5, color=WHITE, bold=True)
+        add_text(s, 5.40, yy, 7.05, 0.65, desc, size=14.0, color=LIGHT_TEXT)
+
+    # ---------------- Slide 14: Visual 6G Fleet Simulator & Mission-Control Architecture ----------------
+    s = prs.slides.add_slide(blank)
+    add_header(s, "Open-Source Adoption Wedge · Single-Process 6G O1 Fleet Simulator & Visualizer",
+               "100 Isolated O1 Nodes in <50 MB RAM Across AI-RAN, LEO NTN & 6G ISAC")
+    fleet_viz_jpg = os.path.join(PAPER, "fig_6g_fleet_visualizer.jpg")
+    s.shapes.add_picture(fleet_viz_jpg, Inches(0.85), Inches(1.82), width=Inches(11.63))
+    add_footer(s, "Run locally in 1 command: cargo run --release -- --fleet 36 --dashboard 127.0.0.1:8090 · Embed in Rust via O1ServerBuilder (12 lines)")
 
     # ---------------- Slide 14: 3-Server Comparison Table ----------------
     s = prs.slides.add_slide(blank)

@@ -69,10 +69,19 @@
 
 ---
 
-## 3. Live Mac Terminal Demo Cue Sheet
+## 3. Live Mac Terminal + 6G Fleet Mission-Control Visualizer Cue Sheet
 
-- **Track A (20-Min Slot — <90s Side-by-Side Live Demo):** `.venv/bin/python demo_two_histories.py` *(shows `H1` vs `H2` side-by-side: identical `UNLOCKED` read-back, and the exact recovered `RFC 6470` / `persist-id` record that flips `MINE -> CREDIT` to `NOT_MINE -> ALERT`)*
-- **Track B (30-Min Slot — Full Isolated Suite, ~40s):** `./run_rust_demo.sh --narrate 3` *(pinned against `o1-netconfd-rs` `31760cf`)*
+- **Part 1 — `<60s` Side-by-Side CLI Proof:** `.venv/bin/python demo_two_histories.py` *(shows `H1` vs `H2` side-by-side: identical `UNLOCKED` read-back, and the exact recovered `RFC 6470` / `persist-id` record that flips `MINE -> CREDIT` to `NOT_MINE -> ALERT`)*
+- **Part 2 — Visual Finale (`http://127.0.0.1:8090` Live 36-Node 6G Fleet Mission Control):**
+  - Pre-start in background tab before walking on stage (zero Wi-Fi required):
+    ```bash
+    ../o1-netconfd-rs/target/release/o1-netconfd-rs --fleet 36 --dashboard 127.0.0.1:8090 --listen 127.0.0.1:18900
+    ```
+  - Switch to Browser `http://127.0.0.1:8090` (zoom `125%`):
+    1. Point at the top KPI bar: **`36 Live O1 SSH Servers` running in `<25 MB RAM` (`-99.4% RAM` vs `4,320 MB` in `netopeer2`, `0 /dev/shm`)** across **LEO NTN**, **GPU AI-RAN**, and **6G ISAC**.
+    2. Click **`⚡ 1. Inject Paired H1 vs H2 Multi-Writer Storm`** -> watch `Q1 Read-Back` turn coral (`WRONG CREDIT!`) while `Q2+Q3 Rust` stays emerald (`100% Exact`).
+    3. Click **`🛰️ 2. Simulate LEO NTN Eclipse (sat-obc) & AOS Pass`** and **`📡 3. Inject T4 Southbound Radio Fault (Q3 NMDA)`** -> click any node card to display its live `o1p:owner`, `o1p:writer-origin`, `operationalState`, and SHA-256 `entry_hash` XML!
+- **Optional Full 8-Test CLI Suite (Track B 30-Min Slot, ~40s):** `./run_rust_demo.sh --narrate 3`
 
 | Screen Moment | Point At | Spoken Cue |
 | :--- | :--- | :--- |

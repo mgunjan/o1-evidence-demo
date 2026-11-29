@@ -27,18 +27,17 @@
 
 ## 1. Dual Pacing Tracks (Minute-by-Minute Run-of-Show)
 
-### Track A: 20-Minute Slot (`5:00–5:20 PM` · `15:30` Talk + Demo / `4:30` Q&A)
+### Track A: 20-Minute Slot (`5:00–5:20 PM` · 11 Slides · `15:30` Talk + Demo / `4:30` Q&A)
 
-| Clock Time | Elapsed | Segment | Key Beat & Stage Action |
+| Clock Time | Slides | Segment | Key Beat & Stage Action |
 | :--- | :--- | :--- | :--- |
-| **`5:00:00–5:01:30`** | `0:00–1:30` | **1. Architectural Thesis Open** | Deliver 90-second opening (Section 2): State-centric O1 vs. causal provenance → `O2 managedFields` vs. `O1 YANG` chasm → 3-server punchline + independent disclosure. |
-| **`5:01:30–5:04:00`** | `1:30–4:00` | **2. Formal Problem (`Q1 ≠ Q2 ≠ Q3`)** | Contrast `H1` (commit applied, reply lost) vs. `H2` (request dropped, `ops2` wrote same `UNLOCKED` state). State **Proposition 1** and minimal tuple $\tau = (\texttt{principal}, \texttt{session\_id}, \texttt{op\_ref}, \texttt{target})$. Why `O1 V11.0.0` optionality + 3GPP `notifyMOIChanges` + `TS 28.104/28.105/23.288` leave `Q2` open. |
-| **`5:04:00–5:05:30`** | `4:00–5:30` | **3. Pre-Registered Method** | Paired-history fault injection (`T0–T6`) + `D / I / X` scoring (`X` worse than `I`) + SHA-256 frozen `DECISION_RULE.md` (Rules 1–4). |
-| **`5:05:30–5:08:30`** | **Hard Gate** | **4. C Baselines (`netopeer2` & `Clixon`)** | Read-back gets `4/7` wrong credits on both. `netopeer2` passes `M4b` (`7/7 D`, `317 ms` median replay vs `104 ms` read-back) but accepts **stale rolled-back `persist-id`** in `T3a/T3c` (`X`) and logs rollback as `root / session 0`. `Clixon` lacks RFC 6470 and **accepts never-issued `persist-id` with `<ok/>` (`6/7 X` on `M5a`, `4/7 X` on `M5b`)** due to `RFC 6241 §8.4.4.1` vs `§8.4.5.1` asymmetry. **Zero mechanisms pass both.** |
-| **`5:08:30–5:10:00`** | `8:30–10:00` | **5. Rust Reference Server (`o1-netconfd-rs`)** | Show how competing management apps, radio controllers, and cloud restarts create `>6x` policy-learning regret under read-back—and how `o1-netconfd-rs` (`14686f9`, single ACID `redb` transaction + hash-chained WAL + `<server/>` rollback) eliminates both C failure classes (`7/7` lost-reply `D`, `0` wrong credit). |
-| **`5:10:00–5:13:00`** | **Hard Gate** | **6. Live Mac Terminal Demo** | Switch to Terminal. Run surgical 4-test cut: `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3` (~30s). Point at `scores.md` and `agent_ledger.md`. |
-| **`5:13:00–5:15:30`** | `13:00–15:30` | **7. Rel-20 → Rel-21 RRSA Ask** | Present the 4-SDO roadmap (O-RAN WG10/WG11, 3GPP SA5/SA2/SA3 Rel-20 studies, ETSI ZSM, IETF NETCONF/NMOP) and closing call-to-action. |
-| **`5:15:30–5:20:00`** | `15:30–20:00` | **8. Anchor Q&A** | Take 3–4 questions using crisp 2-sentence answers (Section 5). Yield floor cleanly at `5:20:00 PM`. |
+| **`5:00:00–5:02:30`** | **Slides 1–2** | **1. Set the Stage in Plain English** | Walk the 3-step story: an rApp sends *"UNLOCK `cell-1`"*, SSH drops, another controller touches `cell-1`, and `<get-config>` read-back takes false credit (`WHAT` vs `WHO`). |
+| **`5:02:30–5:05:30`** | **Slides 3–4** | **2. Why It Matters & `Q1 / Q2 / Q3`** | Contrast Kubernetes O2 `managedFields` vs O1 YANG, AI reward poisoning, and separate `Q1` (state), `Q2` (provenance — this talk), and `Q3` (radio KPIs). |
+| **`5:05:30–5:07:30`** | **Slides 5–6** | **3. Fault Suite (`T1–T6`) & Spec Gap** | Explain our 7 lost-reply test cases (`T1` reply drop, `T2` competing `ops2`, `T3a–c` restart, `T5` shared login, `T6` cancel; plus `T0` baseline & `T4` RF KPI control) and why O1 leaves replay optional. |
+| **`5:07:30–5:10:00`** | **Slide 7** | **4. Two C Stacks (`netopeer2` & `Clixon`)** | Plain read-back causes `4/7` wrong credits on every server. `netopeer2` accepts a dead `persist-id` after restart (`T3c`) while its `RFC 6470+5277` session-ID replay gets `7/7` exact; `Clixon` accepts never-issued tokens (`4/7` wrong credits). |
+| **`5:10:00–5:13:00`** | **Slide 8** | **5. `o1-netconfd-rs` + Live SSH2 Demo** | Show `o1-netconfd-rs` (`14686f9`, single ACID `redb` transaction + restart reset -> `7/7` exact), then switch to Terminal and run `python3 demo_two_histories.py` or `./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3`. |
+| **`5:13:00–5:15:30`** | **Slides 9–11** | **6. Scorecard, Roadmap & RRSA Ask** | Show the 3-server plain-English scorecard + `>6x` simulated policy regret, active issues (`#27` `If-Match`, `#28` `OCUDU` HIL), and the 1-sentence multi-vendor O1 experiment ask. |
+| **`5:15:30–5:20:00`** | **Q&A** | **7. Anchor Q&A** | Take 3–4 questions using crisp 2-sentence answers (Section 5). Yield floor cleanly at `5:20:00 PM`. |
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate the IEEE RRSA 2026 Closing-Anchor presentation deck:
+Generate the streamlined 11-slide IEEE RRSA 2026 presentation deck (20-min slot):
   - slides/Gunjan_RRSA_2026_slides.pptx
   - slides/Gunjan_RRSA_2026_slides.pdf  (via LibreOffice /opt/homebrew/bin/soffice)
 """
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PAPER = os.path.join(ROOT, "paper")
 
-# Palette matching executive IEEE RRSA aesthetic
+# Executive IEEE RRSA palette
 NAVY = RGBColor(0x11, 0x21, 0x3D)
 CREAM = RGBColor(0xF7, 0xF5, 0xF0)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
@@ -72,41 +72,41 @@ def add_text(slide, x, y, w, h, text, size=18, color=INK, bold=False, font=FONT,
 
 def add_header(slide, kicker, title, dark=False):
     set_bg(slide, NAVY if dark else CREAM)
-    add_text(slide, 0.75, 0.50, 11.8, 0.35, kicker.upper(), size=11.5,
+    add_text(slide, 0.75, 0.45, 11.8, 0.35, kicker.upper(), size=12,
              color=(GOLD if dark else AMBER), bold=True)
-    add_text(slide, 0.75, 0.85, 11.8, 1.05, title, size=29,
+    add_text(slide, 0.75, 0.82, 11.8, 0.75, title, size=27.5,
              color=(WHITE if dark else INK), bold=True)
 
 
 def add_footer(slide, text, dark=False):
-    add_text(slide, 0.75, 6.95, 11.8, 0.35, text, size=10.5,
+    add_text(slide, 0.75, 6.96, 11.8, 0.35, text, size=10.8,
              color=(LIGHT_TEXT if dark else MUTED))
 
 
-def add_card(slide, x, y, w, h, kicker, heading, body, border_color=CARD_BORDER, fill_color=CARD_BG, kicker_color=AMBER):
+def add_card(slide, x, y, w, h, kicker, heading, body, border_color=CARD_BORDER, fill_color=CARD_BG, kicker_color=AMBER, body_size=14.0, compact_head=False):
     shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
     shp.fill.solid()
     shp.fill.fore_color.rgb = fill_color
     shp.line.color.rgb = border_color
-    shp.line.width = Pt(1.25)
+    shp.line.width = Pt(1.5)
     shp.adjustments[0] = 0.03
 
-    cy = y + 0.16
+    cy = y + (0.14 if compact_head else 0.18)
     if kicker:
-        add_text(slide, x + 0.22, cy, w - 0.44, 0.28, kicker, size=11, color=kicker_color, bold=True)
-        cy += 0.28
-    add_text(slide, x + 0.22, cy, w - 0.44, 0.54, heading, size=15.8, color=INK, bold=True)
-    cy += 0.60
-    add_text(slide, x + 0.22, cy, w - 0.44, h - (cy - y) - 0.14, body, size=13.0, color=MUTED)
+        add_text(slide, x + 0.24, cy, w - 0.48, 0.26, kicker, size=11.2, color=kicker_color, bold=True)
+        cy += (0.25 if compact_head else 0.30)
+    add_text(slide, x + 0.24, cy, w - 0.48, (0.36 if compact_head else 0.52), heading, size=(16.5 if compact_head else 17.5), color=INK, bold=True)
+    cy += (0.38 if compact_head else 0.58)
+    add_text(slide, x + 0.24, cy, w - 0.48, h - (cy - y) - 0.14, body, size=body_size, color=MUTED)
 
 
-def add_banner(slide, x, y, w, h, text, fill_color=NAVY, text_color=WHITE, size=14.5, mono=False):
+def add_banner(slide, x, y, w, h, text, fill_color=NAVY, text_color=WHITE, size=15.0, mono=False):
     shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
     shp.fill.solid()
     shp.fill.fore_color.rgb = fill_color
     shp.line.fill.background()
     shp.adjustments[0] = 0.04
-    tb = slide.shapes.add_textbox(Inches(x + 0.25), Inches(y + 0.08), Inches(w - 0.5), Inches(h - 0.16))
+    tb = slide.shapes.add_textbox(Inches(x + 0.28), Inches(y + 0.08), Inches(w - 0.56), Inches(h - 0.16))
     tf = tb.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -119,7 +119,7 @@ def add_banner(slide, x, y, w, h, text, fill_color=NAVY, text_color=WHITE, size=
     r.font.color.rgb = text_color
 
 
-def add_styled_table(slide, x, y, w, h, col_widths, headers, rows, font_size=12.2):
+def add_styled_table(slide, x, y, w, h, col_widths, headers, rows, font_size=13.5):
     tbl_shape = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(x), Inches(y), Inches(w), Inches(h))
     tbl = tbl_shape.table
     for idx, cw in enumerate(col_widths):
@@ -162,8 +162,6 @@ def add_styled_table(slide, x, y, w, h, col_widths, headers, rows, font_size=12.
                 fg, bld = (INK if c_idx == 0 else MUTED), (c_idx == 0)
 
             p = cell.text_frame.paragraphs[0]
-            if len(headers) >= 6 and c_idx >= 1:
-                p.alignment = PP_ALIGN.CENTER
             r = p.add_run()
             r.text = txt
             r.font.name = FONT
@@ -182,312 +180,228 @@ def build():
     ml_png = os.path.join(HERE, "_fig_ml_impact_slide.png")
     render_pdf_to_png(os.path.join(PAPER, "fig_ml_impact.pdf"), ml_png, scale=3.2)
 
-    # ---------------- Slide 1: Hero Title ----------------
+    # ---------------- Slide 1: Title (0:00 - 0:45) ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 1.35, 11.6, 0.4,
-             "IEEE OPEN RAN, 6G WORKSHOP & RRSA SUMMIT · 2 DECEMBER 2026 · CLOSING ANCHOR",
-             size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 1.85, 11.6, 1.9,
+    add_text(s, 0.85, 1.30, 11.6, 0.4,
+             "IEEE OPEN RAN, 6G WORKSHOP & RRSA SUMMIT · 2 DECEMBER 2026",
+             size=13, color=GOLD, bold=True)
+    add_text(s, 0.85, 1.85, 11.6, 1.95,
              "From State Management to Causal Provenance:\nVerifying AI Agent Actions over O1,\nfrom O-RAN to AI-RAN",
              size=35, color=WHITE, bold=True)
-    add_text(s, 0.85, 4.15, 11.4, 0.9,
-             "Fault test cases, version-pinned scoring rule, and multi-server evidence across management apps, radio controllers, and server restarts",
-             size=18.5, color=GOLD)
-    add_text(s, 0.85, 5.45, 11.4, 0.45,
+    add_text(s, 0.85, 4.15, 11.4, 0.85,
+             "When an O1 connection drops, how does an autonomous RAN agent know whether its own change succeeded—or another controller acted?",
+             size=19, color=GOLD)
+    add_text(s, 0.85, 5.40, 11.4, 0.45,
              "Milind Gunjan · Independent Researcher (milindgunjan@gmail.com)",
-             size=16.5, color=WHITE, bold=True)
+             size=17, color=WHITE, bold=True)
     add_text(s, 0.85, 5.95, 11.6, 0.7,
-             "Independent research; views are solely the author's own and do not represent any employer.\nPinned artifacts: o1-evidence-demo · o1-netconfd-rs (14686f9) · autonomous-ran-assurance (7a9af72)",
+             "Independent research; views are solely the author's own and do not represent any employer.\nOpen artifacts: o1-evidence-demo · o1-netconfd-rs (14686f9) · autonomous-ran-assurance (7a9af72)",
              size=12.5, color=LIGHT_TEXT)
 
-    # ---------------- Slide 2: Standalone Architectural Thesis ----------------
+    # ---------------- Slide 2: Setting the Stage in Plain English (0:45 - 2:30) ----------------
     s = prs.slides.add_slide(blank)
-    set_bg(s, NAVY)
-    add_text(s, 0.85, 1.65, 11.4, 0.4, "THE O2-TO-O1 PROVENANCE CHASM", size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 2.15, 11.5, 2.5,
-             "Cloud-native O2 tracks which controller owns every field (managedFields).\n\nAcross O1, YANG datastores only report what the state is right now.",
-             size=33, color=WHITE, bold=True)
-    add_text(s, 0.85, 5.15, 11.4, 1.0,
-             "Autonomous AI-RAN loops and 3GPP analytics/ML pipelines do not learn from static snapshots—they assign credit to causal state transitions.",
-             size=18.5, color=LIGHT_TEXT)
+    add_header(s, "1 · Setting the Stage",
+               "What Happens When an AI Agent Loses Its O1 Reply?")
+    add_card(s, 0.75, 1.85, 3.78, 3.65, "STEP 1 · IN-FLIGHT DROP",
+             "Agent Sends Edit, Reply Is Lost",
+             "An Energy-Saving rApp sends \"UNLOCK cell-1\" over O1 (NETCONF/SSH).\n\nBefore <ok/> comes back, the SSH session drops or times out.",
+             border_color=AMBER, body_size=14.8)
+    add_card(s, 4.77, 1.85, 3.78, 3.65, "STEP 2 · SHARED CELL REALITY",
+             "Other Writers Touch cell-1 Too",
+             "On a real RAN, that agent is not alone.\n\nWhile it reconnects, a Mobility rApp, a SON controller, or a pod restart can change cell-1.",
+             border_color=TEAL, body_size=14.8)
+    add_card(s, 8.79, 1.85, 3.78, 3.65, "STEP 3 · TODAY'S SHORTCUT",
+             "Read-Back Takes False Credit",
+             "Today's controllers reconnect, run <get-config>, see cell-1 = UNLOCKED, and mark the job \"Success\"—even when another app made the change!",
+             border_color=RED, body_size=14.8)
+    add_banner(s, 0.75, 5.80, 11.83, 0.92,
+               "Core Problem: Reading current state (<get-config>) tells an agent WHAT the cell looks like right now — never WHO caused the change.",
+               fill_color=NAVY, text_color=GOLD, size=15.8)
+    add_footer(s, "Slide 2 of 11 · Setting the operational problem before any protocol acronyms")
 
-    # ---------------- Slide 3: Multi-Controller AI-RAN Contention ----------------
+    # ---------------- Slide 3: Why This Matters Now (2:30 - 4:00) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "From O-RAN to Multi-Controller AI-RAN",
-               "Same O1 Boundary, Competing Writers & Restarts on Shared RAN Cells")
-    cw = 2.82
-    gap = 0.18
-    x0 = 0.75
-    cards = [
-        ("1 · O1 Management", "SMO & Management Apps (rApps)",
-         "Provision cell administrative state, handover policies, and slice parameters over O1 NETCONF/YANG + 3GPP TS 28.532 / TS 28.541."),
-        ("2 · Radio Control", "SON & Near-RT RIC Controllers",
-         "Modify overlapping cell and RRM parameters concurrently while O1 provisioning operations or confirmed commits are in flight (TS 28.627)."),
-        ("3 · Parallel OAM", "EMS & Shared-Account Sessions",
-         "Multiple management workflows or automation scripts acting concurrently—sometimes sharing static credentials (T5) or tokens (T6)."),
-        ("4 · Cloud Platform", "Process Restarts & Session Drops",
-         "Managed-node restarts roll back unconfirmed commits (T3a–T3c) and drop in-flight RPC replies before the SMO reconnects."),
-    ]
-    for i, (k, h, b) in enumerate(cards):
-        add_card(s, x0 + i * (cw + gap), 1.95, cw, 3.55, k, h, b,
-                 border_color=(TEAL if i in (0, 1) else CARD_BORDER))
-    add_banner(s, 0.75, 5.75, 11.83, 0.92,
-               "AI-RAN Consequence: Without O1 change provenance, 3GPP TS 28.104 (MDA) & TS 28.105 (AI/ML) pipelines mislabel competing writes and restart rollbacks as outcomes of the agent's own action — raising simulated policy-learning regret >6x.",
-               fill_color=NAVY, text_color=WHITE, size=14)
-    add_footer(s, "O-RAN O1 (ETSI TS 104 043 V11.0.0) · 3GPP TS 28.532, TS 28.627 & Rel-20 TR 32.801-01 · AI-RAN Alliance")
+    add_header(s, "2 · Why This Matters for O-RAN & AI-RAN",
+               "Why Human CLI Shortcuts Break Autonomous Control Loops")
+    add_card(s, 0.75, 1.85, 3.78, 4.75, "MULTI-WRITER CONTENTION",
+             "Cloud O2 Has It; RAN O1 Does Not",
+             "• Kubernetes (O2) tracks field ownership (managedFields) on every write.\n\n• Across O1, YANG only reports the current value—so SMO rApps, SON, and EMS overwrite shared cells blindly.",
+             border_color=TEAL, body_size=14.5)
+    add_card(s, 4.77, 1.85, 3.78, 4.75, "AI REWARD POISONING",
+             "Corrupted Credit Assignment",
+             "• Closed-loop AI/ML (3GPP TS 28.104 / 28.105) learns from (state, my_action -> reward).\n\n• Crediting another controller's edit to your own policy poisons training (>6x higher regret in simulation).",
+             border_color=AMBER, body_size=14.5)
+    add_card(s, 8.79, 1.85, 3.78, 4.75, "OPERATOR & SECURITY MANDATES",
+             "\"Which Agent Changed the Network?\"",
+             "• NGMN Phase III (Aug 2026): flags missing cross-domain agent accountability.\n\n• UK Telecom Security CoP & FCC outage reviews require exact change attribution.",
+             border_color=RED, body_size=14.5)
+    add_footer(s, "Slide 3 of 11 · O-RAN WG2/WG10 · 3GPP Rel-20 TR 32.801-01 · NGMN 2026 · UK DSIT CoP")
 
-    # ---------------- Slide 4: Architecture Diagram ----------------
+    # ---------------- Slide 4: Architecture & 3 Questions (4:00 - 5:45) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "End-to-End Architecture",
-               "Competing Writers, O1 Stacks & Post-Reconnect Verification")
+    add_header(s, "3 · Separating Three Different Questions",
+               "State (Q1), Change Provenance (Q2), and Radio KPIs (Q3)")
     s.shapes.add_picture(os.path.join(PAPER, "fig_o1_architecture.jpg"),
-                         Inches(2.38), Inches(1.62), height=Inches(5.05))
-    add_footer(s, "Figure 1 in IEEE RRSA paper · Separating state read-back (Q1), change provenance (Q2), and service verification (Q3)")
+                         Inches(0.65), Inches(1.75), width=Inches(7.55))
+    add_card(s, 8.45, 1.75, 4.15, 1.55, "Q1 · CURRENT STATE",
+             "What is cell-1 set to?",
+             "<get-config> -> UNLOCKED. Cannot tell who wrote it.",
+             body_size=13.5, compact_head=True)
+    add_card(s, 8.45, 3.45, 4.15, 1.65, "Q2 · THIS TALK (PROVENANCE)",
+             "Did MY write cause it?",
+             "Needs durable (principal, session_id, op_ref, target) surviving drops & restarts.",
+             border_color=AMBER, body_size=13.5, compact_head=True)
+    add_card(s, 8.45, 5.25, 4.15, 1.55, "Q3 · RADIO KPI HEALTH",
+             "Did RF / throughput recover?",
+             "Needs live RAN PM counters (test T4; paired CQR gate).",
+             border_color=TEAL, body_size=13.5, compact_head=True)
+    add_footer(s, "Slide 4 of 11 · Proposition 1 in paper: no state-only check (Q1) can answer causal authorship (Q2)")
 
-    # ---------------- Slide 5: Problem Formulation (Q1 != Q2 != Q3 + Proposition 1) ----------------
+    # ---------------- Slide 5: Where T1-T6 Come From (5:45 - 7:30) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Formal Problem Formulation",
-               "Three Distinct Questions After a Lost or Asynchronous Reply")
-    add_card(s, 0.75, 1.90, 3.78, 2.55, "QUESTION Q1 · STATE",
-             "What does the node report?",
-             "Answered by get-config read-back.\n\nProposition 1: Mathematically incapable of separating H1 (mine) from H2 (competing writer) whenever both reach s1.")
-    add_card(s, 4.77, 1.90, 3.78, 2.55, "QUESTION Q2 · THIS TALK",
-             "Did my operation cause it?",
-             "Requires persistent, retrievable causal binding:\nτ = (principal, session_id, op_ref, target)\nsurviving session drops and server restarts.",
-             border_color=AMBER, fill_color=WHITE)
-    add_card(s, 8.79, 1.90, 3.78, 2.55, "QUESTION Q3 · SERVICE SLA",
-             "Did the service recover?",
-             "Requires independent cross-layer RAN + 5G Core PM verification (IEEE CQR 2026 gate; test T4 in the RRSA roadmap).",
-             border_color=TEAL)
-    add_banner(s, 0.75, 4.72, 11.83, 0.75,
-               "get-config(running) -> administrativeState = UNLOCKED   [identical in H1 (MINE) and H2 (NOT_MINE)]",
-               fill_color=NAVY, text_color=GOLD, size=14.5, mono=True)
-    add_text(s, 0.75, 5.68, 11.83, 1.0,
-             "Three orthogonal properties often conflated in specifications:\n• Persistence (survives session loss & restart)   • Retrievability (pull/replay after reconnect)   • Granularity (principal + session + operation)",
-             size=14.5, color=INK)
-    add_footer(s, "Proposition 1 & minimal attribution tuple τ formalized in Section III of paper/paper.pdf")
-
-    # ---------------- Slide 6: PaperBanana Paired Histories Diagram ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Observational-Equivalence Litmus Test",
-               "Paired Histories (H1 vs. H2) & 7-Scenario Verdict Summary")
+    add_header(s, "4 · Our Fault Test Suite (o1demo.py)",
+               "Where T1–T6 Come From: 7 Real-World Lost-Reply Faults")
     s.shapes.add_picture(os.path.join(PAPER, "fig_paired_histories.png"),
-                         Inches(2.90), Inches(1.72), height=Inches(5.00))
-    add_footer(s, "Figure 2 in IEEE RRSA paper · Audited 5-outcome grading over the 7 lost-reply fault scenarios (T1–T6)")
+                         Inches(0.65), Inches(1.82), width=Inches(6.25))
+    add_card(s, 7.10, 1.82, 5.48, 4.92, "PLAIN-ENGLISH GUIDE TO OUR TEST IDs",
+             "7 Fault Cases + 2 Boundary Controls",
+             "• T1 (Reply Lost — MINE): Agent's edit applied; SSH reply dropped.\n"
+             "• T2 (Competing App — NOT MINE): Agent's edit lost; ops2 unlocked cell-1.\n"
+             "• T3a / T3b / T3c (Node Crash & Restart — 3 cases): Server restarts during a confirmed commit (rolls back alone, or ops2 unlocks right after).\n"
+             "• T5 (Shared Login — NOT MINE): Two apps share the same \"smo\" account.\n"
+             "• T6 (Cross-Agent Cancel — ABSENT): Another session cancels the commit.\n\n"
+             "Why no T0 or T4 in the 7 fault totals?\n"
+             "• T0 = healthy no-fault baseline; T4 = RF KPI failure (Q3); T7 = cell-2 noise.",
+             border_color=AMBER, body_size=13.2)
+    add_footer(s, "Slide 5 of 11 · Pre-registered scoring rule (DECISION_RULE.md v2.0) hashed before every test run")
 
-    # ---------------- Slide 7: Industry, Regulatory & Outage Drivers ----------------
+    # ---------------- Slide 6: Why Standards Leave This Open (7:30 - 9:00) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Operational & Regulatory Drivers",
-               "Operators, Regulators, and Outage Reviews All Ask \"Who Changed It?\"")
+    add_header(s, "5 · Specification Gap",
+               "Why Current O-RAN, 3GPP & IETF Specs Leave Attribution Open")
     add_styled_table(
-        s, 0.75, 1.88, 11.83, 4.65,
-        [2.1, 5.33, 4.4],
-        ["Driver", "Operational Evidence", "Current Standards Anchor"],
+        s, 0.75, 1.88, 11.83, 4.75,
+        [3.1, 4.63, 4.1],
+        ["Standard", "What Exists Today", "Why Agents Still Misattribute Writes"],
         [
-            ["Operators", "NGMN Phase III (Aug 2026): \"no standardised framework yet to manage agent identity, authorisation, and safe operation across domains\"", "O-RAN WG11 mandates per-user NACM on O1 (ETSI TS 104 104 V9.1.0)"],
-            ["Regulators", "UK Telecom Security Code of Practice (v1.1, Jul 2026): privileged access logged; configs audited \"to detect unexpected changes\"", "3GPP TS 33.117: each security log entry \"shall include user name\""],
-            ["Outages", "FCC AT&T Feb 2024 Report: config change blocked 92M+ calls; Rogers 2022 outage: ~14 h root-cause delay without change logs", "O1 V11.0.0: NETCONF notifications & confirmed commit remain optional"],
-            ["Multi-Writer AI-RAN", "O-RAN WG2 Conflict Management; 3GPP Rel-20 TR 32.801-01 studies AI agents as OAM consumers across O-CU & O-DU", "3GPP TS 28.627 requires reporting \"which SON functions modified parameter(s)\""],
+            ["O-RAN O1 (ETSI TS 104 043 V11)", "Mandates basic get-config & edit-config; requires state persistence across reset", ("Event replay & confirmed commit are OPTIONAL", "bad")],
+            ["3GPP TS 28.532 (notifyMOIChanges)", "Optional coarse sourceIndicator (Management vs. SON vs. Resource)", ("Two rApps both appear as 'Management_operation'", "bad")],
+            ["IETF RFC 6241 (Confirmed Commit)", "persist-id token lets a reconnecting client confirm or probe its commit", ("§8.4.5.1 omits idle-phase mismatch error; restart optional", "bad")],
+            ["IETF RFC 6470 + 5277 (Session Replay)", "Records (username, session-id, target) on every edit + stream replay", ("Solves attribution — IF profiled as mandatory on O1", "good")],
         ],
-        font_size=12.5
+        font_size=13.5
     )
-    add_footer(s, "NGMN Phase III v1.0 · UK DSIT CoP · FCC DOC-404150A1 · ETSI TS 104 104 · 3GPP TS 28.627 & TR 32.801-01")
+    add_footer(s, "Slide 6 of 11 · You do not need a new wire protocol—O1 needs a tight profile of existing IETF capabilities")
 
-    # ---------------- Slide 8: What Specifications Provide Today ----------------
+    # ---------------- Slide 7: Empirical Results on 2 C Stacks (9:00 - 11:15) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Specification Audit",
-               "Why Current O-RAN, 3GPP, and IETF Specifications Leave Q2 Open")
-    add_styled_table(
-        s, 0.75, 1.85, 11.83, 4.75,
-        [3.1, 4.83, 3.9],
-        ["Specification", "What It Provides Today", "Gap for Autonomous Attribution"],
-        [
-            ["O-RAN O1 (ETSI TS 104 043 V11)", "get, get-config, edit-config, lock/unlock mandatory; other capabilities optional", ("Notifications & confirmed commit optional", "bad")],
-            ["3GPP TS 28.532 notifyMOIChanges", "Optional sourceIndicator: Resource, Management, SON, Unknown", ("Two rApps both look like Management_operation", "bad")],
-            ["YANG NMDA (RFC 8342) vs. O2 SSA", "O2 Kubernetes tracks per-field managedFields; YANG origin only says intended/system", ("Per-leaf writer identity lost at O1 boundary", "bad")],
-            ["IETF RFC 6470 + RFC 5277", "netconf-config-change with changed-by (username, session-id) + stream replay", ("Strong candidate, but optional on O1", "good")],
-            ["IETF RFC 6241 §8.4 + Erratum 5790", "Confirmed commit with persist-id; §8.4.4.1 specifies mismatch error, §8.4.5.1 omits it", ("Restart optional; §8.4.5.1 allows unissued IDs", "bad")],
-            ["ETSI GR ZSM 020 & 3GPP SA3 Rel-20", "Recommends short-lived, purpose-bound agent identities over static shared logins", ("Motivates per-agent NACM & token scoping", "good")],
-        ],
-        font_size=11.8
-    )
-    add_footer(s, "Clause audit verified against ETSI TS 104 043 V11.0.0, 3GPP TS 28.532 V18.5.0, RFC 6241, RFC 6470, RFC 8342")
+    add_header(s, "6 · Testing Two Production C NETCONF Servers",
+               "netopeer2 and Clixon Failed in Opposite Ways")
+    add_card(s, 0.75, 1.85, 5.75, 3.80, "C BASELINE 1 · netopeer2 + sysrepo (USED IN O-RAN SC)",
+             "Stale Token Bug After Restart (T3c)",
+             "• Restart Bug: Server restarted, rolled back our agent's commit (logged as session-id=0), and ops2 unlocked cell-1—yet netopeer2 STILL returned <ok/> for our dead persist-id (false credit!).\n\n"
+             "• What Worked (7/7 Exact): RFC 6470 + 5277 Session-ID Replay got all 7/7 cases right (0 wrong credits) across 10/10 repeat runs.",
+             border_color=TEAL, body_size=13.8)
+    add_card(s, 6.83, 1.85, 5.75, 3.80, "C BASELINE 2 · Clixon (2ND INDEPENDENT STACK)",
+             "Accepts Never-Issued Tokens (T2, T3b, T5)",
+             "• Idle-Phase Bug: Whenever no confirmed commit was active, Clixon accepted a persist-id that was NEVER ISSUED as a plain <commit/> -> 4/7 wrong credits!\n\n"
+             "• Missing Replay: Does not implement optional RFC 6470 config-change notifications, leaving reconnecting agents blind.",
+             border_color=RED, body_size=13.8)
+    add_banner(s, 0.75, 5.88, 11.83, 0.86,
+               "Bottom Line Across Both C Stacks: Plain <get-config> read-back caused 4/7 WRONG CREDITS on every server. Session-ID Replay (RFC 6470 + 5277) achieved 7/7 EXACT on netopeer2.",
+               fill_color=NAVY, text_color=WHITE, size=14.5)
+    add_footer(s, "Slide 7 of 11 · Pinned commits: netopeer2 f196f34 / sysrepo 64d9a3a · Clixon 3dba587 · Raw wire logs in results/")
 
-    # ---------------- Slide 9: Pre-Registered Method & Strict 5-Outcome Grading ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Version-Pinned Methodology · recompute_tables.py --check",
-               "Observational-Equivalence Suite & Five-Outcome Grading (D / P / I / X / U)")
-    add_card(s, 0.75, 1.90, 5.45, 4.75, "THREE-STEP REPRODUCIBLE PROTOCOL",
-             "Every Table Generated from Archived JSONs",
-             "1. Paired Fault Cases (T1–T6 + T0 Control + T7 Multi-Cell):\nH1 (SMO applied, reply lost) vs. H2 (SMO dropped, ops2 wrote identical UNLOCKED state), process restarts (T3a–T3c), shared account (T5), cross-principal cancel (T6), and cell-2 noise (T7).\n\n2. Strict 5-Outcome Grading (DECISION_RULE.md v2.0):\nD = exact match, P = partial ownership (NOT_MINE_OR_ABSENT without read-back), I = indeterminate, X = misattributed, U = unscorable oracle (never defaults to LOCKED).\n\n3. SHA-256 Rule Digest Stored in Every Run Envelope.")
-    add_styled_table(
-        s, 6.45, 1.90, 6.13, 4.75,
-        [3.93, 2.2],
-        ["Multi-Implementation Outcome", "Permitted Action"],
-        [
-            ["Mechanism scores D with 0 X in ≥ 2 independent implementations", ("Rule 1: Reuse guidance", "good")],
-            ["Two implementations diverge where normative clauses leave ambiguity", ("Rule 2: Clarification / Erratum", "bold")],
-            ["Open-source baselines expose gaps + operator need documented", ("Rule 3: RRSA O1 experiment", "bad")],
-            ["Single implementation, author reference server, or ML simulation", ("Rule 4: No normative claim", "normal")],
-        ],
-        font_size=12.2
-    )
-    add_footer(s, "DECISION_RULE_v1.md & DECISION_RULE.md v2.0 tracked in git · Verified by CI (o1-evidence-demo#1–#10)")
-
-    # ---------------- Slide 10: Baseline 1 (netopeer2/sysrepo) ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Empirical Baseline 1 · C Stack (netopeer2 f196f34 / sysrepo 64d9a3a)",
-               "Session Replay Succeeds (7/7 D), but Restart Leaves a Stale persist-id (T3c = X)")
-    add_styled_table(
-        s, 0.75, 1.85, 11.83, 3.85,
-        [3.43, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2],
-        ["Mechanism", "T1", "T2", "T3a", "T3b", "T3c", "T5", "T6"],
-        [
-            ["M1 Read-back (get-config)", "I", "I", ("D", "good"), "I", "I", "I", ("D", "good")],
-            ["M2 In-flight reply / message-id", "I", "I", "I", "I", "I", "I", "I"],
-            ["M4a RFC 6470 replay (username)", ("D", "good"), ("D", "good"), ("D", "good"), ("D", "good"), ("D", "good"), ("X", "bad"), ("D", "good")],
-            ["M4b RFC 6470 replay (session-id)", ("D", "good"), ("D", "good"), ("D", "good"), ("D", "good"), ("D", "good"), ("D", "good"), ("D", "good")],
-            ["M5a Persist-id probe alone (P=partial)", ("D", "good"), "P", ("X", "bad"), "P", ("X", "bad"), "P", "P"],
-            ["M5b Persist-id probe + read-back", ("D", "good"), ("D", "good"), ("D", "good"), ("D", "good"), ("X", "bad"), ("D", "good"), ("D", "good")],
-        ],
-        font_size=12.0
-    )
-    add_banner(s, 0.75, 5.92, 11.83, 0.82,
-               "T3c Defect: Restart rolls back SMO's pending commit (reported as root / session-id 0, not <server/>), ops2 re-unlocks cell-1, and netopeer2 still returns <ok/> on SMO's rolled-back persist-id -> false MINE. Identical across 10/10 runs (median latency: 104 ms read-back, 204 ms probe, 317 ms replay).",
-               fill_color=NAVY, text_color=WHITE, size=13.2)
-    add_footer(s, "netopeer2 f196f34 · sysrepo 64d9a3a · libnetconf2 33056f7 · libyang bb0d55f · results/scores.md & results/repeat_summary.md")
-
-    # ---------------- Slide 11: Baseline 2 (Clixon & RFC 6241 Idle-Phase Token Divergence) ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Empirical Baseline 2 · C Stack (Clixon 3dba587)",
-               "Idle-Phase Unissued persist-id Divergence Under RFC 6241")
-    add_card(s, 0.75, 1.90, 5.75, 4.65, "ACTIVE MISMATCH VS. IDLE UNISSUED TOKEN",
-             "RFC 6241 §8.4.1 / App. C vs. §8.4.5.1",
-             "• Active Confirmed Commit Mismatch (§8.4.1, §8.4.4.1, Appendix C):\nSpecifies invalid-value when persist-id mismatches an active pending commit.\n\n• Idle / Non-Confirmed Phase (§8.4.5.1 — T2, T3b, T5):\nDoes not specify whether <commit> carrying <persist-id> when NO commit is pending must be rejected or treated as a plain <commit/>.\n\n• Observed Divergence:\nnetopeer2 rejects with invalid-value; Clixon returns <ok/> (6/7 X on M5a, 4/7 X on M5b) and omits optional RFC 6470 notifications.",
-             border_color=RED)
-    add_card(s, 6.83, 1.90, 5.75, 4.65, "O1 V11 §6.1.1 & TWO-STACK OUTCOME",
-             "Persistence Exists; Retrieval Is Open",
-             "• O1 V11.0.0 §6.1.1 (REQ-GNC-FUN-8):\nAlready mandates preserving provisioning results across reset—so the open O1 question is post-reconnect retrieval & operation correlation.\n\n• Rule 2 & Rule 3 Outcomes:\nIdle-phase persist-id divergence is an IETF clarification candidate; optional RFC 6470 motivates testing independent O-RAN O1 implementations.\n\n• Agent Policy S1 (Read-Back) = 3/7 Correct (4 Wrong Credits).",
-             border_color=AMBER)
-    add_footer(s, "Clixon 3dba587 / cligen d0f96b3 · Clause audit in o1-evidence-demo#7 · Raw logs in results/clixon/evidence.json")
-
-    # ---------------- Slide 12: Author-Built Rust Reference Server (o1-netconfd-rs) ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Author-Built Rust Reference Server · mgunjan/o1-netconfd-rs (14686f9)",
-               "Demonstrating Process-Restart Consistency & Session-Bound Replay")
-    add_card(s, 0.75, 1.90, 3.78, 4.70, "1 · AUTHORITATIVE redb COMMIT",
-             "Write-Before-Notify Guarantee",
-             "Single ACID redb transaction commits state_meta + SHA-256 audit_wal BEFORE swapping in-memory running state or broadcasting live notifications (o1-netconfd-rs#12).\n\nTested across injected snapshot & redb write failures, L4 TCP reply drops, and WAL lag recovery (#13).",
-             border_color=TEAL)
-    add_card(s, 4.77, 1.90, 3.78, 4.70, "2 · PURE-RUST SINGLE BINARY",
-             "Zero External C Dependencies",
-             "Implemented in safe async Rust (tokio, russh, quick-xml, redb) with zero external C libraries.\n\nAll author-defined provenance capabilities and stand-in schemas use explicit non-SDO namespaces (urn:mgunjan:o1-netconfd-rs:*).",
-             border_color=TEAL)
-    add_card(s, 8.79, 1.90, 3.78, 4.70, "3 · SESSION-BOUND PROFILE",
-             "35/35 Locked CI Tests Passing",
-             "• PendingCommitState (Idle | PendingConfirmed): atomic restart reset + <server/> rollback\n• RFC 6470 + RFC 5277 replay & optional per-leaf provenance\n• Strict persist-id validation in idle & post-restart states\n• Excluded from Rule 1 (author-built reference)",
-             border_color=AMBER)
-    add_footer(s, "Tested commit: mgunjan/o1-netconfd-rs@14686f9 · Scope: server-process restart & injected I/O/TCP faults (not host power loss)")
-
-    # ---------------- Slide 13: Live Stage Demo Cue ----------------
+    # ---------------- Slide 8: Rust Reference Server + Live Demo (11:15 - 14:30) ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 1.15, 11.4, 0.4, "LIVE STAGE DEMO · LOOPBACK SSH2 NETCONF HARNESS (127.0.0.1, ZERO WI-FI)", size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 1.62, 11.6, 0.85, "python3 demo_two_histories.py  &&  ./run_rust_demo.sh", size=29, color=WHITE, bold=True, font=MONO)
-    steps = [
-        ("1", "Paired Histories CLI (<60s)", "python3 demo_two_histories.py — real ncclient SSH2 sessions showing identical UNLOCKED read-back vs. RFC 6470 session separation."),
-        ("2", "Live Crash & Contention Suite", "./run_rust_demo.sh --tests T1,T2,T3c,T5 --narrate 3 — executes lost replies, SIGKILL server restarts, and shared-account writes."),
-        ("3", "Independent Table Check", "python3 recompute_tables.py --check — regenerates every published score table and agent ledger directly from archived JSONs."),
-    ]
-    for idx, (num, hd, desc) in enumerate(steps):
-        yy = 3.00 + idx * 1.12
-        add_text(s, 0.85, yy, 0.55, 0.6, num, size=24, color=GOLD, bold=True)
-        add_text(s, 1.45, yy, 3.85, 0.45, hd, size=16.5, color=WHITE, bold=True)
-        add_text(s, 5.40, yy, 7.05, 0.65, desc, size=14.0, color=LIGHT_TEXT)
+    add_text(s, 0.85, 0.55, 11.6, 0.35, "7 · REFERENCE IMPLEMENTATION & LIVE STAGE DEMO (127.0.0.1, ZERO WI-FI)", size=12, color=GOLD, bold=True)
+    add_text(s, 0.85, 0.95, 11.6, 0.85, "o1-netconfd-rs: Proving Both Bugs Are Fixable Cleanly", size=29, color=WHITE, bold=True)
+    add_card(s, 0.85, 1.95, 3.72, 2.55, "ACID redb PERSISTENCE",
+             "Write-Before-Notify",
+             "Commits state + SHA-256 audit log in one transaction BEFORE updating memory or notifying clients.",
+             border_color=TEAL, body_size=13.5)
+    add_card(s, 4.80, 1.95, 3.72, 2.55, "RESTART STATE MACHINE",
+             "Zero Stale or Fake Tokens",
+             "Atomically resets pending commits on restart with RFC 6470 <server/> -> 7/7 exact on both replay & probe.",
+             border_color=GOLD, body_size=13.5)
+    add_card(s, 8.75, 1.95, 3.72, 2.55, "SELF-CONTAINED RUST",
+             "Zero External C Libraries",
+             "35/35 CI tests passing; custom extensions isolated in urn:mgunjan:* (excluded from Rule 1 as author ref.).",
+             border_color=TEAL, body_size=13.5)
+    add_banner(s, 0.85, 4.78, 11.62, 0.78,
+               "$ python3 demo_two_histories.py   &&   ./run_rust_demo.sh --tests T1,T2,T3c,T5",
+               fill_color=RGBColor(0x1B, 0x31, 0x56), text_color=GOLD, size=16.5, mono=True)
+    add_text(s, 0.85, 5.75, 11.6, 0.95,
+             "Live Demo (<90s): Runs real SSH2 NETCONF sessions side by side—showing identical UNLOCKED read-back vs. exact session-ID attribution across lost replies, competing ops2 edits, and SIGKILL server restarts.",
+             size=15, color=LIGHT_TEXT)
+    add_footer(s, "Slide 8 of 11 · github.com/mgunjan/o1-netconfd-rs (14686f9)", dark=True)
 
-    # ---------------- Slide 14: 3-Server Comparison Table ----------------
+    # ---------------- Slide 9: 3-Server Scorecard & AI Regret (14:30 - 16:30) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Three-Implementation Synthesis · Generated by recompute_tables.py",
-               "Cross-Server Comparison Over Seven Lost-Reply Fault Scenarios (T1–T6)")
+    add_header(s, "8 · Summary Scorecard & Downstream AI Impact",
+               "Eliminating False Credits Cuts Simulated Policy Regret >6x")
     add_styled_table(
-        s, 0.75, 1.82, 11.83, 4.85,
-        [2.83, 3.0, 3.0, 3.0],
-        ["Criterion (N=7, U=0)", "netopeer2 f196f34 (C)", "Clixon 3dba587 (C)", "o1-netconfd-rs 14686f9 (Ref.)"],
+        s, 0.75, 1.82, 6.55, 4.85,
+        [2.35, 1.4, 1.4, 1.4],
+        ["Recovery Method (7 Cases)", "netopeer2", "Clixon", "Rust Ref."],
         [
-            ["M1 Read-back (get-config)", "2 D (T3a, T6), 5 I, 0 X", "2 D (T3a, T6), 5 I, 0 X", "2 D (T3a, T6), 5 I, 0 X"],
-            ["M4a RFC 6470 (username)", ("6 D, 0 I, 1 X (T5)", "bad"), "Unsupported (2 D, 5 I)", ("6 D, 0 I, 1 X (T5)", "bad")],
-            ["M4b RFC 6470 (session-id)", ("7/7 D, 0 I, 0 X", "good"), "Unsupported (2 D, 5 I)", ("7/7 D, 0 I, 0 X (<server/>)", "good")],
-            ["M5a Persist-id alone (P=partial)", ("1 D, 4 P, 2 X (T3a, T3c)", "bad"), ("Accepts unissued: 1 D, 6 X", "bad"), ("1 D, 6 P, 0 X (partial)", "bold")],
-            ["M5b Persist-id + read-back", ("6 D, 0 I, 1 X (T3c)", "bad"), ("3 D, 0 I, 4 X", "bad"), ("7/7 D, 0 I, 0 X (atomic reset)", "good")],
-            ["Agent S1 (read-back policy)", ("3/7 correct, 4 wrong credit", "bad"), ("3/7 correct, 4 wrong credit", "bad"), ("3/7 correct, 4 wrong credit", "bad")],
-            ["Agent S3 (persist + read-back)", ("6/7 correct, 1 wrong credit", "bad"), ("3/7 correct, 4 wrong credit", "bad"), ("7/7 correct, 0 wrong, 0 esc.", "good")],
-            ["Agent S4 (S2 & S3 agree)", "6/7 correct, 0 wrong, 1 esc.", "2/7 correct, 0 wrong, 5 esc.", ("7/7 correct, 0 wrong, 0 esc.", "good")],
+            ["Plain Read-Back (<get-config>)", ("4 wrong", "bad"), ("4 wrong", "bad"), ("4 wrong", "bad")],
+            ["Replay by Username (RFC 6470)", ("1 wrong (T5)", "bad"), "Unsupported", ("1 wrong (T5)", "bad")],
+            ["Persist-ID Probe + Read-Back", ("1 wrong (T3c)", "bad"), ("4 wrong", "bad"), ("7/7 exact", "good")],
+            ["Session-ID Replay (RFC 6470+5277)", ("7/7 exact", "good"), "Unsupported", ("7/7 exact", "good")],
         ],
-        font_size=11.5
+        font_size=12.8
     )
-    add_footer(s, "D = exact attribution, P = partial ownership (NOT_MINE_OR_ABSENT), I = indeterminate, X = misattributed · Rule 4 excludes author ref.")
+    s.shapes.add_picture(ml_png, Inches(7.50), Inches(1.82), width=Inches(5.08))
+    add_card(s, 7.50, 4.38, 5.08, 2.29, "MONTE CARLO BANDIT SIMULATION",
+             "ml_impact.py (1,000 Episodes × 20 Seeds)",
+             "• At 10% fault rate, read-back's 4/7 false credits raise pure arm-selection regret from 7.2 to 85.4 (>6x in joint ablation).\n• Synthetic sensitivity bound (not live RF data).",
+             border_color=TEAL, body_size=13.0, compact_head=True)
+    add_footer(s, "Slide 9 of 11 · All tables auto-verified from archived JSONs via python3 recompute_tables.py --check")
 
-    # ---------------- Slide 15: Simulated AI-RAN & MDA Sensitivity (ml_impact.py) ----------------
+    # ---------------- Slide 10: End-to-End Program & Next Steps (16:30 - 18:00) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "Controlled Monte Carlo Simulation · ml_impact.py (o1-evidence-demo#9)",
-               "False-Credit Label Noise Raises Simulated Policy-Learning Regret >6x")
-    s.shapes.add_picture(ml_png, Inches(0.75), Inches(1.88), width=Inches(7.55))
-    add_card(s, 8.50, 1.88, 4.08, 4.80, "PURE LEARNING ISOLATION (FIXED SHOCK)",
-             "1,000 Episodes × 20 Seeds",
-             "• Pure Arm-Selection Regret (shocks held identical):\n  - p = 10%: S1 = 85.4 ± 97.7 (22.8% wrong-arm) vs. Rust = 7.2 ± 1.1 (2.7% wrong-arm)\n  - p = 30%: S1 = 70.9 ± 90.1 (F1 = 0.749) vs. Rust = 9.1 ± 1.9 (F1 = 1.000)\n\n• Companion Joint Remediation Ablation:\n  - p = 10%: 238.8 vs. 32.6 (7.3x)\n  - p = 30%: 527.2 vs. 83.8 (6.3x)",
-             border_color=TEAL)
-    add_footer(s, "Simulation inputs verified directly from archived evidence JSONs (drift-checked in CI) · Bounds sensitivity; not live RF data")
+    add_header(s, "9 · Complete Assurance Picture & Active Roadmap",
+               "Pairing O1 Provenance (Q2) with AuthZ & Live RAN KPIs (Q3)")
+    add_card(s, 0.75, 1.85, 3.78, 4.80, "1 · SCOPED AGENT IDENTITY",
+             "AuthZ (WG11 / SA3)",
+             "• Unique per-agent NACM identities prevent T5 shared-login ambiguity.\n\n• Principal-scoped persist-id (--strict-persist-owner) blocks T6 cross-session cancel.",
+             body_size=14.0)
+    add_card(s, 4.77, 1.85, 3.78, 4.80, "2 · PRE- & POST-WRITE PROVENANCE",
+             "Q2 + Conflict Prevention",
+             "• Today: Session-bound RFC 6470 + 5277 replay solves post-drop attribution (7/7).\n\n• Next (Issue #27): IETF transaction-id If-Match preconditions to block conflicting rApp edits pre-commit.",
+             border_color=AMBER, body_size=14.0)
+    add_card(s, 8.79, 1.85, 3.78, 4.80, "3 · LIVE RADIO KPI ROLLBACK",
+             "Q3 Closure (OCUDU / OAI)",
+             "• Today: 15-case CQR cross-layer assurance suite (autonomous-ran-assurance).\n\n• Next (Issue #28): Live OCUDU/OAI gNB over --southbound-sock to auto-rollback confirmed commits on RF KPI drop (T4).",
+             border_color=TEAL, body_size=14.0)
+    add_footer(s, "Slide 10 of 11 · Three open-source repos with automated CI: o1-evidence-demo · o1-netconfd-rs · autonomous-ran-assurance")
 
-    # ---------------- Slide 16: 3-Repo Open-Source Program & 6G Rel-20 -> Rel-21 ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "End-to-End Autonomous RAN Assurance Program",
-               "Separating Scoped Authority (AuthZ), State (Q1), Provenance (Q2), and SLA (Q3)")
-    add_card(s, 0.75, 1.95, 3.78, 4.65, "AUTHZ · SCOPED AGENT AUTHORITY",
-             "Target, Epoch & Token Pinning",
-             "• Separates target-version replacement from service-epoch advance (autonomous-ran-assurance#1)\n• Mitigates T5 shared logins & T6 token hijack (--strict-persist-owner)\n\nSDO Context:\n• 3GPP SA3 TR 33.801-01 · WG11 · ZSM 020")
-    add_card(s, 4.77, 1.95, 3.78, 4.65, "Q2 · O1 CHANGE PROVENANCE",
-             "o1-evidence-demo & o1-netconfd-rs",
-             "• 7 lost-reply/restart fault cases + version-pinned DECISION_RULE.md v2.0\n• Author-built Rust reference server (14686f9, 35/35 tests)\n\nSDO Context:\n• O-RAN WG10 · 3GPP SA5 TR 32.801-01 · IETF NETCONF",
-             border_color=AMBER)
-    add_card(s, 8.79, 1.95, 3.78, 4.65, "Q3 · SERVICE SLA VERIFICATION",
-             "autonomous-ran-assurance (7a9af72)",
-             "• IEEE CQR (RTC 2026, Chicago)\n• 15 scenarios across 5G Core & O1 with cryptographic verification-policy digest binding (#2, #4)\n\nSDO Context:\n• 3GPP TS 28.100 & SA5 · ETSI ZSM",
-             border_color=TEAL)
-    add_footer(s, "All three repositories run automated pull-request CI checks on GitHub Actions")
-
-    # ---------------- Slide 17: Closing RRSA Interoperability Request ----------------
+    # ---------------- Slide 11: The Ask to IEEE RRSA (18:00 - 19:30) ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 1.05, 11.4, 0.4, "THE REQUEST TO IEEE RRSA · MULTI-VENDOR O1 INTEROPERABILITY EXPERIMENT", size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 1.52, 11.6, 1.45,
-             "\"Will two independent O-RAN O1 implementers run these same lost-reply\nand restart cases, and show what evidence their SMO can recover?\"",
-             size=26.5, color=WHITE, bold=True)
+    add_text(s, 0.85, 0.95, 11.4, 0.4, "10 · CLOSING CALL TO ACTION FOR O-RAN WG10, 3GPP SA5 & IETF NETCONF", size=12.5, color=GOLD, bold=True)
+    add_text(s, 0.85, 1.48, 11.6, 1.25,
+             "\"Will two independent O-RAN O1 implementers run these 7 lost-reply and\nrestart cases, and show what evidence their SMO recovers?\"",
+             size=24.5, color=WHITE, bold=True)
     asks = [
-        ("1", "Same Scenarios, Version-Pinned Rule, Existing Mechanisms", "O1 V11 (§6.1.1 REQ-GNC-FUN-8) already requires persistence across reset; test post-reconnect retrieval & correlation across T1–T7."),
-        ("2", "Valuable Whichever Way the Evidence Goes", "If both O1 products succeed -> publish operator deployment guidance (Rule 1). If they diverge -> concrete case for clarification (Rule 2/3)."),
-        ("3", "Independent One-Command Reproducibility Today", "Clone o1-evidence-demo, run python3 recompute_tables.py --check or ./run_rust_demo.sh—every table and trace is regenerable."),
+        ("1", "Profile Existing RFCs on O1 (Zero New Wire Protocol)",
+         "Require session-bound RFC 6470 + RFC 5277 replay and restart-safe persist-id clearing for autonomous O1 nodes."),
+        ("2", "Clarify Idle-Phase persist-id in IETF RFC 6241 §8.4.5.1",
+         "Close the ambiguity where Clixon accepts never-issued confirmation tokens as plain commits."),
+        ("3", "Reproduce Everything in One Command Today",
+         "Clone github.com/mgunjan/o1-evidence-demo -> run ./run_rust_demo.sh & python3 recompute_tables.py --check."),
     ]
     for idx, (num, hd, desc) in enumerate(asks):
-        yy = 3.55 + idx * 1.00
-        add_text(s, 0.85, yy, 0.55, 0.55, num, size=24, color=GOLD, bold=True)
-        add_text(s, 1.45, yy, 11.0, 0.40, hd, size=17, color=WHITE, bold=True)
-        add_text(s, 1.45, yy + 0.38, 11.0, 0.50, desc, size=13.5, color=LIGHT_TEXT)
-    add_text(s, 0.85, 6.78, 11.6, 0.4,
+        yy = 3.20 + idx * 1.05
+        add_text(s, 0.85, yy, 0.55, 0.55, num, size=25, color=GOLD, bold=True)
+        add_text(s, 1.45, yy, 11.0, 0.42, hd, size=17.5, color=WHITE, bold=True)
+        add_text(s, 1.45, yy + 0.40, 11.0, 0.52, desc, size=14.0, color=LIGHT_TEXT)
+    add_text(s, 0.85, 6.75, 11.8, 0.4,
              "github.com/mgunjan/o1-evidence-demo  ·  github.com/mgunjan/o1-netconfd-rs (14686f9)  ·  github.com/mgunjan/autonomous-ran-assurance (7a9af72)",
-             size=11.8, color=GOLD, bold=True)
-
-    # ---------------- Slide 18: Backup (Scope, Audit Hygiene & Limits) ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Backup · Methodological & Audit Hygiene",
-               "Scope Boundaries, Audit Fixes, and Threat Model")
-    add_card(s, 0.75, 1.90, 5.75, 4.70, "PROTOCOL & BENCHMARK BOUNDARIES",
-             "What Is Tested vs. Excluded",
-             "• Two third-party C NETCONF baselines (netopeer2, Clixon) + one author Rust reference server (o1-netconfd-rs); commercial O1 products are the RRSA ask (Rule 4).\n• Five-outcome grading (D / P / I / X / U): M5a without get-config read-back scores P (partial ownership, NOT_MINE_OR_ABSENT) on rejected probes; headline totals strictly report the 7 lost-reply cases (T1–T6).\n• Updated o1demo.py executes wire persist-id probes on T0 and adds T7 multi-cell noise.")
-    add_card(s, 6.83, 1.90, 5.75, 4.70, "SYSTEMS & SECURITY VERIFICATION",
-             "Closing Emulation Residuals",
-             "• Client-emulated drops in Python harness complemented by L4 TCP SSH byte-stream drop proxy (fault_proxy.rs) in o1-netconfd-rs.\n• T6 cross-principal cancel mitigated and verified via --strict-persist-owner (returns access-denied).\n• Closed-loop regret curves (ml_impact.py) use empirical Table VI verdict rates in controlled Monte Carlo simulation to bound TS 28.104/28.105 sensitivity.")
-    add_footer(s, "Full raw evidence, SHA-256 decision rule, Rust source, and IEEE paper in github.com/mgunjan/o1-evidence-demo")
+             size=11.2, color=GOLD, bold=True)
 
     pptx_path = os.path.join(HERE, "Gunjan_RRSA_2026_slides.pptx")
     prs.save(pptx_path)

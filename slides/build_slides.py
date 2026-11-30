@@ -185,6 +185,108 @@ def add_styled_table(slide, x, y, w, h, col_widths, headers, rows, font_size=13.
     return tbl
 
 
+def render_slide_ml_chart(metrics_json_path: str, png_path: str):
+    """Render a projector-readable large-font regret chart directly from archived metrics.json."""
+    import json
+    from PIL import Image, ImageDraw, ImageFont
+
+    with open(metrics_json_path, "r") as f:
+        data = json.load(f)
+    res = data["results"]
+    ps = sorted(res.keys(), key=lambda k: res[k]["collision_rate"])
+    xs = [res[k]["collision_rate"] * 100.0 for k in ps]
+
+    series = [
+        ("S1_readback", "Read-Back (S1)", (166, 28, 28)),
+        ("S3_c_baseline", "Persist-ID + Read (C)", (200, 112, 0)),
+        ("Rust_provenance", "Session Replay (7/7)", (14, 107, 107)),
+    ]
+
+    W, H = 1280, 670
+    img = Image.new("RGB", (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+
+    def load_font(sz, bold=False):
+        candidates = (
+            ["/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial Bold.ttf"]
+            if bold else
+            ["/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf"]
+        )
+        for p in candidates:
+            if os.path.exists(p):
+                try:
+                    return ImageFont.truetype(p, sz, index=(1 if bold and p.endswith(".ttc") else 0))
+                except Exception:
+                    try:
+                        return ImageFont.truetype(p, sz)
+                    except Exception:
+                        pass
+        return ImageFont.load_default()
+
+    f_title = load_font(34, bold=True)
+    f_axis = load_font(27, bold=True)
+    f_tick = load_font(24, bold=False)
+    f_leg = load_font(25, bold=True)
+
+    # Outer subtle border
+    d.rectangle([2, 2, W - 3, H - 3], outline=(216, 212, 204), width=3)
+
+    # Title
+    d.text((120, 22), "Simulated Policy-Learning Regret (Fixed Shock)", fill=(18, 35, 62), font=f_title)
+
+    # Plot box
+    L, T, R, B = 130, 88, 1230, 560
+    ymax = 100.0
+    xmax = max(xs)
+
+    def px(x):
+        return int(L + (x / xmax) * (R - L))
+
+    def py(y):
+        return int(B - (y / ymax) * (B - T))
+
+    # Horizontal grid + Y ticks
+    for yv in [0, 20, 40, 60, 80, 100]:
+        yy = py(yv)
+        d.line([(L, yy), (R, yy)], fill=(230, 232, 236), width=2)
+        d.text((L - 58, yy - 13), f"{yv:3d}", fill=(55, 65, 81), font=f_tick)
+
+    # X ticks
+    for xv in xs:
+        xx = px(xv)
+        d.line([(xx, T), (xx, B)], fill=(240, 242, 245), width=2)
+        lbl = f"{int(xv)}%"
+        d.text((xx - 22, B + 14), lbl, fill=(55, 65, 81), font=f_tick)
+
+    # Axes
+    d.line([(L, T), (L, B), (R, B)], fill=(31, 41, 55), width=3)
+    d.text((430, H - 52), "Multi-writer ambiguity rate p (%)", fill=(31, 41, 55), font=f_axis)
+    # Rotated Y axis label
+    y_txt = Image.new("RGBA", (420, 44), (255, 255, 255, 0))
+    yd = ImageDraw.Draw(y_txt)
+    yd.text((0, 4), "Arm-selection regret", fill=(31, 41, 55), font=f_axis)
+    y_rot = y_txt.rotate(90, expand=True)
+    img.paste(y_rot, (18, 125), y_rot)
+
+    # Plot curves
+    for key, label, col in series:
+        pts = [(px(xv), py(res[k]["regimes"][key]["policy_learning_regret"]["mean"])) for k, xv in zip(ps, xs)]
+        d.line(pts, fill=col, width=7)
+        for cx, cy in pts:
+            d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=col, outline=(255, 255, 255), width=2)
+
+    # Legend box (top-right inside plot area, clear of the 85.4 peak at p=10%)
+    lx, ly = 780, 96
+    d.rounded_rectangle([lx, ly, lx + 430, ly + 132], radius=10, fill=(255, 255, 255), outline=(205, 209, 216), width=2)
+    for i, (_, label, col) in enumerate(series):
+        yy = ly + 22 + i * 38
+        d.line([(lx + 18, yy + 10), (lx + 68, yy + 10)], fill=col, width=7)
+        d.ellipse([lx + 35, yy + 2, lx + 51, yy + 18], fill=col)
+        d.text((lx + 84, yy - 5), label, fill=(18, 35, 62), font=f_leg)
+
+    img.save(png_path, "PNG")
+
+
 def build():
     prs = Presentation()
     prs.slide_width = Inches(13.333)
@@ -192,7 +294,7 @@ def build():
     blank = prs.slide_layouts[6]
 
     ml_png = os.path.join(HERE, "_fig_ml_impact_slide.png")
-    render_pdf_to_png(os.path.join(PAPER, "fig_ml_impact.pdf"), ml_png, scale=3.2)
+    render_slide_ml_chart(os.path.join(ROOT, "results", "ml_impact", "metrics.json"), ml_png)
 
     # =========================================================================
     # MAIN TALK DECK: SLIDES 1 - 13 (20-MINUTE SLOT: ~13m SLIDES + 2.5m DEMO + Q&A)
@@ -411,7 +513,7 @@ Group 3 — Shared Credentials & Session Isolation (2 cases): T5 where two diffe
         ],
         font_size=13.5
     )
-    add_footer(s, "Main Deck · Slide 8 of 13 · Full 6-row clause audit preserved in Appendix Slide 15")
+    add_footer(s, "Main Deck · Slide 8 of 13 · Audited against O1 V11.0.0 & TS 28.532 V18.5.0 · Full 6-row clause audit in Appendix Slide 15")
     add_notes(s, """
 [TIMING: 7:10 - 8:20]
 Why do current standards leave this open? Four crisp facts:
@@ -523,11 +625,11 @@ Switch back to Slide 12.
         font_size=12.8
     )
     s.shapes.add_picture(ml_png, Inches(7.50), Inches(1.82), width=Inches(5.08))
-    add_card(s, 7.50, 4.38, 5.08, 2.29, "MONTE CARLO BANDIT SIMULATION",
+    add_card(s, 7.50, 4.62, 5.08, 2.05, "MONTE CARLO BANDIT SIMULATION",
              "1,000 Episodes × 20 Seeds",
              "• At 10% fault rate, read-back's 4/7 false credits raise pure arm-selection regret from 7.2 to 85.4 (>6x in joint ablation).\n• Synthetic sensitivity bound (not live RF data).",
-             border_color=TEAL, body_size=13.0, compact_head=True)
-    add_footer(s, "Main Deck · Slide 12 of 13 · \"wrong\" = agent wrongly claims another app's change as its own · reproducible from archived wire traces")
+             border_color=TEAL, body_size=12.6, compact_head=True)
+    add_footer(s, "Main Deck · Slide 12 of 13 · Read-back is indeterminate (I) in 5/7 cases; defaulting state-matches -> credit yields 4 wrong (escalating all 5 defeats Level 4 autonomy)")
     add_notes(s, """
 [TIMING: 13:20 - 14:40]
 Stepping back from the live demo, this table summarizes all 3 servers in plain English:
@@ -571,6 +673,16 @@ Will two independent O-RAN O1 implementers run these same 7 lost-reply and proce
 2. IETF NETCONF can clarify the 1-sentence idle-phase persist-id omission in RFC 6241 Section 8.4.5.1.
 3. And in our open-source repos, we are already building the next two steps: pre-commit conditional rApp conflict prevention and live OCUDU/OAI gNB KPI rollback in hardware-in-the-loop.
 Everything is open source and one command to reproduce—thank you, and I welcome your questions!
+
+[Q&A CHEAT SHEET FOR STANDARDS EDITORS]
+- Q: "What about O1 V12+ or TS 28.532 Rel-19?"
+  A: "I audited O1 V11.0.0 and TS 28.532 V18.5.0; if a newer release already mandates RFC 6470+5277 replay, running this 7-case suite on two commercial stacks confirms it and yields reuse guidance."
+- Q: "Why not NETCONF <lock> or txid (If-Match)?"
+  A: "<lock> is automatically released on session drop or server restart—right when ops2 acts. If-Match/txid prevents silent pre-commit overwrites (our Next Step #3) but doesn't tell a reconnecting agent whether its own in-flight edit landed before the drop."
+- Q: "Why doesn't Read-Back just escalate on Unknown?"
+  A: "Read-back is indeterminate (I) in 5 of 7 cases; escalating every time pages a human on 5/7 lost-reply events, defeating Level 4 autonomy."
+- Q: "Stand-in YANG model & process restart vs. full NRM & host reboot?"
+  A: "Proposition 1 is independent of schema complexity—adding leaves doesn't add writer identity. Testing full TS 28.541 NRM and host reboots is why we're inviting two commercial O1 implementers."
 """)
 
     # =========================================================================

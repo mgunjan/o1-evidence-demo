@@ -304,7 +304,7 @@ def build():
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
     add_text(s, 0.85, 1.30, 11.6, 0.4,
-             "IEEE OPEN RAN, 6G WORKSHOP & RRSA SUMMIT · 2 DECEMBER 2026",
+             "IEEE OPEN RAN RRSA · 2 DECEMBER 2026 · JHU/APL",
              size=13, color=GOLD, bold=True)
     add_text(s, 0.85, 1.85, 11.6, 1.95,
              "From State Management to Causal Provenance:\nVerifying AI Agent Actions over O1,\nfrom O-RAN to AI-RAN",
@@ -319,10 +319,9 @@ def build():
              "Open-source benchmarks & reference server: github.com/mgunjan/o1-evidence-demo",
              size=12.5, color=LIGHT_TEXT)
     add_notes(s, """
-[TIMING: 0:00 - 0:30]
-Good evening everyone, and thank you for staying for the closing technical session.
-My name is Milind Gunjan. Today I am addressing a concrete operational problem that surfaces the moment we deploy autonomous AI agents on top of the O-RAN O1 interface:
-When an O1 session drops mid-operation, how does an AI agent know whether its own configuration change succeeded—or whether another controller or a server restart acted on that cell instead?
+[TIMING: 0:00 - 0:25 | 10-MIN FAST PATH: skip Slides 4-5 in 15s each; in Live Demo run only Steps 1 & 2 (no live server kill)]
+Good evening everyone—my name is Milind Gunjan, presenting today strictly as an Independent Researcher.
+When an O1 session drops mid-operation, how does an autonomous RAN agent know whether its own configuration change succeeded—or whether another controller or a restart acted on that cell instead?
 """)
 
     # ---------------- Slide 2: Disclaimer & Scope (0:30 - 0:55) ----------------
@@ -401,18 +400,13 @@ That shortcut confuses WHAT the state is right now with WHO caused the transitio
         add_card(s, x0 + i * (cw + gap), 1.88, cw, 3.60, k, h, b,
                  border_color=(TEAL if i in (0, 1) else CARD_BORDER), body_size=13.2)
     add_banner(s, 0.75, 5.75, 11.83, 0.95,
-               "Cloud (O2) vs. Radio (O1) Gap: Over O2 (WG6 Kubernetes), Server-Side Apply stamps which controller owns every field (managedFields). Over O1 (WG10 NETCONF/YANG), writer identity vanishes—poisoning 3GPP TS 28.104 / 28.105 AI learning.",
+               "Cloud (O2 DMS) vs. Radio (O1): Kubernetes, one O2 DMS profile, records per-field controller ownership (managedFields); O1 has no equivalent, so analytics and ML that learn from change history inherit the ambiguity.",
                fill_color=NAVY, text_color=WHITE, size=13.8)
-    add_footer(s, "Main Deck · Slide 4 of 13 · O-RAN WG6 (O2) vs. WG10 (O1) · 3GPP TS 28.532, TS 28.627 & Rel-20 TR 32.801-01")
+    add_footer(s, "Main Deck · Slide 4 of 13 · O-RAN WG6 (O2 DMS) vs. WG10 (O1) · 3GPP TS 28.532, TS 28.627 & Rel-20 TR 32.801-01")
     add_notes(s, """
-[TIMING: 2:15 - 3:35]
-Who are the competing actors touching the exact same radio cell? Four groups:
-1. SMO management apps and AI rApps provisioning cells over O1.
-2. SON and Near-RT RIC radio controllers modifying overlapping RRM parameters concurrently (3GPP TS 28.627).
-3. Parallel EMS scripts and automation workflows—often sharing static service accounts.
-4. Cloud-native platform restarts that roll back unconfirmed commits and drop in-flight replies.
-
-And look at the architectural contrast in the bottom bar: over O-RAN's cloud interface, O2 (WG6 Kubernetes), Server-Side Apply automatically stamps which controller owns every field (managedFields). Yet one layer up on O1 (NETCONF/YANG), writer ownership disappears—causing closed-loop AI/ML pipelines to misattribute competing writes to their own actions.
+[TIMING: 2:15 - 3:20]
+Four groups touch the same radio cell: SMO rApps, SON/Near-RT RIC controllers, parallel EMS scripts, and cloud restarts.
+Contrast the bottom bar: Kubernetes—one O2 DMS profile—stamps per-field controller ownership via managedFields. On O1 (NETCONF/YANG), there is no equivalent, so analytics and ML that learn from change history inherit the ambiguity.
 """)
 
     # ---------------- Slide 5: Operators, Regulators & Outages (3:35 - 4:50) ----------------
@@ -426,7 +420,7 @@ And look at the architectural contrast in the bottom bar: over O-RAN's cloud int
         [
             ["Operators", "NGMN Phase III (Aug 2026): \"no standardised framework yet to manage agent identity, authorisation, and safe operation across domains\"", "O-RAN WG11 mandates per-user access control (NACM) on O1 (ETSI TS 104 104 V9.1.0)"],
             ["Regulators", "UK Telecom Security Code of Practice (v1.1, Jul 2026): privileged access logged; configs audited \"to detect unexpected changes\"", "O1 V11.0.0 leaves NETCONF notifications & confirmed commit optional, so per-writer change evidence is not guaranteed"],
-            ["Outages", "FCC report on AT&T's Feb 2024 nationwide outage (DOC-404150A1): traced to a configuration change with insufficient change-approval controls", "Change attribution is treated as essential by investigators"],
+            ["Outages", "FCC report on AT&T's Feb 2024 nationwide outage (DOC-404150A1): traced to a configuration change with insufficient change-approval controls", "FCC DOC-404150A1 highlights change-approval controls"],
             ["Multi-Writer AI-RAN", "O-RAN WG2 Conflict Management; 3GPP Rel-20 TR 32.801-01 studies AI agents as OAM consumers across O-CU & O-DU", "3GPP TS 28.627 requires reporting \"which SON functions modified parameter(s)\""],
         ],
         font_size=12.6
@@ -471,7 +465,7 @@ And Q3 is Radio KPI Health: "Even if my config landed, did RF and user throughpu
     # ---------------- Slide 7: How We Derived Our 7 Fault Cases (5:55 - 7:10) ----------------
     s = prs.slides.add_slide(blank)
     add_header(s, "5 · Our Test Scenarios (Author-Defined, Not From a Standard)",
-               "Seven Lost-Reply Scenarios Chosen From Situations Operators Hit")
+               "Seven Lost-Reply Scenarios Modelled on Common Failure Situations")
     s.shapes.add_picture(os.path.join(PAPER, "fig_paired_histories.png"),
                          Inches(0.65), Inches(1.82), width=Inches(6.25))
     add_banner(s, 0.65, 6.12, 6.25, 0.78,
@@ -509,7 +503,7 @@ Group 3 — Shared Credentials & Session Isolation (2 cases): T5 where two diffe
             ["O-RAN O1 (ETSI TS 104 043 V11)", "Mandates basic get-config & edit-config; requires state persistence across reset", ("Event replay & confirmed commit are OPTIONAL", "bad")],
             ["3GPP TS 28.532 (notifyMOIChanges)", "Optional coarse sourceIndicator (Management vs. SON vs. Resource)", ("Two rApps both appear as 'Management_operation'", "bad")],
             ["IETF RFC 6241 (Confirmed Commit)", "persist-id token lets a reconnecting client confirm or probe its commit", ("§8.4.5.1 omits idle-phase mismatch error; restart optional", "bad")],
-            ["IETF RFC 6470 + 5277 (Session Replay)", "Records (username, session-id, target) on every edit + stream replay", ("Solves attribution — IF profiled as mandatory on O1", "good")],
+            ["IETF RFC 6470 + 5277 (Session Replay)", "Records (username, session-id, target) on every edit + stream replay", ("Session-ID replay resolved 7/7 on netopeer2; username replay fails on shared logins", "good")],
         ],
         font_size=13.5
     )
@@ -525,34 +519,33 @@ Meanwhile, row 4 is the good news: IETF RFC 6470 plus RFC 5277 replay already re
 
     # ---------------- Slide 9: Empirical Results on 2 C Stacks (8:20 - 9:50) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "7 · Testing Two Production C NETCONF Servers",
-               "netopeer2 and Clixon Failed in Opposite Ways")
-    add_card(s, 0.75, 1.85, 5.75, 3.80, "C BASELINE 1 · netopeer2 + sysrepo (USED IN O-RAN SC)",
-             "Stale Token Bug After Restart (T3c)",
-             "• Restart Bug: Server restarted, rolled back our agent's commit (logged as session-id=0), and ops2 unlocked cell-1—yet netopeer2 STILL returned <ok/> for our dead persist-id (false credit!).\n\n"
-             "• What Worked (7/7 Exact): RFC 6470 + 5277 Session-ID Replay got all 7/7 cases right (0 wrong credits) across 10/10 repeat runs.",
+    add_header(s, "7 · Testing Two Open-Source C NETCONF Servers",
+               "netopeer2 and Clixon Diverged in Different Cases")
+    add_card(s, 0.75, 1.85, 5.75, 3.80, "C BASELINE 1 · netopeer2 + sysrepo",
+             "Stale Token Accepted After Restart (T3c)",
+             "• Observed (T3c): Server restarted, rolled back our agent's commit (logged as session-id=0), and ops2 unlocked cell-1—yet netopeer2 still returned <ok/> for our stale persist-id (false credit).\n\n"
+             "• What Worked (7/7 Exact): RFC 6470 + 5277 Session-ID Replay resolved all 7/7 cases (0 wrong credits) across 10/10 repeat runs.",
              border_color=TEAL, body_size=13.8)
     add_card(s, 6.83, 1.85, 5.75, 3.80, "C BASELINE 2 · Clixon (2ND INDEPENDENT STACK)",
              "Accepts Never-Issued Tokens (T2, T3b, T5)",
-             "• Idle-Phase Bug: Whenever no confirmed commit was active, Clixon accepted a persist-id that was NEVER ISSUED as a plain <commit/> -> 4/7 wrong credits!\n\n"
-             "• Missing Replay: Does not implement optional RFC 6470 config-change notifications, leaving reconnecting agents blind.",
+             "• Observed (Idle Phase): Whenever no confirmed commit was active, Clixon accepted an unissued persist-id as a plain <commit/> -> 4/7 wrong credits.\n\n"
+             "• Missing Replay: Does not implement optional RFC 6470 config-change notifications in the tested build.",
              border_color=RED, body_size=13.8)
     add_banner(s, 0.75, 5.88, 11.83, 0.86,
                "Bottom Line: Plain <get-config> read-back made 4 of 7 WRONG-CREDIT decisions (claiming another app's change as its own) on every server. Session-ID Replay (RFC 6470 + 5277) was exact in 7 of 7 on netopeer2.",
                fill_color=NAVY, text_color=WHITE, size=14.5)
     add_footer(s, "Main Deck · Slide 9 of 13 · Full per-scenario matrices preserved in Appendix Slides 17 & 18")
     add_notes(s, """
-[TIMING: 8:20 - 9:50]
-When we ran our 7 fault cases against two independent open-source C NETCONF servers—netopeer2 (used in O-RAN SC) and Clixon—both failed on confirmed-commit tokens in opposite ways:
-On netopeer2, in T3c: our agent started a confirmed commit, the server restarted and rolled it back, and ops2 unlocked cell-1. When our agent reconnected and probed its dead persist-id, netopeer2 still returned <ok/>—causing a silent false credit! However, netopeer2's RFC 6470 + 5277 session-ID replay got 7 out of 7 exact with zero errors across 10 repeat runs.
-On Clixon, whenever no confirmed commit was pending (T2, T3b, T5), sending a persist-id that had NEVER been issued was accepted with <ok/> because of that RFC 6241 Section 8.4.5.1 gap—giving 4 out of 7 wrong credits!
-And across every single server, plain <get-config> read-back caused 4 out of 7 wrong credits.
+[TIMING: 8:20 - 9:30]
+Running our 7 cases against two independent open-source C NETCONF servers—netopeer2 and Clixon—showed divergences in different cases:
+On netopeer2 (T3c), after a restart rollback and an ops2 unlock, probing the stale persist-id still returned <ok/>; however, RFC 6470 + 5277 session-ID replay resolved 7/7 across 10 repeat runs.
+On Clixon, when no confirmed commit was active (T2, T3b, T5), an unissued persist-id was accepted as a plain commit—yielding 4/7 wrong credits—and RFC 6470 notifications were not supported in the tested build.
 """)
 
     # ---------------- Slide 10: Rust Reference Server (9:50 - 10:50) ----------------
     s = prs.slides.add_slide(blank)
     add_header(s, "8 · Constructive Reference Implementation",
-               "Proving Both C-Server Bugs Are Fixable Cleanly")
+               "Showing Both Divergences Are Avoidable")
     add_card(s, 0.75, 1.85, 3.78, 4.75, "1 · ATOMIC PERSISTENCE",
              "Write-Before-Notify",
              "• Commits configuration state and tamper-evident audit log in one atomic transaction BEFORE updating memory or notifying subscribers.\n\n• Reconnecting clients never miss an edit during replay.",
@@ -610,8 +603,8 @@ Switch back to Slide 12.
 
     # ---------------- Slide 12: 3-Server Scorecard & AI Regret (13:20 - 14:40) ----------------
     s = prs.slides.add_slide(blank)
-    add_header(s, "10 · Summary Scorecard & Downstream AI Impact",
-               "Eliminating False Credits Cuts Simulated Policy Regret >6x")
+    add_header(s, "10 · Summary Scorecard & Downstream Sensitivity",
+               "Wire Results: Only Session-ID Replay Achieved 7/7 Exact")
     add_styled_table(
         s, 0.75, 1.82, 6.55, 4.85,
         [2.35, 1.4, 1.4, 1.4],
@@ -625,64 +618,58 @@ Switch back to Slide 12.
         font_size=12.8
     )
     s.shapes.add_picture(ml_png, Inches(7.50), Inches(1.82), width=Inches(5.08))
-    add_card(s, 7.50, 4.62, 5.08, 2.05, "MONTE CARLO BANDIT SIMULATION",
+    add_card(s, 7.50, 4.62, 5.08, 2.05, "MONTE CARLO SENSITIVITY (SYNTHETIC)",
              "1,000 Episodes × 20 Seeds",
-             "• At 10% fault rate, read-back's 4/7 false credits raise pure arm-selection regret from 7.2 to 85.4 (>6x in joint ablation).\n• Synthetic sensitivity bound (not live RF data).",
-             border_color=TEAL, body_size=12.6, compact_head=True)
+             "• Pure learning regret at p=10%: 85.4 ± 97.7 (S1 read-back) vs. 7.2 ± 1.1 (Session Replay).\n• Wide cross-seed variance; synthetic bound, not live RF.",
+             border_color=TEAL, body_size=12.4, compact_head=True)
     add_footer(s, "Main Deck · Slide 12 of 13 · Read-back is indeterminate (I) in 5/7 cases; defaulting state-matches -> credit yields 4 wrong (escalating all 5 defeats Level 4 autonomy)")
     add_notes(s, """
-[TIMING: 13:20 - 14:40]
-Stepping back from the live demo, this table summarizes all 3 servers in plain English:
-Plain <get-config> read-back makes 4 wrong credit decisions out of 7 on every server.
-Replay by username fails T5 whenever two apps share a login.
-Persist-id probing fails T3c after restart on netopeer2 and fails 4 cases on Clixon, while our atomic restart state machine in Rust gets 7 out of 7.
-Session-ID replay (RFC 6470 + 5277) gets 7 out of 7 exact on both netopeer2 and Rust!
-And on the right, running 1,000-episode Monte Carlo bandit simulations confirms what you just watched live: false credits raise policy-learning regret more than sixfold.
+[TIMING: 13:20 - 14:20]
+Here is the wire summary across all 3 servers:
+Plain read-back yields 4 wrong credits out of 7 on every server. Username replay fails T5 (shared login). Persist-id probing fails T3c on netopeer2 and 4 cases on Clixon. Only Session-ID replay achieved 7/7 exact on both netopeer2 and the Rust reference.
+On the right, our synthetic 20-seed bandit simulation shows read-back's false credits raise mean pure learning regret from 7.2 ± 1.1 to 85.4 ± 97.7 at p=10%—note the wide cross-seed variance; this is a synthetic sensitivity bound, not live RF data.
 """)
 
-    # ---------------- Slide 13: Closing Ask & Active Roadmap (14:40 - 16:00) ----------------
+    # ---------------- Slide 13: Closing Ask & Candidate IEEE Recommended Practice ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 0.80, 11.4, 0.38,
-             "11 · CLOSING CALL TO ACTION FOR O-RAN WG10, 3GPP SA5 & IETF NETCONF",
+    add_text(s, 0.85, 0.68, 11.4, 0.35,
+             "11 · PROPOSED IEEE RRSA ACTION · O-RAN WG10/WG11 · 3GPP SA5 · IETF NETCONF",
              size=12.5, color=GOLD, bold=True)
-    add_text(s, 0.85, 1.28, 11.8, 1.15,
-             "\"Will two independent O-RAN O1 implementers run these 7 lost-reply and\nrestart cases, and show what evidence their SMO recovers?\"",
-             size=22.5, color=WHITE, bold=True)
+    add_text(s, 0.85, 1.12, 11.8, 1.08,
+             "Candidate IEEE Recommended Practice: Testing Change\nAttribution by Autonomous Agents After Drops & Restarts",
+             size=23.5, color=WHITE, bold=True)
     asks = [
-        ("1", "Profile Existing RFCs on O1 (Zero New Wire Protocol)",
-         "Require session-bound RFC 6470 + RFC 5277 replay, per-agent NACM identity, and restart-safe persist-id clearing on autonomous O1 nodes."),
-        ("2", "Clarify Idle-Phase persist-id in IETF RFC 6241 §8.4.5.1",
-         "Close the clause gap where Clixon accepts never-issued confirmation tokens as plain commits."),
-        ("3", "Next Steps Under Active Development in Our Open Repos",
-         "Pre-commit rApp conflict prevention via IETF transaction-id conditional writes + live OCUDU/OAI gNB southbound KPI rollback."),
+        ("1", "Scope & Zero New Protocols (Complements Evaluation PAR)",
+         "Reference fault scenarios (7 cases), 5-outcome scoring rule (including UNKNOWN), and O1 reporting format. Profile inputs route to O-RAN WG10/WG11 by liaison; zero new wire protocols."),
+        ("2", "Ask IETF NETCONF on Idle-Phase persist-id (RFC 6241 §8.4.5.1)",
+         "Clarify whether an unissued persist-id sent when no confirmed commit is active must be rejected or treated as a plain commit."),
+        ("3", "Timeline & Partners Needed (Dec 2026 -> Q2 2027)",
+         "Dec 2026 RRSA discussion · Q1 2027 pre-PAR gap analysis · Q2 2027 first multi-vendor runs. Seeking operators (failure cases), O1 vendors (runs), and testbeds (hosting)."),
     ]
     for idx, (num, hd, desc) in enumerate(asks):
-        yy = 2.95 + idx * 1.12
+        yy = 2.68 + idx * 1.24
         add_text(s, 0.85, yy, 0.55, 0.55, num, size=25, color=GOLD, bold=True)
-        add_text(s, 1.45, yy, 11.0, 0.40, hd, size=17.2, color=WHITE, bold=True)
-        add_text(s, 1.45, yy + 0.39, 11.0, 0.56, desc, size=13.8, color=LIGHT_TEXT)
+        add_text(s, 1.45, yy, 11.0, 0.38, hd, size=16.8, color=WHITE, bold=True)
+        add_text(s, 1.45, yy + 0.38, 11.0, 0.68, desc, size=13.5, color=LIGHT_TEXT)
     add_text(s, 0.85, 6.72, 11.8, 0.4,
              "Open-Source Code & Benchmarks:  github.com/mgunjan/o1-evidence-demo   ·   github.com/mgunjan/o1-netconfd-rs",
              size=12.0, color=GOLD, bold=True)
     add_notes(s, """
-[TIMING: 14:40 - 16:00 — STOP HERE FOR Q&A (APPENDIX SLIDES 14-19 FOLLOW FOR DEEP-DIVE QUESTIONS)]
-So I want to leave the O-RAN, 3GPP, and IETF leaders in this room with one concrete, actionable request during the Release 20 study window before Release 21 freezes schemas in 2027:
-Will two independent O-RAN O1 implementers run these same 7 lost-reply and process-restart cases, and show what evidence their SMO can recover?
-1. We don't need a new protocol—WG10 can profile existing RFC 6470 + 5277 session-ID replay and per-agent NACM identities as mandatory for autonomous O1 nodes.
-2. IETF NETCONF can clarify the 1-sentence idle-phase persist-id omission in RFC 6241 Section 8.4.5.1.
-3. And in our open-source repos, we are already building the next two steps: pre-commit conditional rApp conflict prevention and live OCUDU/OAI gNB KPI rollback in hardware-in-the-loop.
-Everything is open source and one command to reproduce—thank you, and I welcome your questions!
+[TIMING: 14:20 - 15:30 — STOP HERE FOR Q&A (APPENDIX SLIDES 14-19 FOLLOW)]
+I'm proposing a candidate IEEE Recommended Practice for testing change attribution by autonomous management agents after lost replies and restarts:
+1. Scope: our 7 reference scenarios, the scoring rule including UNKNOWN, and a reporting format for O1 implementations—zero new wire protocols. Profile requirements go to O-RAN WG10/WG11 by liaison. This does not compete with Gattupalli's evaluation PAR and can share its evaluation methods.
+2. We ask IETF NETCONF whether idle-phase persist-id handling in RFC 6241 §8.4.5.1 needs clarifying.
+3. Timeline: discuss here in Dec 2026, pre-PAR gap analysis in Q1 2027, first multi-vendor runs in Q2 2027. We need operators for failure cases, O1 vendors to run the tests, and testbeds to host them.
 
-[Q&A CHEAT SHEET FOR STANDARDS EDITORS]
-- Q: "What about O1 V12+ or TS 28.532 Rel-19?"
-  A: "I audited O1 V11.0.0 and TS 28.532 V18.5.0; if a newer release already mandates RFC 6470+5277 replay, running this 7-case suite on two commercial stacks confirms it and yields reuse guidance."
-- Q: "Why not NETCONF <lock> or txid (If-Match)?"
-  A: "<lock> is automatically released on session drop or server restart—right when ops2 acts. If-Match/txid prevents silent pre-commit overwrites (our Next Step #3) but doesn't tell a reconnecting agent whether its own in-flight edit landed before the drop."
-- Q: "Why doesn't Read-Back just escalate on Unknown?"
-  A: "Read-back is indeterminate (I) in 5 of 7 cases; escalating every time pages a human on 5/7 lost-reply events, defeating Level 4 autonomy."
-- Q: "Stand-in YANG model & process restart vs. full NRM & host reboot?"
-  A: "Proposition 1 is independent of schema complexity—adding leaves doesn't add writer identity. Testing full TS 28.541 NRM and host reboots is why we're inviting two commercial O1 implementers."
+[Q&A CHEAT SHEET]
+- "Why not just make RFC 6470 mandatory?" -> That's half the ask: replay must be keyed by session-id (not username), and persist-id must be cleared across restarts.
+- "Isn't this O-RAN WG10's job, not IEEE's?" -> The O1 profile is WG10's; a vendor-neutral test method and scoring rule across SDOs fits an IEEE Recommended Practice.
+- "What about commercial O1 stacks?" -> We haven't tested any—that's exactly why we're inviting O1 vendors to run the suite.
+- "How is this different from Chinta's guardrails?" -> Guardrails decide whether to act or roll back; causal provenance tells the agent whether the observed change was its own—both are needed.
+- "Your Rust server got 7/7—isn't that self-serving?" -> It's author-built and explicitly excluded from the decision rule; it only demonstrates the profile can be built cleanly.
+- "Why not NETCONF <lock> or txid (If-Match)?" -> <lock> releases on disconnect/restart; If-Match prevents silent pre-commit overwrites but doesn't tell a reconnecting client if its in-flight edit landed.
+- "What about O1 V12+ or TS 28.532 Rel-19?" -> Audited O1 V11.0.0 & TS 28.532 V18.5.0; if a newer release tightens replay, running this suite on two commercial stacks confirms it and yields reuse guidance.
 """)
 
     # =========================================================================

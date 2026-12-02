@@ -653,11 +653,13 @@ On the right, our synthetic 20-seed bandit simulation shows read-back's false cr
         add_text(s, 1.45, yy, 11.0, 0.38, hd, size=16.8, color=WHITE, bold=True)
         add_text(s, 1.45, yy + 0.38, 11.0, 0.68, desc, size=13.5, color=LIGHT_TEXT)
     add_text(s, 0.85, 6.72, 11.8, 0.4,
-             "Open-Source Code:  github.com/mgunjan/ { o1-evidence-demo · o1-netconfd-rs · autonomous-ran-assurance · continuum-6g }",
-             size=11.5, color=GOLD, bold=True)
+             "Open-Source Code & Benchmarks:  github.com/mgunjan/o1-evidence-demo   ·   github.com/mgunjan/o1-netconfd-rs",
+             size=12.0, color=GOLD, bold=True)
     add_notes(s, """
-[TIMING: 14:20 - 15:30 — STOP HERE FOR Q&A (APPENDIX SLIDES 14-20 FOLLOW)]
-I'm proposing a candidate IEEE Recommended Practice for testing change attribution by autonomous management agents after lost replies and restarts:
+[TIMING: 14:20 - 15:30 — STOP HERE FOR Q&A (APPENDIX SLIDES 14-19 FOLLOW)]
+[CLOSING HOOK — 15 SECONDS]
+We are not proposing a new wire protocol. We are proposing a vendor-neutral 7-scenario test method and 5-outcome scoring rule as a Candidate IEEE Recommended Practice — and we are looking for two commercial O1 stacks to run it in Q2 2027.
+
 1. Scope: our 7 reference scenarios, the scoring rule including UNKNOWN, and a reporting format for O1 implementations—zero new wire protocols. Profile requirements go to O-RAN WG10/WG11 by liaison. This does not compete with Gattupalli's evaluation PAR and can share its evaluation methods.
 2. We ask IETF NETCONF whether idle-phase persist-id handling in RFC 6241 §8.4.5.1 needs clarifying.
 3. Timeline: discuss here in Dec 2026, pre-PAR gap analysis in Q1 2027, first multi-vendor runs in Q2 2027. We need operators for failure cases, O1 vendors to run the tests, and testbeds to host them.
@@ -668,34 +670,32 @@ I'm proposing a candidate IEEE Recommended Practice for testing change attributi
 - "What about commercial O1 stacks?" -> We haven't tested any—that's exactly why we're inviting O1 vendors to run the suite.
 - "How is this different from Chinta's guardrails?" -> Guardrails decide whether to act or roll back; causal provenance tells the agent whether the observed change was its own—both are needed.
 - "Your Rust server got 7/7—isn't that self-serving?" -> It's author-built and explicitly excluded from the decision rule; it only demonstrates the profile can be built cleanly.
-- "Why not NETCONF <lock> or txid (If-Match)?" -> <lock> releases on disconnect/restart; If-Match prevents silent pre-commit overwrites (and we now ship it + WG2 priority leases in o1-netconfd-rs, see Slide 20), but it doesn't tell a reconnecting client if an in-flight edit landed.
-- "What about dApps / E3 / AI-native 6G agents?" -> See Slide 20: faster sub-10ms E3 dApps make O1 evidence even more urgent—we now ship a libe3-compatible O1+E3 bridge, MAVERIC RF twin, and continuum-6g spec-to-evidence orchestrator.
+- "Why not NETCONF <lock> or txid (If-Match)?" -> <lock> releases on disconnect/restart; If-Match prevents silent pre-commit overwrites (and we implemented it + WG2 priority leases in o1-netconfd-rs), but it doesn't tell a reconnecting client if an in-flight edit landed.
 - "What about O1 V12+ or TS 28.532 Rel-19?" -> Audited O1 V11.0.0 & TS 28.532 V18.5.0; if a newer release tightens replay, running this suite on two commercial stacks confirms it and yields reuse guidance.
 """)
 
     # =========================================================================
-    # APPENDIX / BACKUP SLIDES: SLIDES 14 - 20 (ALL DETAILED TABLES PRESERVED)
+    # APPENDIX / BACKUP SLIDES: SLIDES 14 - 19 (ALL DETAILED TABLES PRESERVED)
     # =========================================================================
 
     # ---------------- Slide 14: Appendix Divider ----------------
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    add_text(s, 0.85, 2.15, 11.6, 0.45,
-             "APPENDIX · DETAILED REFERENCE TABLES & EXTENSIONS FOR Q&A",
+    add_text(s, 0.85, 2.25, 11.6, 0.45,
+             "APPENDIX · DETAILED REFERENCE TABLES & MATRICES FOR Q&A",
              size=14, color=GOLD, bold=True)
-    add_text(s, 0.85, 2.75, 11.6, 1.5,
-             "Backup Slides: Full Clause Audits, Per-Scenario D/P/I/X Matrices & 6G Extensions",
+    add_text(s, 0.85, 2.85, 11.6, 1.5,
+             "Backup Slides: Full Clause Audits, Per-Scenario D/P/I/X Matrices & Assurance Architecture",
              size=31, color=WHITE, bold=True)
-    add_text(s, 0.85, 4.50, 11.4, 1.6,
+    add_text(s, 0.85, 4.65, 11.4, 1.2,
              "A1 (Slide 15): Full 6-Row Clause-by-Clause Specification Audit\n"
              "A2 (Slide 16): Author's Self-Imposed Evaluation Rubric (D/P/I/X/U & Claim Rules)\n"
              "A3 (Slide 17): Full netopeer2 Per-Scenario Matrix & 10-Run Latency\n"
-             "A4–A5 (Slides 18–19): Complete Table VI 3-Server Synthesis & Assurance Hygiene\n"
-             "A6 (Slide 20): Extending O1 Evidence to E3 dApps, RF Twins & AI-Native 6G",
-             size=14.5, color=LIGHT_TEXT)
+             "A4–A5 (Slides 18–19): Complete Table VI 3-Server Synthesis & Assurance Hygiene",
+             size=15, color=LIGHT_TEXT)
     add_notes(s, """
 [APPENDIX DIVIDER — DO NOT PRESENT UNLESS ASKED IN Q&A]
-Use Slides 15–20 during Q&A whenever a chair or delegate asks for exact clause numbers, the paper's scoring rubric, per-scenario D/P/I/X matrices, or our latest E3 dApp / RF twin / 6G extensions.
+Use Slides 15–19 during Q&A whenever a chair or delegate asks for exact clause numbers, the paper's scoring rubric, or the full per-scenario D/P/I/X matrices.
 """)
 
     # ---------------- Slide 15 (Appendix A1): Full 6-Row Specification Audit ----------------
@@ -801,15 +801,15 @@ Full cell-by-cell breakdown on netopeer2/sysrepo. Highlight M4b = 7/7 D, M5a = 2
 This is the exact Table VI from the IEEE paper, including S4 (dual-agreement strategy requiring both replay S2 and persist-id S3 to agree, escalating otherwise: 1 escalation on netopeer2, 5 escalations on Clixon, 0 escalations on o1-netconfd-rs).
 """)
 
-    # ---------------- Slide 19 (Appendix A5): 4-Repo Assurance Program & Hygiene ----------------
+    # ---------------- Slide 19 (Appendix A5): 3-Repo Assurance Program & Hygiene ----------------
     s = prs.slides.add_slide(blank)
     add_header(s, "Appendix A5 · Cross-Layer Program & Test Hygiene",
                "AuthZ + Q1 + Q2 + Q3 Architecture & Threat-Model Boundaries")
-    add_card(s, 0.75, 1.88, 5.75, 4.72, "OPEN-SOURCE ASSURANCE PROGRAM",
+    add_card(s, 0.75, 1.88, 5.75, 4.72, "THREE-REPOSITORY OPEN-SOURCE PROGRAM",
              "End-to-End Autonomous Assurance",
-             "• AuthZ (Scoped Authority): Target-version vs. service-epoch separation + --strict-persist-owner mitigating T6 token hijack.\n\n"
-             "• Q1/Q2 (O1 Provenance & Prevention): o1-evidence-demo + o1-netconfd-rs (41/41 tests; if-match CAS & WG2 priority leases).\n\n"
-             "• Q3 (RF Twin & SLA Gate): autonomous-ran-assurance — 5G Core/O1 SLA gate + MAVERIC RF digital twin + libe3 O1/E3 bridge.",
+             "• AuthZ (Scoped Authority): Target-version vs. service-epoch separation (autonomous-ran-assurance#1) + --strict-persist-owner mitigating T6 token hijack.\n\n"
+             "• Q1/Q2 (O1 Provenance & CAS): o1-evidence-demo + o1-netconfd-rs (41/41 tests; RFC 6470 replay, if-match CAS & WG2 priority leases).\n\n"
+             "• Q3 (Service SLA Gate): autonomous-ran-assurance (IEEE CQR 2026) — 15 cross-layer 5G Core + O1 scenarios with SHA-256 policy digest binding.",
              border_color=TEAL, body_size=12.8)
     add_card(s, 6.83, 1.88, 5.75, 4.72, "SYSTEMS & PROTOCOL AUDIT HYGIENE",
              "Closing Emulation Residuals",
@@ -817,41 +817,10 @@ This is the exact Table VI from the IEEE paper, including S4 (dual-agreement str
              "• Namespace Isolation: All non-standard capabilities & schemas isolated in urn:mgunjan:* (zero unapproved 3GPP/O-RAN/IETF URNs).\n\n"
              "• Persistence Scope: Tested across SIGKILL process restarts and injected snapshot/redb write failures (host power-loss out of scope).",
              border_color=AMBER, body_size=12.8)
-    add_footer(s, "Appendix A5 (Slide 19) · All repositories run automated CI checks on GitHub Actions")
+    add_footer(s, "Appendix A5 (Slide 19) · All three repositories run automated CI checks on GitHub Actions")
     add_notes(s, """
 [APPENDIX A5 — Q&A BACKUP FOR SECURITY, CQR Q3 TIE-IN & SYSTEMS HYGIENE]
 Use this slide if asked about Nokia Bell Labs EvidenceNet, IEEE CQR Q3 cross-layer assurance, L4 TCP fault injection vs client-side drop emulation, or T6 cross-principal persist-id hijacking.
-""")
-
-    # ---------------- Slide 20 (Appendix A6): E3 dApps, RF Twins & AI-Native 6G ----------------
-    s = prs.slides.add_slide(blank)
-    add_header(s, "Appendix A6 · Ongoing Extensions (Q&A Backup)",
-               "Extending O1 Evidence: E3 dApps, RF Twins & 6G Agents")
-    add_card(s, 0.75, 1.88, 3.72, 4.15, "PRE-COMMIT PREVENTION",
-             "o1-netconfd-rs (Rust)",
-             "• Conditional if-match=\"<tx-id>\" CAS rejects stale writers pre-commit (txid-mismatch).\n\n"
-             "• O-RAN WG2 priority leases (<acquire-lease>) block lower-priority overrides (lease-priority-conflict).\n\n"
-             "• Monotonic widening-only PRB blanking mask protection for local dApp safety.",
-             border_color=NAVY, body_size=12.2)
-    add_card(s, 4.80, 1.88, 3.72, 4.15, "O1 + E3 + RF DIGITAL TWIN",
-             "autonomous-ran-assurance",
-             "• Zero-Docker LF Connectivity MAVERIC RF twin wired over AF_UNIX to live SSH2 o1-netconfd-rs (Q3 + if-match rollback).\n\n"
-             "• libe3-compatible E3AP JSON-over-POSIX bridge testing O1 rApp vs. sub-10ms E3 dApp backhaul-stall H2, priority leases & PRB union.",
-             border_color=TEAL, body_size=12.2)
-    add_card(s, 8.85, 1.88, 3.72, 4.15, "SPEC-TO-EVIDENCE 6G",
-             "continuum-6g (52/52 CI)",
-             "• Open, laptop-runnable 6-stage Spec -> Code -> Twin -> Evidence -> KB loop with SHA-256 provenance.\n\n"
-             "• Non-bypassable PolicyGateEngine + offline SQLite FTS5/vector 3GPP/O-RAN KB + JSON-RPC MCP server.\n\n"
-             "• TS 38.331 CHO 3–200 km/h anti-ping-pong sweep + HIL/OTA calibration.",
-             border_color=AMBER, body_size=12.2)
-    add_banner(s, 0.75, 6.20, 11.82, 0.58,
-               "Takeaway: Faster E3 dApps & AI-native 6G agents make southbound O1/E3 provenance & policy gates more essential.",
-               fill_color=NAVY, text_color=WHITE, size=13.0)
-    add_footer(s, "Appendix A6 (Slide 20) · Open-source extensions under github.com/mgunjan (o1-netconfd-rs · autonomous-ran-assurance · continuum-6g)")
-    add_notes(s, """
-[APPENDIX A6 — Q&A BACKUP FOR dApps / E3 / RF DIGITAL TWINS / AI-NATIVE 6G AGENTS]
-Use this slide if asked about Northeastern/WiNES dApps & E3AP, LF Connectivity MAVERIC RF digital twins, or Genesis/Colosseum-style AI agent frameworks.
-Key point: Agent frameworks orchestrate build/test workflows, but runtime safety requires enforceable provenance (tx-id, if-match, priority leases, widening-only masks) at the southbound boundary itself.
 """)
 
     pptx_path = os.path.join(HERE, "Gunjan_RRSA_2026_slides.pptx")

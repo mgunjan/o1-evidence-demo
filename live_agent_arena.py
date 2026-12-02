@@ -339,6 +339,7 @@ class LiveStoryboardDemo:
             # Pre-stage tower to LOCKED (sleeping) over real SSH2
             with nc_connect(self.port, "smo", "smopass") as pre:
                 pre.edit_config(target="running", config=build_cell_edit_xml(cell_id, "LOCKED"))
+            rf_before = self._rf_snapshot()
 
             time.sleep(0.01)
             t0 = utc_now_rfc3339()
@@ -456,10 +457,22 @@ class LiveStoryboardDemo:
             rf_now = self._rf_snapshot()
             if rf_now is not None:
                 sla_str = "PASS" if rf_now["coverage_sla_ok"] else "VIOLATION"
+                twin_label = (
+                    "LF Connectivity MAVERIC (maveric-radp)"
+                    if rf_now["backend"] == "maveric-radp"
+                    else "3GPP RF Digital Twin (builtin-3gpp-rf · MAVERIC-compatible)"
+                )
+                delta_str = ""
+                if rf_before is not None:
+                    b_sla = "PASS" if rf_before["coverage_sla_ok"] else "BREACH"
+                    delta_str = (
+                        f"  [Before LOCKED: weak-cov={rf_before['weak_coverage_pct']}%, "
+                        f"DL={rf_before['total_dl_thp_mbps']} Mbps ({b_sla}) -> After UNLOCKED: "
+                        f"weak-cov={rf_now['weak_coverage_pct']}%, DL={rf_now['total_dl_thp_mbps']} Mbps ({sla_str})]"
+                    )
                 wire_summary_lines.append(
-                    f"MAVERIC RF Twin ({rf_now['backend']}):  mean SINR={rf_now['mean_sinr_db']} dB, "
-                    f"DL={rf_now['total_dl_thp_mbps']} Mbps, weak-cov={rf_now['weak_coverage_pct']}%, "
-                    f"Q3 SLA={sla_str}  (AF_UNIX southbound txs={rf_now['southbound_txs']})"
+                    f"{twin_label}:  mean SINR={rf_now['mean_sinr_db']} dB, "
+                    f"AF_UNIX txs={rf_now['southbound_txs']}{delta_str}"
                 )
             if saw_server_rollback:
                 wire_summary_lines.insert(
@@ -498,6 +511,8 @@ class LiveStoryboardDemo:
                 ),
                 "wire_proof": "\n".join(wire_summary_lines),
                 "raw_notif_xml": last_ev["raw_xml"] if last_ev else "",
+                "rf_before": rf_before,
+                "rf_after": rf_now,
             }
             self.history.insert(
                 0,
@@ -626,13 +641,20 @@ function render(d) {
     const r = d.rf_twin;
     const slaCls = r.coverage_sla_ok ? 'rfok' : 'rfbad';
     const slaTxt = r.coverage_sla_ok ? 'Q3 SLA OK' : 'Q3 SLA BREACH';
+    const twinTitle = r.backend === 'maveric-radp'
+      ? 'LF Connectivity MAVERIC Digital Twin (maveric-radp)'
+      : '3GPP RF Digital Twin (builtin-3gpp-rf · MAVERIC-compatible)';
+    const deltaHtml = (d.story && d.story.rf_before && d.story.rf_after)
+      ? `<span>Last Transition: <b>${d.story.rf_before.weak_coverage_pct}% → ${d.story.rf_after.weak_coverage_pct}%</b> weak-cov, <b>${d.story.rf_before.total_dl_thp_mbps} → ${d.story.rf_after.total_dl_thp_mbps} Mbps</b></span>`
+      : '';
     rfBar.style.display = 'flex';
     rfBar.innerHTML =
-      `<span class="rfbadge">MAVERIC RF Digital Twin (${r.backend})</span>` +
+      `<span class="rfbadge">${twinTitle}</span>` +
       `<span>Mean SINR: <b>${r.mean_sinr_db} dB</b></span>` +
       `<span>Total DL: <b>${r.total_dl_thp_mbps} Mbps</b></span>` +
       `<span>Weak Coverage: <b>${r.weak_coverage_pct}%</b></span>` +
       `<span class="${slaCls}">${slaTxt}</span>` +
+      deltaHtml +
       `<span style="color:var(--muted)">AF_UNIX Southbound Txs: <b>${r.southbound_txs}</b></span>`;
   } else {
     rfBar.style.display = 'none';

@@ -22,6 +22,7 @@ import signal
 import socket
 import socketserver
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -33,6 +34,24 @@ from ncclient.operations.rpc import RPCError
 from ncclient.xml_ import to_ele
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ASSURANCE_DIR = os.environ.get(
+    "ASSURANCE_DIR",
+    os.path.abspath(os.path.join(HERE, "..", "autonomous-ran-assurance")),
+)
+if os.path.isdir(ASSURANCE_DIR) and ASSURANCE_DIR not in sys.path:
+    sys.path.insert(0, ASSURANCE_DIR)
+
+try:
+    from maveric_rf_twin import CellSpec, MavericRfTwin, MavericSouthboundServer, default_cells
+
+    MAVERIC_AVAILABLE = True
+except Exception:
+    CellSpec = None  # type: ignore[assignment]
+    MavericRfTwin = None  # type: ignore[assignment]
+    MavericSouthboundServer = None  # type: ignore[assignment]
+    default_cells = None  # type: ignore[assignment]
+    MAVERIC_AVAILABLE = False
+
 DEMO_NS = "urn:demo:o1:nrcelldu"
 NC_NS = "urn:ietf:params:xml:ns:netconf:base:1.0"
 NOTIF_NS = "urn:ietf:params:xml:ns:netconf:notification:1.0"
@@ -160,6 +179,23 @@ def replay_config_changes(port: int, start_time: str) -> list[dict[str, Any]]:
     return events
 
 
+def _build_arena_rf_twin():
+    if not MAVERIC_AVAILABLE or default_cells is None or CellSpec is None or MavericRfTwin is None:
+        return None
+    cells = default_cells()
+    if "cell-4" not in cells:
+        cells["cell-4"] = CellSpec(
+            cell_id="cell-4",
+            x_m=320.0,
+            y_m=-260.0,
+            tx_power_dbm=43.0,
+            tilt_deg=6.0,
+            azimuth_deg=300.0,
+            admin_state="UNLOCKED",
+        )
+    return MavericRfTwin(cells=cells)
+
+
 class LiveStoryboardDemo:
     def __init__(self) -> None:
         self.lock = threading.Lock()
@@ -168,6 +204,9 @@ class LiveStoryboardDemo:
         self.port = pick_free_port()
         self.state_file = os.path.join(self.run_dir, "state.json")
         self.log_file = os.path.join(self.run_dir, "server.log")
+        self.southbound_sock = os.path.join(self.run_dir, "maveric.sock")
+        self.sb_server = None
+        self._start_maveric_southbound()
         self.proc: subprocess.Popen[bytes] | None = None
         self.run_count = 0
         self.restarts = 0
@@ -180,10 +219,28 @@ class LiveStoryboardDemo:
         self.history: list[dict[str, Any]] = []
         self._start_server()
 
+    def _start_maveric_southbound(self) -> None:
+        if self.sb_server is not None:
+            try:
+                self.sb_server.stop()
+            except Exception:
+                pass
+            self.sb_server = None
+        twin = _build_arena_rf_twin()
+        if twin is not None and MavericSouthboundServer is not None:
+            self.sb_server = MavericSouthboundServer(
+                self.southbound_sock,
+                twin=twin,
+                fail_apply_on_sla_breach=False,
+            ).start_background()
+
     def _start_server(self) -> None:
         log_fh = open(self.log_file, "a")
+        cmd = [self.rust_bin, "--listen", f"127.0.0.1:{self.port}", "--state-file", self.state_file]
+        if self.sb_server is not None:
+            cmd.extend(["--southbound-sock", self.southbound_sock])
         self.proc = subprocess.Popen(
-            [self.rust_bin, "--listen", f"127.0.0.1:{self.port}", "--state-file", self.state_file],
+            cmd,
             stdout=log_fh,
             stderr=subprocess.STDOUT,
         )
@@ -203,6 +260,12 @@ class LiveStoryboardDemo:
                 self.proc.wait(timeout=2)
             except Exception:
                 self.proc.kill()
+        if self.sb_server is not None:
+            try:
+                self.sb_server.stop()
+            except Exception:
+                pass
+            self.sb_server = None
         shutil.rmtree(self.run_dir, ignore_errors=True)
 
     def reset(self) -> dict[str, Any]:
@@ -214,6 +277,7 @@ class LiveStoryboardDemo:
                 p = os.path.join(self.run_dir, fn)
                 if os.path.exists(p):
                     os.remove(p)
+            self._start_maveric_southbound()
             self.run_count = 0
             self.restarts = 0
             self.rb_wrong = 0
@@ -230,7 +294,17 @@ class LiveStoryboardDemo:
         with self.lock:
             return self.snapshot_unlocked()
 
+    def _rf_snapshot(self) -> dict[str, Any] | None:
+        if self.sb_server is None:
+            return None
+        ev = self.sb_server.last_evaluation
+        data = ev.to_dict()
+        data["southbound_txs"] = len(self.sb_server.tx_log)
+        return data
+
     def snapshot_unlocked(self) -> dict[str, Any]:
+        rf = self._rf_snapshot()
+        rf_cells = rf.get("cells", {}) if rf else {}
         return {
             "server_port": self.port,
             "server_pid": self.proc.pid if self.proc else None,
@@ -240,11 +314,13 @@ class LiveStoryboardDemo:
             "rb_right": self.rb_right,
             "prov_wrong": self.prov_wrong,
             "prov_right": self.prov_right,
+            "rf_twin": rf,
             "towers": [
                 {
                     "id": t["id"],
                     "label": t["label"],
                     **self.tower_states[t["id"]],
+                    "rf": rf_cells.get(t["id"]),
                 }
                 for t in TOWERS
             ],
@@ -377,6 +453,14 @@ class LiveStoryboardDemo:
                 f"RFC 6470 session log:  changed-by username='{wire_user}', session-id='{wire_sid}'  (AI Agent was session-id='{attempted_sid}')",
                 f"Confirmed-commit probe:  {probe_result}",
             ]
+            rf_now = self._rf_snapshot()
+            if rf_now is not None:
+                sla_str = "PASS" if rf_now["coverage_sla_ok"] else "VIOLATION"
+                wire_summary_lines.append(
+                    f"MAVERIC RF Twin ({rf_now['backend']}):  mean SINR={rf_now['mean_sinr_db']} dB, "
+                    f"DL={rf_now['total_dl_thp_mbps']} Mbps, weak-cov={rf_now['weak_coverage_pct']}%, "
+                    f"Q3 SLA={sla_str}  (AF_UNIX southbound txs={rf_now['southbound_txs']})"
+                )
             if saw_server_rollback:
                 wire_summary_lines.insert(
                     1,
@@ -456,6 +540,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
   button.danger { border-color: var(--red); }
   button.reset { border-color: var(--muted); color: var(--muted); text-align: center; padding: 11px 16px; }
   button small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .rfbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--panel); border: 1.5px solid var(--teal); border-radius: 10px; padding: 9px 14px; margin-bottom: 14px; font-size: 13px; }
+  .rfbar .rfbadge { font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.4px; }
+  .rfbar .rfbad { color: var(--red); font-weight: 800; }
+  .rfbar .rfok { color: var(--teal); font-weight: 800; }
   .towers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
   .tower { background: var(--panel); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; }
   .tower.err { border-color: var(--red); }
@@ -509,6 +597,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <button class="reset" onclick="run('reset')">Reset</button>
 </section>
 
+<section class="rfbar" id="rfBar" style="display:none;"></section>
+
 <section class="towers" id="towers"></section>
 
 <section class="story" id="storyBox">
@@ -531,12 +621,33 @@ function render(d) {
   document.getElementById('pillRb').textContent = `Read-Back Wrong Credits: ${d.rb_wrong}`;
   document.getElementById('pillProv').textContent = `Session-Replay Wrong Credits: ${d.prov_wrong}`;
 
-  document.getElementById('towers').innerHTML = d.towers.map(t =>
-    `<div class="tower ${t.highlight}">
+  const rfBar = document.getElementById('rfBar');
+  if (d.rf_twin) {
+    const r = d.rf_twin;
+    const slaCls = r.coverage_sla_ok ? 'rfok' : 'rfbad';
+    const slaTxt = r.coverage_sla_ok ? 'Q3 SLA OK' : 'Q3 SLA BREACH';
+    rfBar.style.display = 'flex';
+    rfBar.innerHTML =
+      `<span class="rfbadge">MAVERIC RF Digital Twin (${r.backend})</span>` +
+      `<span>Mean SINR: <b>${r.mean_sinr_db} dB</b></span>` +
+      `<span>Total DL: <b>${r.total_dl_thp_mbps} Mbps</b></span>` +
+      `<span>Weak Coverage: <b>${r.weak_coverage_pct}%</b></span>` +
+      `<span class="${slaCls}">${slaTxt}</span>` +
+      `<span style="color:var(--muted)">AF_UNIX Southbound Txs: <b>${r.southbound_txs}</b></span>`;
+  } else {
+    rfBar.style.display = 'none';
+  }
+
+  document.getElementById('towers').innerHTML = d.towers.map(t => {
+    const rfLine = t.rf
+      ? `<div class="tmeta">RF Twin: <b>${t.rf.mean_sinr_db.toFixed(1)} dB</b> SINR · <b>${t.rf.dl_throughput_mbps.toFixed(1)} Mbps</b> · ${t.rf.attached_ues} UEs</div>`
+      : '';
+    return `<div class="tower ${t.highlight}">
        <div class="tname">${t.label}</div>
        <div class="tmeta">State: <b>${t.state}</b> · Last Writer: <b>${t.owner}</b></div>
-     </div>`
-  ).join('');
+       ${rfLine}
+     </div>`;
+  }).join('');
 
   if (!d.story) {
     document.getElementById('storyBox').innerHTML =

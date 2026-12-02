@@ -183,6 +183,19 @@ def _build_arena_rf_twin():
     if not MAVERIC_AVAILABLE or default_cells is None or CellSpec is None or MavericRfTwin is None:
         return None
     cells = default_cells()
+    # Match o1-netconfd-rs initial running state (cell-1 starts LOCKED) so Before->After transitions are real
+    c1 = cells["cell-1"]
+    cells["cell-1"] = CellSpec(
+        cell_id=c1.cell_id,
+        x_m=c1.x_m,
+        y_m=c1.y_m,
+        azimuth_deg=c1.azimuth_deg,
+        tx_power_dbm=c1.tx_power_dbm,
+        bandwidth_mhz=c1.bandwidth_mhz,
+        admin_state="LOCKED",
+        rrm_policy_id=c1.rrm_policy_id,
+        tilt_deg=c1.tilt_deg,
+    )
     if "cell-4" not in cells:
         cells["cell-4"] = CellSpec(
             cell_id="cell-4",
@@ -336,9 +349,10 @@ class LiveStoryboardDemo:
             cell_id = tower["id"]
             tower_name = tower["label"]
 
-            # Pre-stage tower to LOCKED (sleeping) over real SSH2
+            # Pre-stage tower to LOCKED (sleeping) over real SSH2 (candidate -> commit so southbound twin syncs)
             with nc_connect(self.port, "smo", "smopass") as pre:
-                pre.edit_config(target="running", config=build_cell_edit_xml(cell_id, "LOCKED"))
+                pre.edit_config(target="candidate", config=build_cell_edit_xml(cell_id, "LOCKED"))
+                pre.commit()
             rf_before = self._rf_snapshot()
 
             time.sleep(0.01)
